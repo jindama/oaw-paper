@@ -311,18 +311,15 @@ $\rho := \max_k \rho_k$.  The \emph{localized} level-$k$ basis function at the n
   \psi^{(k)}_{\mathrm{loc},i} = \operatorname*{argmin}
     \bigl\{ \lVert v \rVert_a \;:\; v \in \mathcal{A}^{(k)}_i, \;
     \operatorname{supp} v \subseteq
-      \{ x : \lvert x - x^{(k)}_i \rvert \leq \rho_k h_k \} \bigr\} ,
+      \{ x : \lvert x - x^{(k)}_i \rvert \leq \rho_k h_k \} \bigr\} .
 \end{equation}
-the minimization of \eqref{eq:psi_k_def} with one further constraint,
-and
+It can be shown \cite[Thm.~15.41]{Owhadi_Scovel_2019} that
 \begin{equation}\label{eq:loc_error}
   \bigl\lVert \psi^{(k)}_{\mathrm{loc},i} - \psi^{(k)}_i \bigr\rVert_a
   \;\lesssim\; e^{-\rho_k/\ell} \,
   \bigl\lVert \psi^{(k)}_i \bigr\rVert_a
-\end{equation}
-\cite[Thm.~15.41]{Owhadi_Scovel_2019}, where $\ell$ depends only on the
-continuity and coercivity constants of $a(\cdot,\cdot)$; the
-corresponding decay length at level~$k$ is $\ell h_k$.
+\end{equation} where $\ell$ depends only on the
+continuity and coercivity constants of $a(\cdot,\cdot)$.
 
 Posed over $\mathcal{V}^{(q)}$, the problem in \eqref{eq:psi_loc_def}
 has as many unknowns as the finest mesh has elements in that ball,
