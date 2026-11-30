@@ -1310,14 +1310,37 @@ block of $A^{(k+1)}_\rho$ on that index set,
     \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
   \,\Bigr).
 \end{equation}
-An isometry of the domain that maps the nodes of each level onto
-themselves, commutes with the parent relation and carries the
-coefficient to a positive multiple of itself carries the patch problem
-at one index onto the patch problem at another: the feasible sets
-correspond, and the energy changes by the positive factor, which does
-not move the minimizer.  The translations, rotations and reflections of
-a lattice are the examples.  In coordinates such a map is a family of
-permutations of the index sets, and this is how we define it.
+Many patch problems are copies of one another.
+Figure~\ref{fig:transport}(a) shows an example.  A rotation $T_i$ maps
+the grid of every level onto itself and maps the patch $\omega_i$ onto a
+reference patch $\omega_0$.  It also maps each level-$k$ measurement to
+another level-$k$ measurement.  If $v$ is feasible for the patch problem
+on $\omega_i$, then $v \circ T_i^{-1}$ is feasible for the problem on
+$\omega_0$ with coefficient $\kappa \circ T_i^{-1}$, and the two
+functions have the same energy.  The two problems therefore have the
+same solution, up to~$T_i$.  If several patches carry the same
+coefficient up to such a map and a positive factor, one solve gives the
+solution on all of them.  The coefficient must agree on a neighbourhood
+of the patch.  Proposition~\ref{prop:stencil_width} gives the size of
+this neighbourhood.  This is common for periodic and piecewise-constant
+coefficients.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_transport.pdf}
+\caption{(a) A rotation $T_i$ maps the patch $\omega_i$ and its
+coefficient $\kappa$ to a reference patch $\omega_0$.  Solving on
+$\omega_0$ and rotating back gives the solution on $\omega_i$.  (b) The
+dilation $D$ maps a level-$k$ patch problem to a level-$(k{+}1)$ patch
+problem.  When the two local operators differ by a positive factor, the
+two solutions are the same function at two scales.  Two-dimensional
+diffusion, solved exactly.  Dots mark the coarse nodes where the
+constraints are imposed.}
+\label{fig:transport}
+\end{figure}
+
+In the matrices of Algorithm~\ref{alg:impl_build}, such a map relabels
+the indices.  We state the definition in this form.
 
 An \emph{admissible transformation} is a family of bijections
 $g_k \colon I^{(k)} \to I^{(k)}$, $1 \leq k \leq q$, and
@@ -1335,7 +1358,11 @@ and which carries patches to patches,
   g_{k+1}\bigl(\mathcal{P}^{(k)}_i\bigr) = \mathcal{P}^{(k)}_{g_k(i)},
   \qquad i \in I^{(k)}, \quad 1 \leq k < q .
 \end{equation}
-Admissible transformations compose and invert, so they form a group.
+The first condition in~\eqref{eq:admissible} says that the relabelling
+commutes with the measurements.  The second says that it commutes with
+the detail maps.  Condition~\eqref{eq:patch_equivariance} says that it
+maps each patch to the patch of the image index.  Admissible
+transformations compose and invert, so they form a group.
 
 \begin{proposition}[Transport of patch solutions]\label{prop:orbit_transport}
 Let $1 \leq k < q$ and $i \in I^{(k)}$.
@@ -1385,18 +1412,16 @@ translation inside one element of the initial mesh share a solution as
 well, although that translation is a symmetry of the element's lattice
 and not of the mesh.
 
-Between consecutive levels the natural map is the dilation by the
-refinement ratio, which is not an isometry: the energy and the
-measurement normalization each acquire a power of the scale.  Where the
-level-$k$ patch problem of an index and the level-$(k{+}1)$ problem at
-the corresponding position of the refined grid have local operators
-that are positive multiples of one another,
-Proposition~\ref{prop:orbit_transport}(ii) applies to the pair and the
-two share one solution.  That proportionality is a hypothesis on the
-discretization rather than a consequence of the construction; it holds
-at the finest pair, where the local operator is the element array
-scaled by a power of the mesh width, and for a coefficient constant on
-the patch it is a self-similarity property of the coarsened operators.
+Figure~\ref{fig:transport}(b) shows a second map, the dilation $D$ by
+the refinement ratio.  It maps a level-$k$ patch problem to a
+level-$(k{+}1)$ patch problem.  It is not an isometry, so the energy
+changes by a power of the scale.  If the two local operators differ
+only by a positive factor, the two problems have the same solution up
+to~$D$, by Proposition~\ref{prop:orbit_transport}(ii).  This
+proportionality is an assumption on the discretization.  It holds at the
+finest pair of levels, where the local operator is the element matrix
+times a power of the mesh width.  For a coefficient that is constant on
+the patch, it is a self-similarity property of the coarsened operators.
 
 By Proposition~\ref{prop:stencil_width} the data of a level-$k$ patch
 problem depend on $K$ only through its entries in a ball about
