@@ -245,6 +245,67 @@ contribute $\lesssim \rho^d e^{-\rho/(2\ell)} \leq (2d\ell/e)^d$, since
 $t \mapsto t^d e^{-t/(2\ell)}$ is maximal at $t = 2d\ell$.
 \end{proof}
 
+\section{A bound in terms of the block norms}
+\label{app:arsinh}
+The bound of Theorem~\ref{prop:precond_conditioning} depends on the
+$b_k$ only through~$\beta$.  The following bound depends on each $b_k$
+separately.
+
+\begin{proposition}\label{prop:kappa_arsinh}
+Under the hypotheses of Theorem~\ref{prop:precond_conditioning},
+\begin{equation}\label{eq:kappa_arsinh}
+  \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr)
+  \;\leq\; \exp\Bigl( 2 \sum_{k=1}^{q-1} \operatorname{arsinh} b_k \Bigr),
+\end{equation}
+and the number $k(\varepsilon)$ of Corollary~\ref{cor:iteration_count}
+satisfies
+$k(\varepsilon) \leq \tfrac12 \exp\bigl(\sum_{k=1}^{q-1}
+\operatorname{arsinh} b_k\bigr) \ln(2/\varepsilon)$.
+\end{proposition}
+
+\begin{proof}
+Pass to coordinates in which the exact
+blocks are the identity.  Set
+$\widetilde{F} := \mathcal{B}^{1/2} F_\rho \mathcal{B}^{-1/2}$ and
+$T := I + \widetilde{F}$.  Since $\mathcal{B}$ is block diagonal,
+$\widetilde{F}$ is strictly block lower triangular with the same block
+partition, and $\|\widetilde{F} \hat{x}_k\|_2 / \|\hat{x}_k\|_2
+= \|F_\rho \hat{w}_k\|_{\mathcal{B}} / \|\hat{w}_k\|_{\mathcal{B}}$ for $x = \mathcal{B}^{1/2} w$, so
+$L_k := \widetilde{F}_{>k,k}$, the block column~$k$ of $\widetilde{F}$
+below the diagonal, has $\|L_k\|_2 = b_k$.
+By~\eqref{eq:numerator_identity}, $G_\rho = \mathcal{B}^{1/2} T^\top T \mathcal{B}^{1/2}$,
+and by~\eqref{eq:denominator_identity},
+$\mathcal{B}_\rho = \mathcal{B}^{1/2}\, \Theta\, \mathcal{B}^{1/2}$ with
+$\Theta := \operatorname{blockdiag}(T^\top T)$, whose block~$k$ is
+$I + L_k^\top L_k$.  The matrix $\mathcal{B}_\rho^{-1} G_\rho$ is similar to
+$\Theta^{-1} T^\top T$ and hence to $U^\top U$ with
+$U := T \Theta^{-1/2}$, so
+$\kappa(\widetilde{K}_\rho^{-1} K) = \kappa_2(U)^2$, where
+$\kappa_2(U) := \|U\|_2 \|U^{-1}\|_2$.  For $1 \leq k < q$ let $U_k$
+agree with the identity except in block column~$k$, where it agrees
+with~$U$.  For $i < j$, $(U_i - I)(U_j - I) = 0$, because the only
+nonzero block column of $U_j - I$ is column~$j$, and its block row~$i$
+vanishes since $U - I$ is block lower triangular; expanding
+the product therefore gives $U_1 U_2 \cdots U_{q-1} = I + \sum_k (U_k - I)
+= U$.  Writing $J_k := (I + L_k^\top L_k)^{-1/2}$, the action of $U_k$
+on the blocks $k$ and $> k$ is the block matrix
+$\bigl(\begin{smallmatrix} J_k & 0 \\ L_k J_k & I \end{smallmatrix}\bigr)$,
+and $U_k^\top U_k$ restricted to these blocks is
+$\bigl(\begin{smallmatrix} I & J_k L_k^\top \\ L_k J_k & I \end{smallmatrix}\bigr)$,
+since $J_k (I + L_k^\top L_k) J_k = I$.  Its extreme eigenvalues are
+$1 \pm s_k$ with $s_k := \|L_k J_k\|_2$; by a singular value
+decomposition $L_k = P \Sigma Q^\top$, $L_k J_k = P \Sigma (I + \Sigma^2)^{-1/2} Q^\top$,
+so $s_k = b_k / (1 + b_k^2)^{1/2}$.  Hence
+$\kappa_2(U_k)^2 = (1 + s_k)/(1 - s_k)
+ = \bigl((1+b_k^2)^{1/2} + b_k\bigr)^2 = e^{2 \operatorname{arsinh} b_k}$.
+Submultiplicativity of the norm and of the norm of the inverse gives
+$\kappa_2(U) \leq \prod_{k<q} \kappa_2(U_k)$, so
+$\kappa(\widetilde{K}_\rho^{-1} K)
+ \leq \exp(2 \sum_{k<q} \operatorname{arsinh} b_k)$, which
+is~\eqref{eq:kappa_arsinh}.  The bound on $k(\varepsilon)$ follows as in the proof of
+Corollary~\ref{cor:iteration_count}.
+\end{proof}
+
 \section{Stability conditions for general measurement hierarchies}
 \label{app:stability}
 [Placeholder.]
