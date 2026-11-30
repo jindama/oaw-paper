@@ -1464,58 +1464,57 @@ all by the same series.
 \end{proof}
 
 \begin{remark}[Realization]\label{rem:realization}
-Proposition~\ref{prop:stencil_width} permits the matrices of
-Algorithm~\ref{alg:impl_build} to be stored as in the stencil format of
+By Proposition~\ref{prop:stencil_width} the matrices of
+Algorithm~\ref{alg:impl_build} can be stored as in the stencil format of
 structured multigrid~\cite{hypre2006,dendy1982blackbox}: the values of
 row~$i$ in a fixed order of the neighborhood
-$N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ at $r = w_k$,
-one bit per position recording whether the entry survived thresholding,
-and no column indices.  The value tables hold one row per orbit, as
-constant- and periodic-coefficient stencils do for translation-invariant
-operators.  The patch systems of a level are independent and are solved
-concurrently in batches; under the block-Jacobi policy step~1 computes
-only the diagonal blocks of $B^{(k+1)}_\rho$ and step~2 gathers the
-patch systems from $A^{(k+1)}$.  By the width
-bound~\eqref{eq:width_recursion}, the computation of $B^{(k)}_\rho$ and
-of the level-$(k{-}1)$ patch problems from a band of rows of $A^{(k)}$
-requires only that band and a halo of width~$w_k$, so the build may
-proceed band by band through the levels and release each band after its
-last use, in the manner of segmental
-refinement~\cite{brandt1994segmental,adams2016segmental} and of temporal
-blocking~\cite{wonnacott2002timeskewing}; the working memory is then one
-band and one batch of patch systems in addition to the output.
+$N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ with
+$r = w_k$, one bit per position marking the entries that survive
+thresholding, no column indices, and one stored row per orbit.  The
+format requires the neighborhood and the positions within it to be
+computable from the index labels with tables whose size is set by the
+initial mesh.  Uniform refinement provides such a labelling: a level-$k$
+index is an element of the initial mesh with a local multi-index,
+positions inside an element are differences of multi-indices, and across
+element faces they come from a table of the faces of the initial mesh.
+The index trees of~\cite{owhadi2017} provide labellings of the same kind.
 
-The format requires that the neighborhood $N^{(k)}_r(i)$, and the
-position of an index within it, be computable from the index labels
-with tables whose size is set by the initial mesh and not by~$N$.
-Uniform refinement supplies such a labelling: a level-$k$ index is an
-element of the initial mesh together with a local multi-index in the
-lattice that element carries.  Inside one element, neighbors and their
-positions are differences of multi-indices; across a face they are
-resolved by a table of the faces of the initial mesh and their
-orientations, whose size the initial mesh fixes, and the indices
-concerned are a fraction $\lesssim r\, h_k$ of the level.  The
-admissible transformations are then the symmetries of the initial mesh
-together with the lattice translations inside its elements.  The index
-trees of~\cite{owhadi2017} and meshes assembled from structured regions
-with adjacency tables at their interfaces carry labellings of the same
-kind.
+Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
+once.  Divide the domain into slabs.  By
+Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
+$A^{(k)}$ for the indices in one slab depend only on the rows of
+$A^{(k+1)}$ in that slab and in a halo of width of order $w_k$ around it.
+The build therefore runs steps~1--4 one slab at a time
+(Figure~\ref{fig:slabs}).  A row of $A^{(k+1)}$ is released as soon as
+no remaining slab's halo contains it.  At any moment the build holds one
+slab of $A^{(k+1)}$, its halo and one batch of patch systems.  The same
+idea underlies segmental
+refinement~\cite{brandt1994segmental,adams2016segmental} and temporal
+blocking~\cite{wonnacott2002timeskewing}.
 \end{remark}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/s5_slabs.pdf}
+\caption{One slab of the build.  Steps~1--4 of
+Algorithm~\ref{alg:impl_build} for the rows of $R^{(k)}$ and $A^{(k)}$
+over a slab (bottom) read only the rows of $A^{(k+1)}$ in the slab and
+its halo (top); rows behind the halo are no longer needed and are
+released.}
+\label{fig:slabs}
+\end{figure}
 
 \begin{remark}[The instance used in the experiments]
 \label{rem:instance}
-On the uniform grid of Section~\ref{sec:experiments} the patch is the
-max-norm box of radius $\rho_k h_k$ about $x^{(k)}_i$, which contains
-the ball of radius $\rho_k$ and is contained in the ball of radius
-$\sqrt{d}\,\rho_k$; the statements above hold with $\rho_k$ where the
-patch enters as a lower bound and $\sqrt{d}\,\rho_k$ where it enters as
-an upper bound.  The admissible transformations are the lattice
-translations and the $2^d d!$ rotations and reflections of the cube
-about a node, $48$ for $d = 3$, each acting on the entries of a row by a
-signed permutation, so transporting a stored row is exact.
-Vector-valued problems with $p$ components per node carry $p \times p$
-blocks throughout, with $C^{(k)}$ and $D^{(k)}$ Kronecker products of
-selections; the elasticity experiments use $p = d$.
+On the grid of Section~\ref{sec:experiments} the patch is the max-norm
+box of radius $\rho_k h_k$ about $x^{(k)}_i$, which lies between the
+balls of radius $\rho_k$ and $\sqrt{d}\,\rho_k$, so the statements above
+hold with $\rho_k$ in lower bounds and $\sqrt{d}\,\rho_k$ in upper
+bounds.  The admissible transformations are the lattice translations and
+the $2^d d!$ rotations and reflections of the cube, $48$ for $d = 3$,
+which act on a stored row by signed permutations.  Vector-valued
+problems carry $p \times p$ blocks, with $C^{(k)}$ and $D^{(k)}$
+Kronecker products of selections; $p = d$ for elasticity.
 \end{remark}
 
 \section{Numerical experiments}
