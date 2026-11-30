@@ -1756,35 +1756,18 @@ iterations are given above each panel.}
 
 \subsection{Detail policy and patch tolerance}
 \label{sec:exp:policy}
-Table~\ref{tab:exp_policy} compares the two treatments of the detail
-blocks at the largest sizes.  Block-Jacobi stores the node-block
-diagonals only, which halves the stored hierarchy for diffusion and
-removes almost all of it for elasticity, and makes an application about
-eight to ten times cheaper; the outer iteration count rises by a factor
-of $1.6$ to $3$.  The product of iterations and time per application
+At the largest sizes, block-Jacobi on the detail blocks, which stores
+their node-block diagonals only, halves the stored hierarchy for
+diffusion ($12.0$ to $5.9$\,GB at $N = 1.1\times10^7$, radii $4,4,3,2$)
+and removes almost all of it for elasticity ($7.7$ to $0.3$\,GB at
+$N = 6.4\times10^6$), and makes an application eight to ten times
+cheaper ($848$ to $103$\,ms and $1002$ to $99$\,ms); the outer
+iteration count rises from $17$ to $50$ and from $218$ to $341$.  The product of iterations and time per application
 favours block-Jacobi in both cases.  Figure~\ref{fig:exp_memory_iterations}
 shows the trade between memory and iterations for the two radius
 schedules: at every size, radii growing with the depth buy a lower
 iteration count for a larger stored hierarchy, and the two policies
 trace the same trade at different memory.
-\begin{table}[tbp]
-\centering
-\caption{Detail policies at the largest sizes: outer iterations, time
-per application and stored hierarchy.  Diffusion: checkerboard,
-$N = 11{,}390{,}625$, radii $4,4,3,2$.  Elasticity: sandwich,
-$N = 6{,}440{,}067$, radii $3,2,2,2$.}
-\label{tab:exp_policy}
-\begin{tabular}{llrrr}
-\hline
-problem & detail blocks & iterations & apply [ms] & stored [GB] \\
-\hline
-diffusion  & CG solves      & 17  & 848  & 12.0 \\
-diffusion  & Jacobi         & 50  & 103  & 5.9 \\
-elasticity & CG solves      & 218 & 1002 & 7.7 \\
-elasticity & block-Jacobi   & 341 & 99   & 0.3 \\
-\hline
-\end{tabular}
-\end{table}
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
@@ -1815,7 +1798,7 @@ against the tolerance of the patch solves in the build.}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
 the contrast of the coefficient at fixed~$N$, for both problems and both
-detail policies, and Table~\ref{tab:exp_fields} the count across
+detail policies, and Figure~\ref{fig:exp_fields} the count across
 coefficient fields at the same sizes.  The contrast enters the bound of
 Theorem~\ref{prop:precond_conditioning} only through its constants.
 % [planned] contrast: diffusion checkerboard N = 912,673 at 1e1..1e6,
@@ -1830,27 +1813,17 @@ Theorem~\ref{prop:precond_conditioning} only through its constants.
 at fixed~$N$.}
 \label{fig:exp_contrast}
 \end{figure}
-\begin{table}[tbp]
+\begin{figure}[tbp]
 \centering
+\includegraphics[width=\textwidth]{figures/s6_planned_fields.pdf}
 \caption{[planned] Outer PCG iterations across coefficient fields at
-fixed~$N$, contrast $10^5$.}
-\label{tab:exp_fields}
-\begin{tabular}{lrrrr}
-\hline
- & constant & checkerboard & two species & random channels \\
-\hline
-diffusion, CG solves ($N = 912{,}673$) & -- & -- & -- & -- \\
-diffusion, Jacobi & -- & -- & -- & -- \\
- & & sandwich & checkerboard & random channels \\
-elasticity, CG solves ($N = 823{,}875$) & & -- & -- & -- \\
-elasticity, block-Jacobi & & -- & -- & -- \\
-\hline
-\end{tabular}
-\end{table}
+fixed~$N$, contrast $10^5$, for both detail policies.}
+\label{fig:exp_fields}
+\end{figure}
 
 \subsection{Comparison with algebraic multigrid}
 \label{sec:exp:baselines}
-Table~\ref{tab:exp_baselines_N} compares the preconditioner with
+Figure~\ref{fig:exp_baselines_N} compares the preconditioner with
 BoomerAMG and GAMG, both on the GPU through PETSc, and with the smoothed
 aggregation solver of pyAMG on the CPU, on the random channel field at
 contrast $10^5$; all solvers run PCG to relative residual $10^{-8}$ on
@@ -1859,40 +1832,22 @@ need fewer iterations; GAMG fails to set up for elasticity beyond
 $N = 8\times10^5$ and uses $28$\,GB there, where BoomerAMG uses $4$\,GB.
 Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
 against the contrast.
-% Multigrid rows: results/paper_figs/baselines (2026-11-02, tol 1e-8).
-% [planned] our rows: the same seven cells on dev, radii 3,2,...,2, CG
+% Multigrid curves: results/paper_figs/baselines (2026-11-02, tol 1e-8),
+% drawn by dev/s6_baselines_fig.py.
+% [planned] our curve: the same seven cells on dev, radii 3,2,...,2, CG
 % block solves: 7 runs.  Contrast figure: diffusion N = 912,673 at
 % 1e1..1e6, the three multigrid solvers rerun with the Nov scripts and
 % our runs of Section 6.5 on the random channel field: 6 + 18 runs.
-\begin{table}[tbp]
+\begin{figure}[tbp]
 \centering
-\caption{PCG iterations, setup and solve time and device memory on the
-random channel field.  Multigrid rows measured; our rows [planned].}
-\label{tab:exp_baselines_N}
-\small
-\begin{tabular}{llrrrrr}
-\hline
-problem & $N$ & solver & iterations & setup [s] & solve [s] & memory [GB] \\
-\hline
-diffusion & 274,625 & this work & -- & -- & -- & -- \\
- & & BoomerAMG & 16 & 0.3 & 0.02 & 1.4 \\
- & & GAMG & 14 & 0.5 & 0.02 & 1.4 \\
- & & pyAMG & 10 & -- & -- & -- \\
-diffusion & 2,146,689 & this work & -- & -- & -- & -- \\
- & & BoomerAMG & 19 & 1.7 & 0.09 & 4.2 \\
- & & GAMG & 16 & 3.9 & 0.08 & 5.0 \\
- & & pyAMG & 11 & -- & -- & -- \\
-elasticity & 823,875 & this work & -- & -- & -- & -- \\
- & & BoomerAMG & 38 & 1.9 & 0.16 & 4.2 \\
- & & GAMG & 38 & 4.9 & 0.17 & 27.7 \\
- & & pyAMG & 116 & -- & -- & -- \\
-elasticity & 6,440,067 & this work & -- & -- & -- & -- \\
- & & BoomerAMG & 43 & 15.6 & 1.27 & 27.4 \\
- & & GAMG & \multicolumn{4}{l}{setup fails} \\
- & & pyAMG & \multicolumn{4}{l}{200 iterations, not converged} \\
-\hline
-\end{tabular}
-\end{table}
+\includegraphics[width=\textwidth]{figures/s6_baselines.pdf}
+\caption{PCG iterations, setup plus solve time and device memory against
+the number of unknowns on the random channel field, for diffusion (top)
+and elasticity (bottom).  The multigrid curves are measured; pyAMG runs
+on the CPU and is shown for iterations only; runs that did not reach the
+tolerance are omitted.  The curve for this work is [planned].}
+\label{fig:exp_baselines_N}
+\end{figure}
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.7\textwidth]{figures/s6_planned_baselines_contrast.pdf}
