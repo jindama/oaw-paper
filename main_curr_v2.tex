@@ -1194,9 +1194,7 @@ in~\eqref{eq:cg_iter_bound}.
 Algorithm~\ref{alg:impl_build} computes the factors $R^{(k)}$
 of~\eqref{eq:R_structure} recursively from fine to coarse grids.
 Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
-The recursion is that of Budninskiy et al.~\cite{budni2019}.
-
-Throughout this section $A^{(k)}$ is the computed coarse operator,
+The recursion is that of Budninskiy et al.~\cite{budni2019}. Throughout this section $A^{(k)}$ is the computed coarse operator,
 $A^{(k)}_\rho$ of Section~\ref{subsec:loc} after the thresholding of
 step~4.  Their cost is determined by the sparsity of the matrices the
 build produces, by the labelling of the index sets, and by the equivalence of
@@ -1296,14 +1294,11 @@ The sparsity patterns of all matrices in Algorithm~\ref{alg:impl_build}
 are therefore fixed by the index sets, the radii and~$H$, with
 $\lesssim \rho^d$ entries per row at every level, and the factors are
 stored and applied in sequence (a column of $\Phi_\rho$ at level~$k$ has
-$\lesssim \rho^d H^{-d(q-k)}$ entries).
-
-A general sparse product cannot know the pattern of its result in
+$\lesssim \rho^d H^{-d(q-k)}$ entries). A general sparse product does not know the pattern of its result in
 advance; it either determines the pattern in a symbolic pass or bounds
 it.  At the coarse levels a row of $A^{(k)}$ carries $\lesssim \rho^d$
 entries while the candidate columns number many times that, so the
-bound is far from tight, and the bound is what has to be allocated.
-Here the pattern is given by the index sets and the radii.
+bound is far from tight.
 
 The storage format of Remark~\ref{rem:realization} requires that the
 neighborhood
