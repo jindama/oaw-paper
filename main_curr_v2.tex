@@ -1330,10 +1330,10 @@ constraints are imposed.}
 
 Algorithm~\ref{alg:impl_build} works with matrices, not with functions on
 the domain.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
-index~$i$ is determined by three pieces of data: the index set
-$\mathcal{P}^{(k)}_i$ that carries its unknowns, the right-hand side
-$e_i$ of the constraint $C^{(k)} x = e_i$, and the local operator, which
-is the block of $A^{(k+1)}_\rho$ on that index set:
+index~$i$ is determined by the index set
+$\mathcal{P}^{(k)}_i$ of its unknowns, the right-hand side
+$e_i$ of the constraint $C^{(k)} x = e_i$, the
+block of $A^{(k+1)}_\rho$ constrained to that index set,
 \begin{equation}\label{eq:patch_data}
   \mathcal{D}^{(k)}_i \;:=\;
   \Bigl(\, \mathcal{P}^{(k)}_i, \;\; e_i, \;\;
