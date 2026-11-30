@@ -1188,11 +1188,10 @@ Algorithm~\ref{alg:impl_build} computes the factors $R^{(k)}$
 of~\eqref{eq:R_structure} recursively from fine to coarse grids, in the
 recursion of Budninskiy et al.~\cite{budni2019}, and
 Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
-The cost of the two algorithms is determined by the sparsity of
-the matrices the build produces and by the equivalence of patch problems
-under the symmetries of the mesh and of the coefficient; these are
-treated in turn, followed by the operation count and two remarks on the
-realization.
+The cost of the two algorithms depends on the sparsity of the matrices
+that the build produces and on the equivalence of patch problems under
+symmetries of the mesh and the coefficient.  We treat these in turn and
+then count the operations.
 
 \begin{algorithm}[t]
 \caption{Build}
@@ -1286,13 +1285,13 @@ ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
 
 The sparsity pattern of every matrix in Algorithm~\ref{alg:impl_build}
-is therefore fixed by the index sets, the radii and~$H$ before any entry
-is computed, with $\lesssim \rho^d$ entries per row at every level.  A
-general sparse-matrix product has no such information: it determines
-the pattern of its result in a symbolic pass or allocates for the
-product of the row lengths of its factors, which at the coarse levels
-exceeds the actual count many times over.  The factors are stored and
-applied in sequence rather than multiplied out, since a column of
+therefore depends only on the index sets, the radii and~$H$.  Each row
+has $\lesssim \rho^d$ entries at every level.  A general sparse-matrix
+product computes the pattern of its result in a symbolic pass, or
+allocates storage for the product of the row lengths of its factors.  At
+the coarse levels this allocation is many times larger than the number
+of nonzero entries.  The factors are stored and applied one after
+another.  Their product $\Phi_\rho$ is not formed, because a column of
 $\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries.
 
 \subsection{Symmetry and orbits}
@@ -1302,7 +1301,7 @@ only by a rigid motion of the domain.  One solve then gives the solution
 of all of them.  In the example of Figure~\ref{fig:transport}(a), a
 rotation $T_i$ maps the grid of every level onto itself and maps the
 patch $\omega_i$ onto a reference patch $\omega_0$.  $T_i$ also maps each
-level-$k$ measurement to another level-$k$ measurement.  So $v$ is
+level-$k$ measurement to another level-$k$ measurement.  Hence $v$ is
 feasible for the patch problem on $\omega_i$ if and only if
 $v \circ T_i^{-1}$ is feasible for the problem on $\omega_0$ with
 coefficient $\kappa \circ T_i^{-1}$.  The two functions have the same
@@ -1326,8 +1325,7 @@ constraints are imposed.}
 \label{fig:transport}
 \end{figure}
 
-Algorithm~\ref{alg:impl_build} works with matrices, not with functions on
-the domain.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
+Algorithm~\ref{alg:impl_build} works with matrices.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
 index~$i$ is determined by the index set
 $\mathcal{P}^{(k)}_i$ of its unknowns, the right-hand side
 $e_i$ of the constraint $C^{(k)} x = e_i$, the
@@ -1403,7 +1401,7 @@ the group on $I^{(k)}$.  Below, ``orbit'' means such a class.  By
 Proposition~\ref{prop:orbit_transport}, the row of $R^{(k)}$ at one index
 of an orbit is the row at another index with its columns relabelled.
 The work of the patch solves and the storage of $R^{(k)}$ are therefore
-proportional to the number of orbits, not to~$n_k$.  The proof of
+proportional to the number of orbits.  The proof of
 Proposition~\ref{prop:orbit_transport} uses only the restriction of the
 transformation to the two patches.  Two indices whose patches
 correspond under a lattice translation inside one element of the
@@ -1423,15 +1421,13 @@ the patch, it is a self-similarity property of the coarsened operators.
 
 By Proposition~\ref{prop:stencil_width}, the data of a level-$k$ patch
 problem depend on $K$ only through its entries in a ball about
-$x^{(k)}_i$.  The orbits are therefore determined by the coefficient
-before any patch problem is solved.  Suppose the coefficient has
+$x^{(k)}_i$.  The orbits can therefore be computed from the coefficient alone.  Suppose the coefficient has
 period~$P$, an integer multiple of~$h_k$.  Then the interior indices of
 level~$k$ fall into at most $(P/h_k)^d$ orbits under translations.  The
 indices whose patches meet $\partial\Omega$ add at most of order
 $\rho\, n_k^{(d-1)/d}$ further orbits.  Periodic and piecewise-constant
-coefficients therefore give few orbits.  Without such structure there is
-no bound on the number of orbits below $n_k$, and the number of patch
-problems solved approaches the number of indices.
+coefficients therefore give few orbits.  For a coefficient without such
+structure, the number of orbits can be as large as~$n_k$.
 
 \subsection{Cost}
 The level-$k$ patch systems are principal submatrices of
@@ -1445,9 +1441,10 @@ build tolerance controls the patch tolerance $\tau_k$ of
 Theorem~\ref{prop:precond_conditioning}: a relative residual
 $\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
 correction by $\sqrt{\kappa_k}\, \tau_{\mathrm{build}}$ times the
-energy norm of the exact correction, which is at most that of the
-initial guess $\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$, the
-two being $a$-orthogonal.
+energy norm of the exact correction.  The exact correction is
+$a$-orthogonal to the initial guess
+$\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$, so its energy norm is
+at most that of the initial guess.
 
 \begin{proposition}[Cost]\label{prop:cost}
 With $\iota_k$ the CG iteration count of a level-$k$ patch solve,
@@ -1455,8 +1452,8 @@ Algorithm~\ref{alg:impl_build} performs
 \begin{equation}\label{eq:build_cost}
   \lesssim\; \sum_{k=1}^{q-1} n_k\, \rho^{2d}\, (1 + \iota_k)
 \end{equation}
-operations, the first term of each summand for the coarsening product
-and the second for the patch solves.  It stores $\lesssim N\rho^d$
+operations.  The first term of each summand counts the coarsening
+product and the second the patch solves.  It stores $\lesssim N\rho^d$
 values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
 values for the detail block under the solve policy or $n_{k+1} p^2$
 under the block-Jacobi policy.  One application of
@@ -1495,12 +1492,13 @@ row~$i$ in a fixed order of the neighborhood
 $N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ with
 $r = w_k$, one bit per position marking the entries that survive
 thresholding, no column indices, and one stored row per orbit.  The
-format requires the neighborhood and the positions within it to be
-computable from the index labels with tables whose size is set by the
-initial mesh.  Uniform refinement provides such a labelling: a level-$k$
-index is an element of the initial mesh with a local multi-index,
-positions inside an element are differences of multi-indices, and across
-element faces they come from a table of the faces of the initial mesh.
+format requires that the neighborhood and the positions within it can be
+computed from the index labels, using tables whose size depends only on
+the initial mesh.  Uniform refinement provides such a labelling.  A
+level-$k$ index is an element of the initial mesh together with a local
+multi-index.  Inside an element, positions are differences of
+multi-indices.  Across element faces, they come from a table of the faces
+of the initial mesh.
 The index trees of~\cite{owhadi2017} provide labellings of the same kind.
 
 Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
@@ -1531,10 +1529,10 @@ released.}
 \begin{remark}[The instance used in the experiments]
 \label{rem:instance}
 On the grid of Section~\ref{sec:experiments} the patch is the max-norm
-box of radius $\rho_k h_k$ about $x^{(k)}_i$, which lies between the
-balls of radius $\rho_k$ and $\sqrt{d}\,\rho_k$, so the statements above
-hold with $\rho_k$ in lower bounds and $\sqrt{d}\,\rho_k$ in upper
-bounds.  The admissible transformations are the lattice translations and
+box of radius $\rho_k h_k$ about $x^{(k)}_i$.  This box contains the
+ball of radius $\rho_k$ and lies in the ball of radius
+$\sqrt{d}\,\rho_k$.  The statements above therefore hold with $\rho_k$ in
+lower bounds and $\sqrt{d}\,\rho_k$ in upper bounds.  The admissible transformations are the lattice translations and
 the $2^d d!$ rotations and reflections of the cube, $48$ for $d = 3$,
 which act on a stored row by signed permutations.  Vector-valued
 problems carry $p \times p$ blocks, with $C^{(k)}$ and $D^{(k)}$
