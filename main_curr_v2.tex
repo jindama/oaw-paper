@@ -1735,7 +1735,9 @@ where ours takes $315$ iterations and $390$\,s, of which $160$\,s is the
 build, and GAMG fails to set up beyond $N = 8\times10^5$, where it uses
 $28$\,GB against BoomerAMG's $4$\,GB.
 Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
-against the contrast.
+against the contrast for diffusion at $N = 9\times10^5$: every solver's
+count is nearly flat from $10$ to $10^6$, the multigrid solvers between
+$8$ and $18$ and ours between $28$ and $31$.
 % Multigrid curves: results/paper_figs/baselines (2026-11-02, tol 1e-8),
 % drawn by dev/s6_baselines_fig.py.
 % [planned] our curve: the same seven cells on dev, radii 3,2,...,2, CG
@@ -1755,9 +1757,9 @@ solve and the memory is the peak of the build.}
 \end{figure}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.6\textwidth]{figures/s6_planned_baselines_contrast.pdf}
-\caption{[planned] PCG iterations against the coefficient contrast for
-each solver, diffusion on the random channel field.}
+\includegraphics[width=0.6\textwidth]{figures/s6_baselines_contrast.pdf}
+\caption{PCG iterations against the coefficient contrast for each
+solver, diffusion on the random channel field at $N = 912{,}673$.}
 \label{fig:exp_baselines_contrast}
 \end{figure}
 
