@@ -1866,18 +1866,12 @@ used as a direct solver~\cite{Owhadi_Scovel_2019,budni2019}, which ties
 the patch radii to the target accuracy.  We have used it instead as a
 preconditioner for the conjugate gradient method, and proved a bound on
 the condition number in terms of the patch radii, the patch tolerances
-and the number of levels.  The proof uses the fact that every
-approximate basis function satisfies, by construction, the measurement
-constraints of its exact counterpart.  For any target condition number
-it suffices, by Corollary~\ref{cor:asymptotic}, that the radii and the
-numbers of patch iterations grow at least in proportion to the number of
-levels, with constants depending on the target; since the number of
-levels is at most proportional to $\ln N$, radii and patch iterations of
-order $\ln N$ then make the bound independent of~$N$.  Since the
+and the number of levels.  The proof uses the fact that the
+approximate basis functions satisfy, by construction, the measurement
+constraints of their exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition number is at most any prescribed $\kappa^\ast > 1$ once the radii and the numbers of patch iterations exceed constant multiples of the number of levels, the constants depending on $\kappa^\ast$. Since the number of levels is at most proportional to $\ln N$, radii and patch iterations of order ln N suffice.  Since the
 hierarchy does not depend on the target accuracy, the same hierarchy can
 be used for any tolerance and for any spectrally equivalent operator,
-such as the systems of an implicit time integrator at other step sizes,
-and the cost of the setup is amortized over these solves.
+such as the systems of an implicit time integrator at other step sizes.
 
 The construction of Section~\ref{sec:implementation} computes the
 sparsity of every factor from the mesh and the radii, and solves one
