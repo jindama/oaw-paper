@@ -1620,216 +1620,304 @@ selections; the elasticity experiments use $p = d$.
 
 \section{Numerical experiments}
 \label{sec:experiments}
-% SCHEMATIC. The experiment suite is being rerun on the final
-% configuration; every subsection below names the claim it supports and
-% what is measured, and carries a placeholder for the data. No settings
-% or numbers from the superseded campaign are kept.
+% DRAFT FOR APPROVAL.  Figures and tables marked [planned] carry no data;
+% each states the runs behind it in a comment.  Real figures come from
+% results/paper_figs/{s6,s6_twolayer,s6_twolayer_ma,s6_tj,s6_ma_jacobi};
+% the curves there span four commits of oaw-precond (c9d8ad0..220825c);
+% iteration counts are identical across them, timings and memory are to
+% be re-measured on dev (220825c) before submission.
 
-The experiments are three-dimensional diffusion and linear elasticity
-problems on a hexahedral grid with a rough coefficient field, solved by
-PCG with the preconditioner of Algorithms~\ref{alg:impl_build}
-and~\ref{alg:impl_apply} on one GPU.  Each subsection states the claim
-it tests and the quantities reported.  What is proved in
-Section~\ref{sec:implementation} is the structure of the construction;
-what is measured here is the cost of that structure and the iteration
-counts the bounds of Section~\ref{sec:main_bounds} leave open.
-% [PLACEHOLDER: common setup -- domain, hierarchy depth, radii, coefficient
-% fields, tolerances, hardware, code version.]
+We solve three-dimensional diffusion and linear elasticity problems on
+the unit cube, discretized by trilinear hexahedra on uniformly refined
+meshes, with PCG preconditioned by the hierarchy of
+Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply}.  The
+refinement ratio is $H = 1/2$, the coarsest level has fewer than $4000$
+unknowns, and the number of levels is between three and five.  The
+diffusion problem is $-\nabla\cdot(a\nabla u) = f$ with homogeneous
+Dirichlet conditions and a Gaussian source; the coefficient is either a
+checkerboard of the values $1$ and $10^5$ on cubes of side $1/8$, a
+two-species field with $a = 1$ in the lower half of the cube and
+$a = 10^5$ in the upper half, or, for the comparison with multigrid, a
+random channel field: the indicator of the upper $45\%$ of a Gaussian
+random field with correlation length $1/8$, taking the values $10^5$
+and~$1$.  The elasticity problem is isotropic with Poisson ratio $0.3$
+and a Young's modulus of $10^5$, $1$ and $10^5$ in three layers of
+heights $7/16$, $1/8$ and $7/16$ along~$z$; the bottom face is clamped,
+the top face carries a uniform tangential traction, and there is no body
+force.  Unless stated otherwise the radii are $3$ at the finest level and
+$2$ at every coarser one, written $3,2,\dots,2$; we also use the uniform
+radius~$3$ and radii growing with the number of levels, $\min(r,4)$ at
+the $r$th level from the finest.  The coarsened matrices are thresholded
+at $10^{-5}$, the patch solves stop at a reduction of $10^{-6}$ of the
+preconditioned residual or after $64$ iterations, the detail blocks are
+solved by CG to relative residual $10^{-6}$ unless the block-Jacobi
+policy is stated, and the outer PCG iteration stops at relative residual
+$10^{-8}$.  Every storage reduction of Section~\ref{sec:implementation}
+is on.  All runs use one NVIDIA A100 with 80\,GB.
 
-\subsection{Iteration counts at fixed configuration}
+\subsection{Iteration counts}
 \label{sec:exp:scaling}
-Claim: at fixed radii and tolerance the iteration count grows slowly with
-$N$, as~\eqref{eq:beta_unrolled} permits, and the inner
-iteration counts of the block solves grow at most as the bound of
-Corollary~\ref{thm:localized_block_conditioning} through $\beta$.  Reported: outer
-iterations against~$N$ for both problems; mean inner iterations per
-level.
+Figure~\ref{fig:exp_scaling} shows the outer iteration counts against
+the number of unknowns.  At fixed radii the count grows with~$N$: for
+the checkerboard from $7$ at $N = 3.6\times10^4$ to $46$ at
+$N = 1.1\times10^7$, for the two-species field from $9$ to $49$, and
+for elasticity from $53$ at $N = 1.1\times10^5$ to $274$ at
+$N = 1.3\times10^7$.  This is the regime of~\eqref{eq:beta_unrolled}
+in which $\beta$ grows with the depth.  The uniform radius $3$ lowers
+the counts by about a third at every size.  With radii growing with the
+number of levels, the count for the two-species field is $9$, $10$,
+$13$, $14$ and $21$ over the same sizes; the cap at $4$ binds on the two
+finest levels of the largest problem, which is where the count rises.
+% [planned] elasticity with growing radii, five sizes, once the detail-
+% block defect of dev/TICKET_jacobi_missing_diagonal.md is fixed.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_elasticity.pdf}
-\caption{Outer PCG iterations against the number of unknowns, with CG
-block solves, for diffusion (left) and linear elasticity (right).
-Diffusion: checkerboard and two-species coefficients, with radii
-$3,2,\dots,2$, uniform radius~$3$, and radii growing with the number of
-levels up to~$4$.  Elasticity: the three-layer sandwich with radii
-$3,2,\dots,2$.}
+\caption{Outer PCG iterations against the number of unknowns for
+diffusion (left) and elasticity (right).}
 \label{fig:exp_scaling}
 \end{figure}
 
-\begin{table}[tbp]
-\centering
-\caption{Mean inner CG iterations per level of the block solves, against $N$.}
-\label{tab:exp_inner}
-\fbox{\parbox[c][0.12\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\end{table}
-
 \subsection{Cost}
 \label{sec:exp:cost}
-Claim: build time, apply time and memory are linear in~$N$ and grow no
-faster than Proposition~\ref{prop:cost} in the radius.  Reported: build
-and apply time and stored and peak memory against~$N$ at fixed radii, and
-against the radius at fixed~$N$.
+Figure~\ref{fig:exp_cost_N} shows the build time, the time per
+application, the stored hierarchy and the peak memory of the build for
+the same runs.  From $N = 2.1\times10^6$ to $1.1\times10^7$, a factor
+of $5.3$, the build time of the checkerboard problem grows by a factor
+of $6.2$, the time per application by $5.8$ and the stored hierarchy by
+$6.8$.  At the largest sizes the build takes $30$\,s for diffusion and
+$56$\,s for elasticity, an application $0.5$\,s and $2.0$\,s, and the
+peak memory is $14$\,GB and $28$\,GB.  Growing radii cost more: the
+two-species problem at $N = 1.1\times10^7$ builds in $122$\,s and stores
+$14$\,GB with radii $4,4,3,2$, against $31$\,s and $12$\,GB with radii
+$3,2,2,2$.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/s6_resources_diffusion.pdf}\\[4pt]
 \includegraphics[width=0.9\textwidth]{figures/s6_resources_elasticity.pdf}
 \caption{Build time, time per application, stored hierarchy and peak
-memory against the number of unknowns, for the configurations of
-Figure~\ref{fig:exp_scaling}: diffusion (top) and linear elasticity
-(bottom), on one A100 GPU with 80\,GB.}
+memory against the number of unknowns, for the runs of
+Figure~\ref{fig:exp_scaling}: diffusion (top) and elasticity (bottom).}
 \label{fig:exp_cost_N}
 \end{figure}
 
-\begin{table}[tbp]
-\centering
-\caption{Build time, apply time, stored memory and peak memory against the radius at fixed $N$.}
-\label{tab:exp_cost_rho}
-\fbox{\parbox[c][0.12\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\end{table}
-
-\subsection{Memory of the construction}
-\label{sec:exp:memory}
-Claim: the construction of Section~\ref{sec:implementation} reduces
-the stored hierarchy and the build peak by constant factors large enough
-to fit the problem sizes above on one device, where a direct
-implementation of the same algorithm with library sparse kernels does
-not.  Reported: peak memory and build time against~$N$ for the direct
-implementation (until it exhausts the device) and for the construction,
-with the stored hierarchy split into factors and blocks.
+Figure~\ref{fig:exp_cost_rho} shows the same quantities against a
+uniform radius at fixed~$N$, with the slopes $\rho^{2d}$ for the build
+and $\rho^{d}$ for the application of Proposition~\ref{prop:cost}.
+% [planned] diffusion checkerboard N = 2,146,689 and elasticity sandwich
+% N = 2,738,019, uniform radii 2, 3, 4, CG block solves: 6 runs.
 \begin{figure}[tbp]
 \centering
-\fbox{\parbox[c][0.22\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\caption{Peak memory (left) and build time (right) against $N$, for the direct implementation with library sparse kernels and for the construction of Section~\ref{sec:implementation}; the stored hierarchy is split into factors and blocks.}
+\includegraphics[width=\textwidth]{figures/s6_planned_cost_rho.pdf}
+\caption{[planned] Build time, time per application and memory against
+a uniform radius at fixed~$N$, with the reference slopes of
+Proposition~\ref{prop:cost}.}
+\label{fig:exp_cost_rho}
+\end{figure}
+
+\subsection{Memory}
+\label{sec:exp:memory}
+Figure~\ref{fig:exp_memory} compares the construction with a direct
+implementation of the same algorithm by library sparse kernels: CSR
+storage with explicit indices for every factor, cuSPARSE products for
+the coarsening, and no reuse between patches.  The two produce the same
+hierarchy to rounding and the same iteration counts.
+% [planned] baseline branch feat/naive-baseline, diffusion checkerboard,
+% radii 3,2,...,2, sizes from 35,937 upward until the baseline exhausts
+% the device; our construction at the same sizes.  The baseline's peak
+% is set by the SpGEMM work buffers (57 GB at N = 117,649 before the
+% budgeted chunking); the figure shows how far it reaches.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_planned_baseline.pdf}
+\caption{[planned] Peak memory (left) and build time (right) against the
+number of unknowns for the library-kernel implementation and for the
+construction of Section~\ref{sec:implementation}.}
 \label{fig:exp_memory}
 \end{figure}
 
+Figure~\ref{fig:exp_typed_storage} shows the effect of the storage by
+equivalence classes of Section~\ref{sec:symmetry}, with block-Jacobi on
+the detail blocks so that the factors dominate the stored hierarchy.  For
+the checkerboard at $N = 2.1\times10^6$ the stored hierarchy falls from
+$2.0$ to $0.2$\,GB, for the sandwich at $N = 2.7\times10^6$ from $7.6$
+to $0.25$\,GB; the iteration counts are unchanged.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_typed_storage_bars.pdf}
-\caption{Stored hierarchy and peak memory with the equivalence-class
-storage of Section~\ref{sec:symmetry} off and on, with (block-)Jacobi on
-the detail blocks: diffusion with the checkerboard coefficient at
-$N = 2{,}146{,}689$ (left) and elasticity with the sandwich coefficient
-at $N = 2{,}738{,}019$ (right), radii $3,2,\dots,2$.  Outer iterations
-are given above each panel.}
+\caption{Stored hierarchy and peak memory with the storage by
+equivalence classes off and on, block-Jacobi on the detail blocks:
+diffusion with the checkerboard at $N = 2{,}146{,}689$ (left) and
+elasticity with the sandwich at $N = 2{,}738{,}019$ (right).  Outer
+iterations are given above each panel.}
 \label{fig:exp_typed_storage}
 \end{figure}
 
-\subsection{Build tolerance and detail policy}
+\subsection{Detail policy and patch tolerance}
 \label{sec:exp:policy}
-Claim: the build tolerance can be loosened by several orders of
-magnitude at no cost in outer iterations (Theorem~\ref{prop:precond_conditioning}
-through~$\tau_k$); the block-Jacobi policy trades a bounded factor in the
-iteration count (Corollary~\ref{cor:apply_factor}) for the memory of the
-detail blocks.  Reported: build time and outer iterations against the
-build tolerance; iterations, apply time and stored memory per detail
-policy.
-\begin{figure}[tbp]
-\centering
-\fbox{\parbox[c][0.22\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\caption{Build time and outer PCG iterations against the build tolerance $\tau_{\mathrm{build}}$.}
-\label{fig:exp_tau}
-\end{figure}
-
+Table~\ref{tab:exp_policy} compares the two treatments of the detail
+blocks at the largest sizes.  Block-Jacobi stores the node-block
+diagonals only, which halves the stored hierarchy for diffusion and
+removes almost all of it for elasticity, and makes an application about
+eight to ten times cheaper; the outer iteration count rises by a factor
+of $1.6$ to $3$.  The product of iterations and time per application
+favours block-Jacobi in both cases.  Figure~\ref{fig:exp_memory_iterations}
+shows the trade between memory and iterations for the two radius
+schedules: at every size, radii growing with the depth buy a lower
+iteration count for a larger stored hierarchy, and the two policies
+trace the same trade at different memory.
 \begin{table}[tbp]
 \centering
-\caption{Outer iterations, apply time and stored memory for each detail policy.}
+\caption{Detail policies at the largest sizes: outer iterations, time
+per application and stored hierarchy.  Diffusion: checkerboard,
+$N = 11{,}390{,}625$, radii $4,4,3,2$.  Elasticity: sandwich,
+$N = 6{,}440{,}067$, radii $3,2,2,2$.}
 \label{tab:exp_policy}
-\fbox{\parbox[c][0.12\textheight][c]{0.8\textwidth}{\centering Placeholder}}
+\begin{tabular}{llrrr}
+\hline
+problem & detail blocks & iterations & apply [ms] & stored [GB] \\
+\hline
+diffusion  & CG solves      & 17  & 848  & 12.0 \\
+diffusion  & Jacobi         & 50  & 103  & 5.9 \\
+elasticity & CG solves      & 218 & 1002 & 7.7 \\
+elasticity & block-Jacobi   & 341 & 99   & 0.3 \\
+\hline
+\end{tabular}
 \end{table}
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion_jacobi.pdf}\hfill
-\includegraphics[width=0.49\textwidth]{figures/s6_iterations_elasticity_jacobi.pdf}
-\caption{Outer PCG iterations against the number of unknowns with Jacobi
-on the detail blocks for diffusion (left, checkerboard coefficient) and
-block-Jacobi for elasticity (right, sandwich coefficient), radii
-$3,2,\dots,2$, equivalence-class storage on.  For diffusion, a second
-curve uses radii growing with the number of levels, $\min(r,4)$ for
-$r = q,\dots,2$ from the finest level.  The hollow marker at
-$N = 12{,}519{,}843$ is a run that stopped at the cap of 500 iterations
-with relative residual $1.9\times10^{-7}$.}
-\label{fig:exp_scaling_jacobi}
-\end{figure}
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.9\textwidth]{figures/s6_resources_diffusion_jacobi.pdf}\\[4pt]
-\includegraphics[width=0.9\textwidth]{figures/s6_resources_elasticity_jacobi.pdf}
-\caption{Build time, time per application, stored hierarchy and peak
-memory against the number of unknowns, for the configurations of
-Figure~\ref{fig:exp_scaling_jacobi}: diffusion (top) and elasticity
-(bottom), on one A100 GPU with 80\,GB.}
-\label{fig:exp_cost_N_jacobi}
-\end{figure}
-
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
-\caption{Outer PCG iterations against the stored hierarchy for two radius
-schedules, radii $3,2,\dots,2$ and radii growing with the number of
-levels ($\min(r,4)$ for $r = q,\dots,2$ from the finest level), for
-diffusion with Jacobi on the detail blocks and the checkerboard
-coefficient (left) and with CG block solves and the two-species
-coefficient (right).  Each point is one run, labelled by~$N$; grey
-segments join the two schedules at equal~$N$.}
+\caption{Outer PCG iterations against the stored hierarchy for radii
+$3,2,\dots,2$ and for radii growing with the number of levels, with
+Jacobi on the detail blocks (left, checkerboard) and with CG block
+solves (right, two species).  Each point is one run, labelled by~$N$;
+grey segments join the two schedules at equal~$N$.}
 \label{fig:exp_memory_iterations}
+\end{figure}
+
+Figure~\ref{fig:exp_tau} shows the build time and the outer iteration
+count against the tolerance of the patch solves in the build.
+Theorem~\ref{prop:precond_conditioning} enters through $\tau_k$ only,
+so the count should be flat until the tolerance is large.
+% [planned] diffusion checkerboard N = 912,673 and elasticity sandwich
+% N = 823,875, build tolerance 1e-7, 1e-6 (default), 1e-5, 1e-4, 1e-3,
+% CG block solves: 10 runs.  Needs feat/build-tol-dev merged into dev.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_planned_build_tol.pdf}
+\caption{[planned] Build time (left) and outer PCG iterations (right)
+against the tolerance of the patch solves in the build.}
+\label{fig:exp_tau}
 \end{figure}
 
 \subsection{Robustness}
 \label{sec:exp:robustness}
-Claim: the iteration count is insensitive to the coefficient contrast
-and structure at fixed size (the contrast enters the bound of
-Theorem~\ref{prop:precond_conditioning} only through its constants).  Reported: outer iterations against the
-contrast and across coefficient fields, for both problems and both
-detail policies.
+Figure~\ref{fig:exp_contrast} shows the outer iteration count against
+the contrast of the coefficient at fixed~$N$, for both problems and both
+detail policies, and Table~\ref{tab:exp_fields} the count across
+coefficient fields at the same sizes.  The contrast enters the bound of
+Theorem~\ref{prop:precond_conditioning} only through its constants.
+% [planned] contrast: diffusion checkerboard N = 912,673 at 1e1..1e6,
+% elasticity sandwich N = 823,875 at 1e1..1e5, both policies: 22 runs.
+% fields: diffusion at N = 912,673: constant, checkerboard, two species,
+% random channels; elasticity at N = 823,875: sandwich, checkerboard,
+% random channels; both policies: 14 runs.
 \begin{figure}[tbp]
 \centering
-\fbox{\parbox[c][0.22\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\caption{Outer PCG iterations against the coefficient contrast at fixed $N$, for both problems and both detail policies.}
+\includegraphics[width=\textwidth]{figures/s6_planned_contrast.pdf}
+\caption{[planned] Outer PCG iterations against the coefficient contrast
+at fixed~$N$.}
 \label{fig:exp_contrast}
 \end{figure}
-
 \begin{table}[tbp]
 \centering
-\caption{Outer PCG iterations across coefficient fields at fixed $N$.}
+\caption{[planned] Outer PCG iterations across coefficient fields at
+fixed~$N$, contrast $10^5$.}
 \label{tab:exp_fields}
-\fbox{\parbox[c][0.12\textheight][c]{0.8\textwidth}{\centering Placeholder}}
+\begin{tabular}{lrrrr}
+\hline
+ & constant & checkerboard & two species & random channels \\
+\hline
+diffusion, CG solves ($N = 912{,}673$) & -- & -- & -- & -- \\
+diffusion, Jacobi & -- & -- & -- & -- \\
+ & & sandwich & checkerboard & random channels \\
+elasticity, CG solves ($N = 823{,}875$) & & -- & -- & -- \\
+elasticity, block-Jacobi & & -- & -- & -- \\
+\hline
+\end{tabular}
 \end{table}
 
-\subsection{Comparison with multigrid}
+\subsection{Comparison with algebraic multigrid}
 \label{sec:exp:baselines}
-Claim: on the same systems, the simpler multigrid preconditioners lose
-robustness as the contrast grows, while a strong classical AMG and the
-present preconditioner both converge; the AMG builds and solves faster
-by a constant factor.  Reported: iterations, build and solve time and
-device memory for each solver against~$N$ and against the contrast.
+Table~\ref{tab:exp_baselines_N} compares the preconditioner with
+BoomerAMG and GAMG, both on the GPU through PETSc, and with the smoothed
+aggregation solver of pyAMG on the CPU, on the random channel field at
+contrast $10^5$; all solvers run PCG to relative residual $10^{-8}$ on
+the same assembled matrices.  The multigrid solvers set up faster and
+need fewer iterations; GAMG fails to set up for elasticity beyond
+$N = 8\times10^5$ and uses $28$\,GB there, where BoomerAMG uses $4$\,GB.
+Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
+against the contrast.
+% Multigrid rows: results/paper_figs/baselines (2026-11-02, tol 1e-8).
+% [planned] our rows: the same seven cells on dev, radii 3,2,...,2, CG
+% block solves: 7 runs.  Contrast figure: diffusion N = 912,673 at
+% 1e1..1e6, the three multigrid solvers rerun with the Nov scripts and
+% our runs of Section 6.5 on the random channel field: 6 + 18 runs.
 \begin{table}[tbp]
 \centering
-\caption{Iterations, build time, solve time and device memory for each solver against $N$.}
+\caption{PCG iterations, setup and solve time and device memory on the
+random channel field.  Multigrid rows measured; our rows [planned].}
 \label{tab:exp_baselines_N}
-\fbox{\parbox[c][0.12\textheight][c]{0.8\textwidth}{\centering Placeholder}}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+problem & $N$ & solver & iterations & setup [s] & solve [s] & memory [GB] \\
+\hline
+diffusion & 274,625 & this work & -- & -- & -- & -- \\
+ & & BoomerAMG & 16 & 0.3 & 0.02 & 1.4 \\
+ & & GAMG & 14 & 0.5 & 0.02 & 1.4 \\
+ & & pyAMG & 10 & -- & -- & -- \\
+diffusion & 2,146,689 & this work & -- & -- & -- & -- \\
+ & & BoomerAMG & 19 & 1.7 & 0.09 & 4.2 \\
+ & & GAMG & 16 & 3.9 & 0.08 & 5.0 \\
+ & & pyAMG & 11 & -- & -- & -- \\
+elasticity & 823,875 & this work & -- & -- & -- & -- \\
+ & & BoomerAMG & 38 & 1.9 & 0.16 & 4.2 \\
+ & & GAMG & 38 & 4.9 & 0.17 & 27.7 \\
+ & & pyAMG & 116 & -- & -- & -- \\
+elasticity & 6,440,067 & this work & -- & -- & -- & -- \\
+ & & BoomerAMG & 43 & 15.6 & 1.27 & 27.4 \\
+ & & GAMG & \multicolumn{4}{l}{setup fails} \\
+ & & pyAMG & \multicolumn{4}{l}{200 iterations, not converged} \\
+\hline
+\end{tabular}
 \end{table}
-
 \begin{figure}[tbp]
 \centering
-\fbox{\parbox[c][0.22\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\caption{Iterations for each solver against the coefficient contrast.}
+\includegraphics[width=0.7\textwidth]{figures/s6_planned_baselines_contrast.pdf}
+\caption{[planned] PCG iterations against the coefficient contrast for
+each solver, diffusion on the random channel field.}
 \label{fig:exp_baselines_contrast}
 \end{figure}
 
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
-Claim: a hierarchy built once for one implicit time step preconditions
-every step within the bound~\eqref{eq:timestep_bound}.
-Reported: outer iterations per linear solve against the ratio of the
-step to the reference step, with the bound.
+For the implicit discretization $M + \Delta t\,K$ of the diffusion
+problem, one hierarchy built at a reference step $\Delta t_0$
+preconditions every step within the bound~\eqref{eq:timestep_bound}.
+Figure~\ref{fig:exp_timestep} shows the outer iteration count per solve
+against the step ratio, with the bound.
+% [planned] diffusion, random channel field, N = 274,625 and 912,673,
+% reference step h^2, ratios 1e-2..1e2 (nine values), one build and nine
+% solves per size.  Needs an API hook to apply a hierarchy built for one
+% operator to another (the old experiment used the pre-port code).
 \begin{figure}[tbp]
 \centering
-\fbox{\parbox[c][0.22\textheight][c]{0.8\textwidth}{\centering Placeholder}}
-\caption{Outer PCG iterations per linear solve against the ratio of the time step to the reference step, with the bound~\eqref{eq:timestep_bound}.}
+\includegraphics[width=0.7\textwidth]{figures/s6_planned_timestep.pdf}
+\caption{[planned] Outer PCG iterations per solve against the ratio of
+the time step to the reference step, with the
+bound~\eqref{eq:timestep_bound}.}
 \label{fig:exp_timestep}
 \end{figure}
 
