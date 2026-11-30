@@ -1615,13 +1615,6 @@ throughout, with $C^{(k)}$ and $D^{(k)}$ Kronecker products of
 selections; the elasticity experiments use $p = d$.
 \end{remark}
 
-\begin{figure}[t]
-\centering
-% results/paper_figs/stencil_fig/render_stencil_vs_csr_min.py
-\includegraphics[width=0.1\textwidth]{figures/stencil_vs_csr.pdf}
-\caption{Placeholder}
-\label{fig:stencil_vs_csr}
-\end{figure}
 
 \section{Numerical experiments}
 \label{sec:experiments}
@@ -1636,11 +1629,11 @@ We solve three-dimensional diffusion and linear elasticity problems on
 the unit cube, discretized by trilinear hexahedra on uniformly refined
 meshes, with PCG preconditioned by the hierarchy of
 Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply}.  The
-refinement ratio is $H = 1/2$, the coarsest level has fewer than $4000$
-unknowns, and the number of levels is between three and five.  The
+refinement ratio is $H = 1/2$, with fewer than 4000
+unknowns at the coarsest level.  The
 diffusion problem is $-\nabla\cdot(a\nabla u) = f$ with homogeneous
 Dirichlet conditions and a Gaussian source; the coefficient is either a
-checkerboard of the values $1$ and $10^5$ on cubes of side $1/8$, a
+checkerboard with alternating values $1$ and $10^5$ on cubes of side $1/8$, a
 two-species field with $a = 1$ in the lower half of the cube and
 $a = 10^5$ in the upper half, or, for the comparison with multigrid, a
 random channel field: the indicator of the upper $45\%$ of a Gaussian
@@ -1658,7 +1651,7 @@ preconditioned residual or after $64$ iterations, the detail blocks are
 solved by CG to relative residual $10^{-6}$ unless the block-Jacobi
 policy is stated, and the outer PCG iteration stops at relative residual
 $10^{-8}$.  Every storage reduction of Section~\ref{sec:implementation}
-is on.  All runs use one NVIDIA A100 with 80\,GB.
+is on.  All runs use one NVIDIA A100 with 80\,GB of VRAM.
 
 \subsection{Iteration counts}
 \label{sec:exp:scaling}
