@@ -1860,55 +1860,53 @@ step to the reference step, with the bound.
 \section{Conclusions}
 \label{sec:conclusions}
 
-We have bounded the condition number of the system preconditioned by the
-localized factorization as it is computed, with truncated patches and
-inexact local solves, in terms of the patch radii, the patch tolerances
-and the number of levels.  With radii and patch iterations proportional
-to $\ln N$, the bound does not depend on~$N$.  The proof uses one
-property of the computed basis: every function satisfies the same
-measurement constraints as its exact counterpart, so the perturbation of
-the change of basis is strictly block triangular and the error
-accumulates over finitely many levels.
+The localized approximate inverse~\eqref{eq:preconditioner} has been
+used as a direct solver~\cite{Owhadi_Scovel_2019,budni2019}, which ties
+the patch radii to the target accuracy.  We have used it instead as a
+preconditioner for the conjugate gradient method, and proved a bound on
+the condition number in terms of the patch radii, the patch tolerances
+and the number of levels.  The proof uses the fact that every
+approximate basis function satisfies, by construction, the measurement
+constraints of its exact counterpart.  For any target condition number
+it suffices, by Corollary~\ref{cor:asymptotic}, that the radii and the
+numbers of patch iterations grow at least in proportion to the number of
+levels, with constants depending on the target; since the number of
+levels is at most proportional to $\ln N$, radii and patch iterations of
+order $\ln N$ then make the bound independent of~$N$.  Since the
+hierarchy does not depend on the target accuracy, the same hierarchy can
+be used for any tolerance and for any spectrally equivalent operator,
+such as the systems of an implicit time integrator at other step sizes,
+and the cost of the setup is amortized over these solves.
 
-Because the construction does not depend on the target accuracy, the
-accuracy of a solve is set by the number of outer iterations, and the
-same hierarchy can be used for any tolerance.  It also preconditions any
-spectrally equivalent operator, for example the systems of an implicit
-time integrator at other step sizes.  The setup solves a constrained
-local problem for every coarse degree of freedom, and its cost is
-amortized when one hierarchy is used for many solves.
+The construction of Section~\ref{sec:implementation} computes the
+sparsity of every factor from the mesh and the radii, and solves one
+patch problem per class of equivalent patches.  Using this construction,
+we built hierarchies with more than $10^7$ unknowns for diffusion and
+for elasticity on one GPU.  The experiments of
+Section~\ref{sec:experiments} are consistent with the analysis: for
+diffusion at fixed radii the number of iterations grows with $N$, and
+when the radii grow with the number of levels it increases only by a
+small factor over the range of $N$ considered.  Block-Jacobi on the
+detail blocks reduces the stored hierarchy at the cost of an increase in
+the number of iterations; Corollary~\ref{cor:apply_factor} bounds the
+corresponding increase in the condition number independently of~$N$.
 
-Existing implementations of the factorization are limited by
-memory~\cite{chen2021}.  In the construction of
-Section~\ref{sec:implementation}, the sparsity pattern of every factor
-is determined by the mesh and the radii before any entry is computed, so
-storage can be allocated in advance and positions within rows computed
-rather than stored.  Patch problems related by a symmetry of the mesh and
-the coefficient have the same solution up to a relabelling, so only one
-problem per class needs to be solved.  Both properties require a mesh
-hierarchy with a structured labelling, such as uniform refinement of an
-initial mesh.
-% [Section 6: the implementation as a proof of concept -- sizes reached
-% on one GPU, memory, iteration behavior.]
-
-The symmetry reduction requires patch problems to be equal after a
-transformation, so it reduces the work only for coefficients with
-repeated local configurations.  One possible extension is to group patch
-problems by approximate similarity.  A solution transported between
-geometrically corresponding patches still satisfies the constraints of
-the target problem, so it could be treated as an inexact patch solve with
-its error accounted for by the patch tolerance; this would reduce the
-number of distinct problems for coefficients whose patch problems are
-similar but not equal, at the cost of a larger bound on the condition
-number.  Making this precise, including the choice of similarity
-measure, is left to future work.
-
-The analysis is restricted to symmetric positive definite operators.
-Non-symmetric operators would require a Petrov--Galerkin construction in
+The construction requires nested meshes with a structured labelling,
+such as those obtained by uniform refinement of an initial mesh.  The
+analysis requires a symmetric positive definite operator; a
+non-symmetric operator would require a Petrov--Galerkin construction in
 the manner of Hauck and Peterseim~\cite{HauckPeterseim2021} and a direct
-bound on the iterations of GMRES or BiCGSTAB, since the eigenvalues no
-longer determine their convergence.  It is also open whether the
-geometric growth of the bound with the number of levels can be removed.
+bound on the number of GMRES iterations, which the eigenvalues do not
+determine.  The symmetry reduction requires patch problems that are
+equal after a transformation.  It could be extended to pairs of patch
+problems that are close but not equal: the solution of one problem,
+transported to the other, satisfies the constraints of the other and is
+therefore an admissible inexact solve of it, and
+Theorem~\ref{prop:precond_conditioning} applies with the corresponding
+patch tolerance; the reduction would then apply to more coefficients, at
+the cost of a larger bound.  We leave this to future work.  Whether the
+geometric growth of the bound with the number of levels can be removed
+is also open.
 
 \section*{Acknowledgments}
 % TODO: carried from main_abridged.tex at harvest.
