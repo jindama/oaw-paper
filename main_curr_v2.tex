@@ -1555,13 +1555,12 @@ Figure~\ref{fig:exp_scaling} shows the outer iteration counts against
 the number of unknowns.  At fixed radii the count grows with~$N$, to $46$ and $49$ for the two
 diffusion coefficients at $N = 1.1\times10^7$ and to $274$ for
 elasticity at $N = 1.3\times10^7$; this is the regime
-of~\eqref{eq:beta_unrolled} in which $\beta$ grows with the depth.  The
-uniform radius $3$ lowers the counts by about a third.  With radii
-growing with the number of levels, $\min(r,4)$ at the $r$th level from
-the finest, the count for the two-species field is $9$, $10$, $13$, $14$
-and $21$ from $N = 3.6\times10^4$ to $1.1\times10^7$; the cap binds on
-the two finest levels of the largest problem, which is where the count
-rises.
+of~\eqref{eq:beta_unrolled} in which $\beta$ grows with the depth.  With
+radii growing with the number of levels, $\min(r,4)$ at the $r$th level
+from the finest, the counts over the same sizes are $7$, $8$, $9$, $10$
+and $17$ for the checkerboard and $9$, $10$, $13$, $14$ and $21$ for the
+two-species field; the cap binds on the two finest levels of the largest
+problem, which is where the counts rise.
 % [planned] elasticity with growing radii, five sizes, once the detail-
 % block defect of dev/TICKET_jacobi_missing_diagonal.md is fixed.
 \begin{figure}[!htb]
@@ -1580,15 +1579,16 @@ application, the stored hierarchy and the peak memory of the build for
 the same runs.  All four grow close to linearly in~$N$.  At the largest
 sizes the build takes $30$\,s for diffusion and $56$\,s for elasticity,
 and the peak memory is $14$ and $28$\,GB.  Growing radii cost more: at
-$N = 1.1\times10^7$ the two-species problem builds in $122$\,s with
-radii $4,4,3,2$ against $31$\,s with radii $3,2,2,2$.
+$N = 1.1\times10^7$ the checkerboard problem builds in $158$\,s with
+radii $4,4,3,2$ against $30$\,s with radii $3,2,2,2$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.78\textwidth]{figures/s6_resources_diffusion.pdf}\\[2pt]
 \includegraphics[width=0.78\textwidth]{figures/s6_resources_elasticity.pdf}
 \caption{Build time, time per application, stored hierarchy and peak
-memory against the number of unknowns, for the runs of
-Figure~\ref{fig:exp_scaling}: diffusion (top) and elasticity (bottom).}
+memory against the number of unknowns: diffusion with the checkerboard
+coefficient (top) and elasticity (bottom), for the radii of
+Figure~\ref{fig:exp_scaling}.}
 \label{fig:exp_cost_N}
 \end{figure}
 
