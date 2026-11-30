@@ -1531,25 +1531,23 @@ and~\ref{sec:implementation}, namely the iteration count dependence on
 problem size, localization radii, patch tolerance, and coefficient contrast. We also
 illustrate the impact of the index-free construction and exploitation of symmetry classes on achievable problem sizes.\\
 
-For these examples, we use  the preconditioner of
-Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply} to solve diffusion and linear elasticity problems on the unit cube,
-discretized by trilinear hexahedra on uniformly refined meshes. The default
-diffusion coefficient is a checkerboard with alternating values $1$ and
-$10^5$ unless stated otherwise, with homogeneous Dirichlet conditions.
-The elasticity problem has a soft layer between two stiff ones, with a
-contrast of $10^5$ in the Young's modulus; the bottom face is clamped
-and the top face carries a tangential traction. Radii are listed from
-the finest level.  We use two schedules: radii $3,2,\dots,2$, the
-leanest choice, held fixed as $N$ grows, and radii growing with the
-number of levels, $\min(r,5)$ at the $r$th level from the finest, the
-regime of Corollary~\ref{cor:asymptotic}.  The coarse matrices are
-thresholded at $10^{-5}$, the detail blocks are solved by CG to
-$10^{-6}$ unless block-Jacobi is stated, and the outer iteration stops
-at relative residual $10^{-8}$.  All runs use one NVIDIA A100 with
-80\,GB of memory.
+Throughout, the problems are posed on the unit cube, discretized by
+trilinear hexahedra on uniformly refined meshes, and solved by PCG with
+the preconditioner of Algorithms~\ref{alg:impl_build}
+and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
+NVIDIA A100 GPU with 80\,GB of memory.
 
 \subsection{Dependence on the problem size}
 \label{sec:exp:scaling}
+We use two model problems: diffusion with a checkerboard coefficient of
+alternating values $1$ and $10^5$ and homogeneous Dirichlet conditions,
+and linear elasticity with a soft layer between two stiff ones, a
+contrast of $10^5$ in the Young's modulus, clamped at the bottom face and
+loaded by a tangential traction on the top face.  Radii are listed from
+the finest level, and we compare two schedules: radii $3,2,\dots,2$, the
+leanest choice, held fixed as $N$ grows, and radii growing with the
+number of levels, $\min(r,5)$ at the $r$th level from the finest, the
+regime of Corollary~\ref{cor:asymptotic}.
 Figure~\ref{fig:exp_scaling} shows the outer iteration count against
 the number of unknowns.  With fixed radii it grows roughly like
 $N^{0.3}$ for both problems, the regime of~\eqref{eq:beta_unrolled} in
@@ -1585,8 +1583,10 @@ Proposition~\ref{prop:cost}.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
-Figure~\ref{fig:exp_tau} shows the build time and the outer iteration
-count against the tolerance of the patch solves in the build.
+Elsewhere the patch solves stop at a reduction of $10^{-6}$ of their
+preconditioned residual and the coarse matrices are thresholded at
+$10^{-5}$.  Figure~\ref{fig:exp_tau} shows the build time and the outer
+iteration count against the tolerance of the patch solves in the build.
 Theorem~\ref{prop:precond_conditioning} enters through $\tau_k$ only,
 so the count should be flat until the tolerance is large.
 % [planned] diffusion checkerboard N = 912,673 and elasticity sandwich
@@ -1649,8 +1649,9 @@ multigrid solvers do not converge at any of these contrasts.}
 
 \subsection{Detail policy}
 \label{sec:exp:policy}
-Under the block-Jacobi policy only the node-block diagonals of the
-detail blocks are stored.  This reduces the stored hierarchy by a factor
+In the other experiments the detail blocks are solved by CG to a
+relative residual of $10^{-6}$.  Under the block-Jacobi policy only
+their node-block diagonals are stored.  This reduces the stored hierarchy by a factor
 between two and twenty-five across our runs, more for elasticity than
 for diffusion and more at fixed radii than with growing ones, and raises
 the outer iteration count by a factor between one and a half and three
