@@ -1503,25 +1503,18 @@ kind.
 
 \begin{remark}[The instance used in the experiments]
 \label{rem:instance}
-The experiments of Section~\ref{sec:experiments} use a single
-structured block: the uniform hexahedral grid on a box with
-$H = \tfrac12$, first-order elements, point-value measurements, and the
-max-norm box of radius $\rho_k h_k$ about $x^{(k)}_i$ as the patch,
-which contains the ball of radius $\rho_k$ and is contained in the ball
-of radius $\sqrt{d}\,\rho_k$; the statements above hold with $\rho_k$
-where the patch enters as a lower bound and $\sqrt{d}\,\rho_k$ where it
-enters as an upper bound.  The initial mesh is one element, the local
-multi-index is the grid coordinate, and the position of a value within
-a row is the mixed-radix index of its offset in the box about~$i$
-clipped to the grid.  $C^{(k)}$ selects the level-$(k{+}1)$ nodes at
-coarse positions and $D^{(k)}$ the remaining ones.  The admissible
-transformations are the lattice translations together with the
-$2^d d!$ rotations and reflections of the cube about a node, $48$ for
-$d = 3$, each acting on the entries of a row by a signed permutation,
-so transporting a stored row is exact.  Vector-valued problems with $p$
-components per node carry $p \times p$ blocks throughout, with $C^{(k)}$
-and $D^{(k)}$ Kronecker products of selections; the elasticity
-experiments use $p = d$.
+On the uniform grid of Section~\ref{sec:experiments} the patch is the
+max-norm box of radius $\rho_k h_k$ about $x^{(k)}_i$, which contains
+the ball of radius $\rho_k$ and is contained in the ball of radius
+$\sqrt{d}\,\rho_k$; the statements above hold with $\rho_k$ where the
+patch enters as a lower bound and $\sqrt{d}\,\rho_k$ where it enters as
+an upper bound.  The admissible transformations are the lattice
+translations and the $2^d d!$ rotations and reflections of the cube
+about a node, $48$ for $d = 3$, each acting on the entries of a row by a
+signed permutation, so transporting a stored row is exact.
+Vector-valued problems with $p$ components per node carry $p \times p$
+blocks throughout, with $C^{(k)}$ and $D^{(k)}$ Kronecker products of
+selections; the elasticity experiments use $p = d$.
 \end{remark}
 
 \section{Numerical experiments}
