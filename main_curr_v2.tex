@@ -1333,11 +1333,11 @@ the domain.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
 index~$i$ is determined by the index set
 $\mathcal{P}^{(k)}_i$ of its unknowns, the right-hand side
 $e_i$ of the constraint $C^{(k)} x = e_i$, the
-block of $A^{(k+1)}_\rho$ constrained to that index set,
+block of $A^{(k+1)}$ constrained to that index set,
 \begin{equation}\label{eq:patch_data}
   \mathcal{D}^{(k)}_i \;:=\;
   \Bigl(\, \mathcal{P}^{(k)}_i, \;\; e_i, \;\;
-    \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
+    \bigl[A^{(k+1)}\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
   \,\Bigr).
 \end{equation}
 A rigid motion acts on these data by relabelling indices.  We define
@@ -1371,8 +1371,8 @@ Let $1 \leq k < q$ and $i \in I^{(k)}$.
   \item[(i)] Let $g$ be an admissible transformation, $i' := g_k(i)$, and
     let $g$ carry the local operator of $\mathcal{D}^{(k)}_i$ to that of
     $\mathcal{D}^{(k)}_{i'}$, that is
-    $\bigl[A^{(k+1)}_\rho\bigr]_{g_{k+1}(a),\, g_{k+1}(b)}
-     = \bigl[A^{(k+1)}_\rho\bigr]_{a,b}$ for all
+    $\bigl[A^{(k+1)}\bigr]_{g_{k+1}(a),\, g_{k+1}(b)}
+     = \bigl[A^{(k+1)}\bigr]_{a,b}$ for all
     $a, b \in \mathcal{P}^{(k)}_i$.  Then
     $R^{(k)}_{i',\, g_{k+1}(j)} = R^{(k)}_{i,\, j}$ for every
     $j \in \mathcal{P}^{(k)}_i$.
@@ -1388,7 +1388,7 @@ $\mathcal{P}^{(k)}_i$ to vectors supported in $\mathcal{P}^{(k)}_{i'}$,
 by~\eqref{eq:patch_equivariance}.  It also gives
 $C^{(k)} P_{k+1} x = P_k C^{(k)} x = P_k e_i = e_{i'}$,
 by~\eqref{eq:admissible}.  By the hypothesis on the local operator,
-$(P_{k+1}x)^\top A^{(k+1)}_\rho (P_{k+1}x) = x^\top A^{(k+1)}_\rho x$ for
+$(P_{k+1}x)^\top A^{(k+1)} (P_{k+1}x) = x^\top A^{(k+1)} x$ for
 every such~$x$.  The two problems therefore have the same objective, and
 $P_{k+1}$ maps the minimizer at~$i$ to the minimizer at~$i'$.  For~(ii),
 multiplying a quadratic form by $c > 0$ multiplies its value at every
