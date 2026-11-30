@@ -1624,11 +1624,21 @@ run that stopped at the cap of $500$ iterations.}
 \label{fig:exp_contrast}
 \end{figure}
 
-Figure~\ref{fig:exp_rock} shows a problem on which standard algebraic
-multigrid fails: linear elasticity on a porous rock sample from
-micro-CT imaging at native resolution, with Young's modulus $1$ in the
-pores and the contrast in the rock, at $3.5\times10^5$ unknowns.  On the
-same matrices, BoomerAMG and GAMG on the GPU and the smoothed
+We also consider a problem on which standard algebraic multigrid
+fails: linear elasticity on a porous rock sample from micro-CT imaging,
+shown in Figure~\ref{fig:exp_rock_medium}, a binary image of $96^3$
+voxels with a quarter of its volume pore space, used at native
+resolution with Young's modulus $1$ in the pores and the contrast in the
+rock.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_rock_medium.pdf}
+\caption{The porous rock sample: the pore space (left) and three
+orthogonal mid-plane sections, pores in black.}
+\label{fig:exp_rock_medium}
+\end{figure}
+Figure~\ref{fig:exp_rock} shows the iteration counts at
+$3.5\times10^5$ unknowns.  On the same matrices, BoomerAMG and GAMG on the GPU and the smoothed
 aggregation solver of pyAMG do not converge within $200$ iterations at
 any contrast from $10^4$ to $10^8$, and diverge from $10^6$ on.  The
 present preconditioner converges up to contrast $10^6$ for every radius
