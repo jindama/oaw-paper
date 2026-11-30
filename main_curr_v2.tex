@@ -1684,28 +1684,21 @@ against the tolerance of the patch solves in the build.}
 \subsection{Robustness}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
-the contrast of the coefficient at fixed~$N$.  For diffusion with the
-checkerboard the count is $15$ with block solves at every contrast from
-$10$ to $10^8$, and between $41$ and $45$ with Jacobi.  For elasticity
-with the sandwich it grows with the contrast, from $47$ at $10$ to
-$227$ at $10^8$ with block solves and from $125$ to $488$ at $10^7$
-with block-Jacobi, which does not reach the tolerance within $500$
-iterations at $10^8$.  The contrast enters
-the bound of Theorem~\ref{prop:precond_conditioning} only through its
-constants, and the two problems show that these constants can be
-insensitive to it or not.  Figure~\ref{fig:exp_fields} shows the count
-across coefficient fields at the same sizes.  With block solves the
-diffusion count is $13$, $15$, $21$ and $31$ for the constant,
-checkerboard, two-species and random channel fields, and the elasticity
-count $42$, $103$ and $168$ for the checkerboard, sandwich and channel
-fields; block-Jacobi roughly triples the diffusion counts and, on the
-channel field for elasticity, does not reach the tolerance within $500$
+the contrast of the coefficient at fixed~$N$.  For diffusion it does not
+depend on the contrast between $10$ and $10^8$, under either detail
+policy.  For elasticity it grows with the contrast, by a roughly
+constant amount per decade up to $10^5$ and faster beyond, and
+block-Jacobi does not reach the tolerance at $10^8$.  The contrast
+enters the bound of Theorem~\ref{prop:precond_conditioning} only
+through its constants, so the bound predicts neither behaviour.
+
+Figure~\ref{fig:exp_fields} shows the count across coefficient fields at
+the same sizes and a contrast of $10^5$.  For diffusion the geometry of
+the coefficient matters more than its contrast: the count more than
+doubles from the constant coefficient to the random channels.  For
+elasticity the checkerboard is the easiest field and the random channels
+the hardest, where block-Jacobi does not converge within $500$
 iterations.
-% [planned] contrast: diffusion checkerboard N = 912,673 at 1e1..1e6,
-% elasticity sandwich N = 823,875 at 1e1..1e5, both policies: 22 runs.
-% fields: diffusion at N = 912,673: constant, checkerboard, two species,
-% random channels; elasticity at N = 823,875: sandwich, checkerboard,
-% random channels; both policies: 14 runs.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
