@@ -1188,9 +1188,7 @@ Algorithm~\ref{alg:impl_build} computes the factors $R^{(k)}$
 of~\eqref{eq:R_structure} recursively from fine to coarse grids, in the
 recursion of Budninskiy et al.~\cite{budni2019}, and
 Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
-Throughout this section $A^{(k)}$ is the computed coarse operator,
-$A^{(k)}_\rho$ of Section~\ref{subsec:loc} after the thresholding of
-step~4.  The cost of the two algorithms is determined by the sparsity of
+The cost of the two algorithms is determined by the sparsity of
 the matrices the build produces and by the equivalence of patch problems
 under the symmetries of the mesh and of the coefficient; these are
 treated in turn, followed by the operation count and two remarks on the
@@ -1203,22 +1201,22 @@ realization.
 $\{D^{(k)}\}$; radii $\{\rho_k\}$; tolerance $\tau_{\mathrm{build}}$;
 per level a \emph{detail policy}: solve the detail block by CG, or scale
 by its block diagonal (Corollary~\ref{cor:apply_factor}).
-Set $A^{(q)} := K$.\\[2pt]
+Set $A^{(q)}_\rho := K$.\\[2pt]
 \textbf{for} $k = q-1, \ldots, 1$:
 \begin{enumerate}
-  \item[1.] $B^{(k+1)}_\rho \gets D^{(k)} A^{(k+1)} D^{(k)\top}$
+  \item[1.] $B^{(k+1)}_\rho \gets D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$
     (its nodal diagonal blocks only, under the block-Jacobi policy).
   \item[2.] \textbf{for} each $i$, one per equivalence class
     (Subsection~\ref{sec:symmetry}):
     $[B^{(k+1)}_\rho]_{J^{(k)}_i}\, z_i =
-     -[D^{(k)} A^{(k+1)} C^{(k)\dagger\top} e_i]_{J^{(k)}_i}$
+     -[D^{(k)} A^{(k+1)}_\rho C^{(k)\dagger\top} e_i]_{J^{(k)}_i}$
     by CG to $\tau_{\mathrm{build}}$.
   \item[3.] $R^{(k)} \gets C^{(k)\dagger} + Z^{(k)} D^{(k)}$.
-  \item[4.] $A^{(k)} \gets R^{(k)} A^{(k+1)} R^{(k)\top}$, thresholded;
-    release $A^{(k+1)}$.
+  \item[4.] $A^{(k)}_\rho \gets R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$, thresholded;
+    release $A^{(k+1)}_\rho$.
 \end{enumerate}
 \textbf{Output:} $\{R^{(k)}\}$; $B^{(k)}_\rho$, $2 \leq k \leq q$, or
-their diagonal blocks; $A^{(1)} = B^{(1)}_\rho$.
+their diagonal blocks; $A^{(1)}_\rho = B^{(1)}_\rho$.
 \end{algorithm}
 
 \begin{algorithm}[t]
@@ -1230,7 +1228,7 @@ tolerance $\tau_{\mathrm{apply}}$.
   \item[1.] $y^{(q)} \gets g$; \textbf{for} $k = q-1, \ldots, 1$:
     $w^{(k+1)} \gets D^{(k)} y^{(k+1)}$, $y^{(k)} \gets R^{(k)} y^{(k+1)}$;
     $w^{(1)} \gets y^{(1)}$.
-  \item[2.] $c^{(1)} \gets (A^{(1)})^{-1} w^{(1)}$; \textbf{for}
+  \item[2.] $c^{(1)} \gets (A^{(1)}_\rho)^{-1} w^{(1)}$; \textbf{for}
     $k = 1, \ldots, q-1$: $c^{(k+1)} \gets (B^{(k+1)}_\rho)^{-1} w^{(k+1)}$
     by CG to $\tau_{\mathrm{apply}}$, or
     $\xi\, (S^{(k+1)}_\rho)^{-1} w^{(k+1)}$ under the block-Jacobi
@@ -1243,7 +1241,7 @@ tolerance $\tau_{\mathrm{apply}}$.
 
 \begin{proposition}[Sparsity and locality]\label{prop:stencil_width}
 Let $1 \leq k < q$.  Row~$i$ of $R^{(k)}$ is supported in
-$\mathcal{P}^{(k)}_i$; row~$i$ of $A^{(k)}$ is supported within distance
+$\mathcal{P}^{(k)}_i$; row~$i$ of $A^{(k)}_\rho$ is supported within distance
 $w_k$ of~$i$, and the row of $B^{(k+1)}_\rho$ at a detail index is
 supported within distance $w_k$ of its parent, where
 \begin{equation}\label{eq:width_recursion}
@@ -1266,23 +1264,23 @@ bound~\eqref{eq:scale_bound} and the support of the measurements.
 Row~$i$ of $R^{(k)}$ is $C^{(k)\dagger}_{i,\cdot} + Z^{(k)}_{i,\cdot}
 D^{(k)}$ by~\eqref{eq:R_structure}; the first term is supported in the
 indices with parent~$i$ and the second in the patch, for every
-$Z^{(k)}$.  An entry $A^{(k)}_{ij} = (R^{(k)} A^{(k+1)} R^{(k)\top})_{ij}$
+$Z^{(k)}$.  An entry $[A^{(k)}_\rho]_{ij} = (R^{(k)} A^{(k+1)}_\rho R^{(k)\top})_{ij}$
 is a sum over level-$(k{+}1)$ pairs $(a,b)$ with $a \in \mathcal{P}^{(k)}_i$,
-$b \in \mathcal{P}^{(k)}_j$ and $A^{(k+1)}_{ab} \neq 0$; the patches lie
+$b \in \mathcal{P}^{(k)}_j$ and $[A^{(k+1)}_\rho]_{ab} \neq 0$; the patches lie
 within $\rho_k + c_\star$ of their nodes and $d^{(k+1)}(a,b) \leq w_{k+1}$,
 which is $H w_{k+1}$ in level-$k$ units, so the entry vanishes unless
 $d^{(k)}(i,j) \leq 2 \rho_k + H w_{k+1} + c_\star = w_k$.  The same count
-applies to $B^{(k+1)}_\rho = D^{(k)} A^{(k+1)} D^{(k)\top}$, the detail
+applies to $B^{(k+1)}_\rho = D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$, the detail
 maps having support width $\lesssim 1$, and thresholding only removes
 entries.  Induction from $w_q \lesssim 1$ gives
 $w_k \leq 2\rho/(1-H) + c_\star$.
 
 For the locality statement, the patch system of row~$i$ reads entries
-of $A^{(k+1)}$ and $B^{(k+1)}_\rho$ at indices within
-$\rho_k h_k + c_\star h_{k+1}$ of $x^{(k)}_i$; an entry of $A^{(m)}$ or
-$B^{(m)}_\rho$ is a sum of products of entries of $A^{(m+1)}$ with
+of $A^{(k+1)}_\rho$ and $B^{(k+1)}_\rho$ at indices within
+$\rho_k h_k + c_\star h_{k+1}$ of $x^{(k)}_i$; an entry of $A^{(m)}_\rho$ or
+$B^{(m)}_\rho$ is a sum of products of entries of $A^{(m+1)}_\rho$ with
 entries of two rows of $R^{(m)}$ whose indices lie within $w_m h_m$ of
-each other, and at $m = q$ the entries of $A^{(q)} = K$ are the data.
+each other, and at $m = q$ the entries of $A^{(q)}_\rho = K$ are the data.
 Summing the reaches over the levels gives a geometric series with
 ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
@@ -1468,11 +1466,11 @@ block or one block-Jacobi scaling.
 \end{proposition}
 
 \begin{proof}
-By Proposition~\ref{prop:stencil_width} a row of $A^{(k)}$, of
+By Proposition~\ref{prop:stencil_width} a row of $A^{(k)}_\rho$, of
 $B^{(k+1)}_\rho$ and of $R^{(k)}$ carries $\lesssim \rho_k^d$ entries.
-Row~$i$ of $A^{(k)} = R^{(k)} A^{(k+1)} R^{(k)\top}$ is formed in two
-stages: the product $R^{(k)}_{i,\cdot} A^{(k+1)}$ costs
-$\lesssim \rho_k^d$ times the length of a row of $A^{(k+1)}$, which is
+Row~$i$ of $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$ is formed in two
+stages: the product $R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$ costs
+$\lesssim \rho_k^d$ times the length of a row of $A^{(k+1)}_\rho$, which is
 $\lesssim \rho^d$, and the product of the result with $R^{(k)\top}$
 costs $\lesssim \rho_k^d$ for each of the $\lesssim \rho^d$ entries of
 the output row.  Both are $\lesssim \rho^{2d}$, and there are $n_k$
@@ -1508,12 +1506,12 @@ The index trees of~\cite{owhadi2017} provide labellings of the same kind.
 Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
 once.  Divide the domain into slabs.  By
 Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
-$A^{(k)}$ for the indices in one slab depend only on the rows of
-$A^{(k+1)}$ in that slab and in a halo of width of order $w_k$ around it.
+$A^{(k)}_\rho$ for the indices in one slab depend only on the rows of
+$A^{(k+1)}_\rho$ in that slab and in a halo of width of order $w_k$ around it.
 The build therefore runs steps~1--4 one slab at a time
-(Figure~\ref{fig:slabs}).  A row of $A^{(k+1)}$ is released as soon as
+(Figure~\ref{fig:slabs}).  A row of $A^{(k+1)}_\rho$ is released as soon as
 no remaining slab's halo contains it.  At any moment the build holds one
-slab of $A^{(k+1)}$, its halo and one batch of patch systems.  The same
+slab of $A^{(k+1)}_\rho$, its halo and one batch of patch systems.  The same
 idea underlies segmental
 refinement~\cite{brandt1994segmental,adams2016segmental} and temporal
 blocking~\cite{wonnacott2002timeskewing}.
@@ -1523,8 +1521,8 @@ blocking~\cite{wonnacott2002timeskewing}.
 \centering
 \includegraphics[width=0.36\textwidth]{figures/s5_slabs.pdf}
 \caption{One slab of the build.  Steps~1--4 of
-Algorithm~\ref{alg:impl_build} for the rows of $R^{(k)}$ and $A^{(k)}$
-over a slab (bottom) read only the rows of $A^{(k+1)}$ in the slab and
+Algorithm~\ref{alg:impl_build} for the rows of $R^{(k)}$ and $A^{(k)}_\rho$
+over a slab (bottom) read only the rows of $A^{(k+1)}_\rho$ in the slab and
 its halo (top); rows behind the halo are no longer needed and are
 released.}
 \label{fig:slabs}
