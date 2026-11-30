@@ -152,7 +152,8 @@ patterns and symmetries in the problem to avoid index storage and
 control memory growth in 3D problems with scalar and vector degrees of
 freedom (Section~\ref{sec:implementation}), and we measure it on
 three-dimensional diffusion and linear elasticity problems on one GPU,
-against algebraic multigrid baselines (Section~\ref{sec:experiments}).
+against a direct implementation of the same algorithm with library
+sparse kernels (Section~\ref{sec:experiments}).
 
 The key technical observation underlying our estimates is that both the
 exact and approximate basis functions satisfy the same set of linear
@@ -1607,9 +1608,10 @@ elasticity curve is pending.}
 \subsection{Memory}
 \label{sec:exp:memory}
 Figure~\ref{fig:exp_memory} compares the construction with a direct
-implementation of the same algorithm by library sparse kernels: CSR
-storage with explicit indices for every factor, cuSPARSE products for
-the coarsening, and no reuse between patches.  The two produce the same
+implementation of the same algorithm by library sparse kernels, in the
+manner of existing implementations~\cite{chen2021}: CSR storage with
+explicit indices for every factor, cuSPARSE products for the
+coarsening, and no reuse between patches.  The two produce the same
 hierarchy to rounding and the same iteration counts.
 % [planned] baseline branch feat/naive-baseline, diffusion checkerboard,
 % radii 3,2,...,2, sizes from 35,937 upward until the baseline exhausts
@@ -1721,48 +1723,26 @@ the cap of $500$ iterations.}
 \label{fig:exp_fields}
 \end{figure}
 
-\subsection{Comparison with algebraic multigrid}
-\label{sec:exp:baselines}
-Figure~\ref{fig:exp_baselines_N} compares the preconditioner with
-BoomerAMG and GAMG, both on the GPU through PETSc, and with the smoothed
-aggregation solver of pyAMG on the CPU, on the random channel field at
-contrast $10^5$; all solvers run PCG to relative residual $10^{-8}$ on
-the same assembled matrices.  For diffusion the multigrid solvers need
-between $10$ and $19$ iterations at every size against $9$ to $41$ for
-ours, and their setup and solve together take about a fifth of our
-build and solve; the device memory is comparable at
-$N = 2.1\times10^6$.  For elasticity the gap is larger: at
-$N = 2.7\times10^6$ BoomerAMG converges in $39$ iterations and $6$\,s
-where ours takes $315$ iterations and $390$\,s, of which $160$\,s is the
-build, and GAMG fails to set up beyond $N = 8\times10^5$, where it uses
-$28$\,GB against BoomerAMG's $4$\,GB.
-Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
-against the contrast for diffusion at $N = 9\times10^5$: every solver's
-count is nearly flat from $10$ to $10^8$, the multigrid solvers between
-$8$ and $18$ and ours between $28$ and $32$.
-% Multigrid curves: results/paper_figs/baselines (2026-11-02, tol 1e-8),
-% drawn by dev/s6_baselines_fig.py.
-% [planned] our curve: the same seven cells on dev, radii 3,2,...,2, CG
-% block solves: 7 runs.  Contrast figure: diffusion N = 912,673 at
-% 1e1..1e6, the three multigrid solvers rerun with the Nov scripts and
-% our runs of Section 6.5 on the random channel field: 6 + 18 runs.
+Figure~\ref{fig:exp_rock} shows a harder problem: linear elasticity on
+a porous rock sample from micro-CT imaging, $96^3$ voxels at native
+resolution, with Young's modulus $1$ in the pores and the contrast in
+the rock, for several radius schedules.  For reference it includes the
+iteration counts of BoomerAMG and GAMG on the GPU and of pyAMG smoothed
+aggregation on the same matrices.  On the smooth random channel field
+these multigrid solvers converge in fewer iterations and less time than
+the present preconditioner.
+% [planned] elasticity, rock sample Rock_100_147 cut to 96^3, mesh 48^3
+% cells (352,947 unknowns), radii 3,2,2 / 3,3,3 / 4,3,2 / 4,4,4 / 5,5,5,
+% contrast 1e4, 1e6, 1e8, CG block solves; AMG at the same contrasts.
+% Running (jobs 70333, 70334); a 96^3 mesh (2.7M) follows for the
+% schedules the sweep selects.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{figures/s6_baselines.pdf}
-\caption{PCG iterations, setup plus solve time and device memory against
-the number of unknowns on the random channel field, for diffusion (top)
-and elasticity (bottom).  The multigrid curves are measured; pyAMG runs
-on the CPU and is shown for iterations only; runs that did not reach the
-tolerance are omitted.  For this work the time is the build plus the
-solve and the memory is the peak of the build.}
-\label{fig:exp_baselines_N}
-\end{figure}
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.6\textwidth]{figures/s6_baselines_contrast.pdf}
-\caption{PCG iterations against the coefficient contrast for each
-solver, diffusion on the random channel field at $N = 912{,}673$.}
-\label{fig:exp_baselines_contrast}
+\includegraphics[width=0.65\textwidth]{figures/s6_planned_rock.pdf}
+\caption{[planned] PCG iterations against the contrast for elasticity on
+a porous rock sample, for several radius schedules and three algebraic
+multigrid solvers.}
+\label{fig:exp_rock}
 \end{figure}
 
 \subsection{Reuse across time steps}
