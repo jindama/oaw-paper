@@ -1586,16 +1586,21 @@ Figure~\ref{fig:exp_scaling}.}
 \end{figure}
 
 Figure~\ref{fig:exp_cost_rho} shows the same quantities against a
-uniform radius at fixed~$N$, with the slopes $\rho^{2d}$ for the build
-and $\rho^{d}$ for the application of Proposition~\ref{prop:cost}.
+uniform radius for the checkerboard at $N = 2.1\times10^6$.  From
+radius $2$ to $4$ the build time grows by a factor of $22$ and the time
+per application by $2.1$, below the $\rho^{2d}$ and $\rho^{d}$ of
+Proposition~\ref{prop:cost}, which counts every entry of the stencil
+box; the stored hierarchy grows from $0.6$ to $2.2$\,GB and the
+iteration count falls from $38$ to~$9$.
 % [planned] diffusion checkerboard N = 2,146,689 and elasticity sandwich
 % N = 2,738,019, uniform radii 2, 3, 4, CG block solves: 6 runs.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{figures/s6_planned_cost_rho.pdf}
-\caption{[planned] Build time, time per application and memory against
-a uniform radius at fixed~$N$, with the reference slopes of
-Proposition~\ref{prop:cost}.}
+\includegraphics[width=\textwidth]{figures/s6_cost_rho.pdf}
+\caption{Build time, time per application and memory against a uniform
+radius for the checkerboard at $N = 2{,}146{,}689$, with the reference
+slopes $\rho^{6}$ and $\rho^{3}$ of Proposition~\ref{prop:cost}.  The
+elasticity curve is pending.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
@@ -1676,10 +1681,22 @@ against the tolerance of the patch solves in the build.}
 \subsection{Robustness}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
-the contrast of the coefficient at fixed~$N$, for both problems and both
-detail policies, and Figure~\ref{fig:exp_fields} the count across
-coefficient fields at the same sizes.  The contrast enters the bound of
-Theorem~\ref{prop:precond_conditioning} only through its constants.
+the contrast of the coefficient at fixed~$N$.  For diffusion with the
+checkerboard the count is $15$ with block solves at every contrast from
+$10$ to $10^6$, and between $41$ and $44$ with Jacobi.  For elasticity
+with the sandwich it grows with the contrast, from $47$ to $103$ with
+block solves and from $125$ to $181$ with block-Jacobi between $10$ and
+$10^5$, by a roughly constant amount per decade.  The contrast enters
+the bound of Theorem~\ref{prop:precond_conditioning} only through its
+constants, and the two problems show that these constants can be
+insensitive to it or not.  Figure~\ref{fig:exp_fields} shows the count
+across coefficient fields at the same sizes.  With block solves the
+diffusion count is $13$, $15$, $21$ and $31$ for the constant,
+checkerboard, two-species and random channel fields, and the elasticity
+count $42$, $103$ and $168$ for the checkerboard, sandwich and channel
+fields; block-Jacobi roughly triples the diffusion counts and, on the
+channel field for elasticity, does not reach the tolerance within $500$
+iterations.
 % [planned] contrast: diffusion checkerboard N = 912,673 at 1e1..1e6,
 % elasticity sandwich N = 823,875 at 1e1..1e5, both policies: 22 runs.
 % fields: diffusion at N = 912,673: constant, checkerboard, two species,
@@ -1687,16 +1704,18 @@ Theorem~\ref{prop:precond_conditioning} only through its constants.
 % random channels; both policies: 14 runs.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{figures/s6_planned_contrast.pdf}
-\caption{[planned] Outer PCG iterations against the coefficient contrast
-at fixed~$N$.}
+\includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
+\caption{Outer PCG iterations against the coefficient contrast at
+fixed~$N$: diffusion with the checkerboard (left) and elasticity with
+the sandwich (right), for both detail policies.}
 \label{fig:exp_contrast}
 \end{figure}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{figures/s6_planned_fields.pdf}
-\caption{[planned] Outer PCG iterations across coefficient fields at
-fixed~$N$, contrast $10^5$, for both detail policies.}
+\includegraphics[width=\textwidth]{figures/s6_fields.pdf}
+\caption{Outer PCG iterations across coefficient fields at fixed~$N$,
+contrast $10^5$, for both detail policies.  The hatched bar stopped at
+the cap of $500$ iterations.}
 \label{fig:exp_fields}
 \end{figure}
 
@@ -1706,9 +1725,15 @@ Figure~\ref{fig:exp_baselines_N} compares the preconditioner with
 BoomerAMG and GAMG, both on the GPU through PETSc, and with the smoothed
 aggregation solver of pyAMG on the CPU, on the random channel field at
 contrast $10^5$; all solvers run PCG to relative residual $10^{-8}$ on
-the same assembled matrices.  The multigrid solvers set up faster and
-need fewer iterations; GAMG fails to set up for elasticity beyond
-$N = 8\times10^5$ and uses $28$\,GB there, where BoomerAMG uses $4$\,GB.
+the same assembled matrices.  For diffusion the multigrid solvers need
+between $10$ and $19$ iterations at every size against $9$ to $41$ for
+ours, and their setup and solve together take about a fifth of our
+build and solve; the device memory is comparable at
+$N = 2.1\times10^6$.  For elasticity the gap is larger: at
+$N = 2.7\times10^6$ BoomerAMG converges in $39$ iterations and $6$\,s
+where ours takes $315$ iterations and $390$\,s, of which $160$\,s is the
+build, and GAMG fails to set up beyond $N = 8\times10^5$, where it uses
+$28$\,GB against BoomerAMG's $4$\,GB.
 Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
 against the contrast.
 % Multigrid curves: results/paper_figs/baselines (2026-11-02, tol 1e-8),
@@ -1724,7 +1749,8 @@ against the contrast.
 the number of unknowns on the random channel field, for diffusion (top)
 and elasticity (bottom).  The multigrid curves are measured; pyAMG runs
 on the CPU and is shown for iterations only; runs that did not reach the
-tolerance are omitted.  The curve for this work is [planned].}
+tolerance are omitted.  For this work the time is the build plus the
+solve and the memory is the peak of the build.}
 \label{fig:exp_baselines_N}
 \end{figure}
 \begin{figure}[!htb]
