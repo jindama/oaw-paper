@@ -14,6 +14,11 @@
 \usepackage{multirow}
 \usepackage{multicol}
 \usepackage{graphicx}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
 \usepackage{comment}
 
 % Theorem-like environments not predefined by the class (theorem, lemma,
@@ -1655,6 +1660,7 @@ policy is stated, and the outer PCG iteration stops at relative residual
 $10^{-8}$.  Every storage reduction of Section~\ref{sec:implementation}
 is on.  All runs use one NVIDIA A100 with 80\,GB.
 
+\FloatBarrier
 \subsection{Iteration counts}
 \label{sec:exp:scaling}
 Figure~\ref{fig:exp_scaling} shows the outer iteration counts against
@@ -1670,7 +1676,7 @@ $13$, $14$ and $21$ over the same sizes; the cap at $4$ binds on the two
 finest levels of the largest problem, which is where the count rises.
 % [planned] elasticity with growing radii, five sizes, once the detail-
 % block defect of dev/TICKET_jacobi_missing_diagonal.md is fixed.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_elasticity.pdf}
@@ -1679,6 +1685,7 @@ diffusion (left) and elasticity (right).}
 \label{fig:exp_scaling}
 \end{figure}
 
+\FloatBarrier
 \subsection{Cost}
 \label{sec:exp:cost}
 Figure~\ref{fig:exp_cost_N} shows the build time, the time per
@@ -1692,7 +1699,7 @@ peak memory is $14$\,GB and $28$\,GB.  Growing radii cost more: the
 two-species problem at $N = 1.1\times10^7$ builds in $122$\,s and stores
 $14$\,GB with radii $4,4,3,2$, against $31$\,s and $12$\,GB with radii
 $3,2,2,2$.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/s6_resources_diffusion.pdf}\\[4pt]
 \includegraphics[width=0.9\textwidth]{figures/s6_resources_elasticity.pdf}
@@ -1707,7 +1714,7 @@ uniform radius at fixed~$N$, with the slopes $\rho^{2d}$ for the build
 and $\rho^{d}$ for the application of Proposition~\ref{prop:cost}.
 % [planned] diffusion checkerboard N = 2,146,689 and elasticity sandwich
 % N = 2,738,019, uniform radii 2, 3, 4, CG block solves: 6 runs.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_planned_cost_rho.pdf}
 \caption{[planned] Build time, time per application and memory against
@@ -1716,6 +1723,7 @@ Proposition~\ref{prop:cost}.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
+\FloatBarrier
 \subsection{Memory}
 \label{sec:exp:memory}
 Figure~\ref{fig:exp_memory} compares the construction with a direct
@@ -1728,7 +1736,7 @@ hierarchy to rounding and the same iteration counts.
 % the device; our construction at the same sizes.  The baseline's peak
 % is set by the SpGEMM work buffers (57 GB at N = 117,649 before the
 % budgeted chunking); the figure shows how far it reaches.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_planned_baseline.pdf}
 \caption{[planned] Peak memory (left) and build time (right) against the
@@ -1743,7 +1751,7 @@ the detail blocks so that the factors dominate the stored hierarchy.  For
 the checkerboard at $N = 2.1\times10^6$ the stored hierarchy falls from
 $2.0$ to $0.2$\,GB, for the sandwich at $N = 2.7\times10^6$ from $7.6$
 to $0.25$\,GB; the iteration counts are unchanged.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_typed_storage_bars.pdf}
 \caption{Stored hierarchy and peak memory with the storage by
@@ -1754,6 +1762,7 @@ iterations are given above each panel.}
 \label{fig:exp_typed_storage}
 \end{figure}
 
+\FloatBarrier
 \subsection{Detail policy and patch tolerance}
 \label{sec:exp:policy}
 At the largest sizes, block-Jacobi on the detail blocks, which stores
@@ -1768,7 +1777,7 @@ shows the trade between memory and iterations for the two radius
 schedules: at every size, radii growing with the depth buy a lower
 iteration count for a larger stored hierarchy, and the two policies
 trace the same trade at different memory.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
 \caption{Outer PCG iterations against the stored hierarchy for radii
@@ -1786,7 +1795,7 @@ so the count should be flat until the tolerance is large.
 % [planned] diffusion checkerboard N = 912,673 and elasticity sandwich
 % N = 823,875, build tolerance 1e-7, 1e-6 (default), 1e-5, 1e-4, 1e-3,
 % CG block solves: 10 runs.  Needs feat/build-tol-dev merged into dev.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_planned_build_tol.pdf}
 \caption{[planned] Build time (left) and outer PCG iterations (right)
@@ -1794,6 +1803,7 @@ against the tolerance of the patch solves in the build.}
 \label{fig:exp_tau}
 \end{figure}
 
+\FloatBarrier
 \subsection{Robustness}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
@@ -1806,14 +1816,14 @@ Theorem~\ref{prop:precond_conditioning} only through its constants.
 % fields: diffusion at N = 912,673: constant, checkerboard, two species,
 % random channels; elasticity at N = 823,875: sandwich, checkerboard,
 % random channels; both policies: 14 runs.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_planned_contrast.pdf}
 \caption{[planned] Outer PCG iterations against the coefficient contrast
 at fixed~$N$.}
 \label{fig:exp_contrast}
 \end{figure}
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_planned_fields.pdf}
 \caption{[planned] Outer PCG iterations across coefficient fields at
@@ -1821,6 +1831,7 @@ fixed~$N$, contrast $10^5$, for both detail policies.}
 \label{fig:exp_fields}
 \end{figure}
 
+\FloatBarrier
 \subsection{Comparison with algebraic multigrid}
 \label{sec:exp:baselines}
 Figure~\ref{fig:exp_baselines_N} compares the preconditioner with
@@ -1838,7 +1849,7 @@ against the contrast.
 % block solves: 7 runs.  Contrast figure: diffusion N = 912,673 at
 % 1e1..1e6, the three multigrid solvers rerun with the Nov scripts and
 % our runs of Section 6.5 on the random channel field: 6 + 18 runs.
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_baselines.pdf}
 \caption{PCG iterations, setup plus solve time and device memory against
@@ -1848,7 +1859,7 @@ on the CPU and is shown for iterations only; runs that did not reach the
 tolerance are omitted.  The curve for this work is [planned].}
 \label{fig:exp_baselines_N}
 \end{figure}
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.7\textwidth]{figures/s6_planned_baselines_contrast.pdf}
 \caption{[planned] PCG iterations against the coefficient contrast for
@@ -1856,6 +1867,7 @@ each solver, diffusion on the random channel field.}
 \label{fig:exp_baselines_contrast}
 \end{figure}
 
+\FloatBarrier
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
 For the implicit discretization $M + \Delta t\,K$ of the diffusion
@@ -1867,7 +1879,7 @@ against the step ratio, with the bound.
 % reference step h^2, ratios 1e-2..1e2 (nine values), one build and nine
 % solves per size.  Needs an API hook to apply a hierarchy built for one
 % operator to another (the old experiment used the pre-port code).
-\begin{figure}[tbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.7\textwidth]{figures/s6_planned_timestep.pdf}
 \caption{[planned] Outer PCG iterations per solve against the ratio of
@@ -1876,6 +1888,7 @@ bound~\eqref{eq:timestep_bound}.}
 \label{fig:exp_timestep}
 \end{figure}
 
+\FloatBarrier
 \section{Conclusions}
 \label{sec:conclusions}
 
