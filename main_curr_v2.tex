@@ -1299,31 +1299,20 @@ $\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries.
 
 \subsection{Symmetry and orbits}
 \label{sec:symmetry}
-The patch problem~\eqref{eq:recursive_patch} of a level-$k$ index~$i$ is
-determined by three pieces of data: the index set
-$\mathcal{P}^{(k)}_i$ that carries its unknowns, the right-hand side
-$e_i$ of the constraint $C^{(k)} x = e_i$, and the local operator, the
-block of $A^{(k+1)}_\rho$ on that index set,
-\begin{equation}\label{eq:patch_data}
-  \mathcal{D}^{(k)}_i \;:=\;
-  \Bigl(\, \mathcal{P}^{(k)}_i, \;\; e_i, \;\;
-    \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
-  \,\Bigr).
-\end{equation}
-Many patch problems are copies of one another.
-Figure~\ref{fig:transport}(a) shows an example.  A rotation $T_i$ maps
-the grid of every level onto itself and maps the patch $\omega_i$ onto a
-reference patch $\omega_0$.  It also maps each level-$k$ measurement to
-another level-$k$ measurement.  If $v$ is feasible for the patch problem
-on $\omega_i$, then $v \circ T_i^{-1}$ is feasible for the problem on
-$\omega_0$ with coefficient $\kappa \circ T_i^{-1}$, and the two
-functions have the same energy.  The two problems therefore have the
-same solution, up to~$T_i$.  If several patches carry the same
-coefficient up to such a map and a positive factor, one solve gives the
-solution on all of them.  The coefficient must agree on a neighbourhood
-of the patch.  Proposition~\ref{prop:stencil_width} gives the size of
-this neighbourhood.  This is common for periodic and piecewise-constant
-coefficients.
+When the coefficient has repeated structure, many patch problems differ
+only by a rigid motion of the domain.  One solve then gives the solution
+of all of them.  In the example of Figure~\ref{fig:transport}(a), a
+rotation $T_i$ maps the grid of every level onto itself and maps the
+patch $\omega_i$ onto a reference patch $\omega_0$.  $T_i$ also maps each
+level-$k$ measurement to another level-$k$ measurement.  So $v$ is
+feasible for the patch problem on $\omega_i$ if and only if
+$v \circ T_i^{-1}$ is feasible for the problem on $\omega_0$ with
+coefficient $\kappa \circ T_i^{-1}$.  The two functions have the same
+energy.  The two problems therefore have the same solution, up to~$T_i$.
+The same holds if the two coefficients differ by a positive factor.
+They need to agree only on a neighbourhood of the patch.
+Proposition~\ref{prop:stencil_width} gives the size of this
+neighbourhood.
 
 \begin{figure}[!htb]
 \centering
@@ -1339,21 +1328,33 @@ constraints are imposed.}
 \label{fig:transport}
 \end{figure}
 
-In the matrices of Algorithm~\ref{alg:impl_build}, such a map relabels
-the indices.  We state the definition in this form.
+Algorithm~\ref{alg:impl_build} works with matrices, not with functions on
+the domain.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
+index~$i$ is determined by three pieces of data: the index set
+$\mathcal{P}^{(k)}_i$ that carries its unknowns, the right-hand side
+$e_i$ of the constraint $C^{(k)} x = e_i$, and the local operator, which
+is the block of $A^{(k+1)}_\rho$ on that index set:
+\begin{equation}\label{eq:patch_data}
+  \mathcal{D}^{(k)}_i \;:=\;
+  \Bigl(\, \mathcal{P}^{(k)}_i, \;\; e_i, \;\;
+    \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
+  \,\Bigr).
+\end{equation}
+A rigid motion acts on these data by relabelling indices.  We define
+admissible transformations as such relabellings.
 
 An \emph{admissible transformation} is a family of bijections
 $g_k \colon I^{(k)} \to I^{(k)}$, $1 \leq k \leq q$, and
-$\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, whose
-permutation matrices $P_k$ and $Q_k$ commute with the nesting and detail
-maps,
+$\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, with two
+properties.  Their permutation matrices $P_k$ and $Q_k$ commute with the
+nesting and detail maps,
 \begin{equation}\label{eq:admissible}
   C^{(k)} P_{k+1} = P_k\, C^{(k)},
   \qquad
   D^{(k)} P_{k+1} = Q_k\, D^{(k)},
   \qquad 1 \leq k < q ,
 \end{equation}
-and which carries patches to patches,
+and they map patches to patches,
 \begin{equation}\label{eq:patch_equivariance}
   g_{k+1}\bigl(\mathcal{P}^{(k)}_i\bigr) = \mathcal{P}^{(k)}_{g_k(i)},
   \qquad i \in I^{(k)}, \quad 1 \leq k < q .
@@ -1382,35 +1383,34 @@ Let $1 \leq k < q$ and $i \in I^{(k)}$.
 
 \begin{proof}
 For~(i), the map $x \mapsto P_{k+1} x$ is a bijection from the feasible
-set of~\eqref{eq:recursive_patch} at $i$ onto the feasible set at $i'$:
-it carries vectors supported in $\mathcal{P}^{(k)}_i$ to vectors
-supported in $\mathcal{P}^{(k)}_{i'}$
-by~\eqref{eq:patch_equivariance}, and
-$C^{(k)} P_{k+1} x = P_k C^{(k)} x = P_k e_i = e_{i'}$
-by~\eqref{eq:admissible}.  The hypothesis on the local operator gives
+set at~$i$ onto the feasible set at~$i'$.  It maps vectors supported in
+$\mathcal{P}^{(k)}_i$ to vectors supported in $\mathcal{P}^{(k)}_{i'}$,
+by~\eqref{eq:patch_equivariance}.  It also gives
+$C^{(k)} P_{k+1} x = P_k C^{(k)} x = P_k e_i = e_{i'}$,
+by~\eqref{eq:admissible}.  By the hypothesis on the local operator,
 $(P_{k+1}x)^\top A^{(k+1)}_\rho (P_{k+1}x) = x^\top A^{(k+1)}_\rho x$ for
-every such~$x$, so the two problems have the same objective and
-$P_{k+1}$ carries the minimizer at~$i$ to the minimizer at~$i'$.
-For~(ii), multiplying a quadratic form by $c > 0$ multiplies its value at
-every point of the feasible set by~$c$, leaving the minimizer
-unchanged.
+every such~$x$.  The two problems therefore have the same objective, and
+$P_{k+1}$ maps the minimizer at~$i$ to the minimizer at~$i'$.  For~(ii),
+multiplying a quadratic form by $c > 0$ multiplies its value at every
+feasible point by~$c$, so the minimizer does not change.
 \end{proof}
 
-Call $i, i' \in I^{(k)}$ equivalent when some admissible transformation
-carries $\mathcal{P}^{(k)}_i$ and $e_i$ to $\mathcal{P}^{(k)}_{i'}$ and
-$e_{i'}$ and the local operator at $i$ to a positive multiple of the one
-at~$i'$.  The classes are the orbits of the group of admissible
-transformations acting on the local data up to a positive factor; they
-refine the orbits of the group on $I^{(k)}$ itself, and are what
-``orbit'' means below.  By Proposition~\ref{prop:orbit_transport} the
-row at one index of an orbit is the row at another with its columns
-relabelled, so the patch-solve work and the stored rows of $R^{(k)}$
-are proportional to the number of orbits rather than to~$n_k$.  The
-proof uses only the restriction of the transformation to the two
-patches, so two indices whose patches correspond under a lattice
-translation inside one element of the initial mesh share a solution as
-well, although that translation is a symmetry of the element's lattice
-and not of the mesh.
+Call $i$ and $i'$ in $I^{(k)}$ equivalent if an admissible
+transformation maps $\mathcal{P}^{(k)}_i$ and $e_i$ to
+$\mathcal{P}^{(k)}_{i'}$ and $e_{i'}$, and maps the local operator at~$i$
+to a positive multiple of the local operator at~$i'$.  The equivalence
+classes are the orbits of the group of admissible transformations acting
+on the local data up to a positive factor.  They refine the orbits of
+the group on $I^{(k)}$.  Below, ``orbit'' means such a class.  By
+Proposition~\ref{prop:orbit_transport}, the row of $R^{(k)}$ at one index
+of an orbit is the row at another index with its columns relabelled.
+The work of the patch solves and the storage of $R^{(k)}$ are therefore
+proportional to the number of orbits, not to~$n_k$.  The proof of
+Proposition~\ref{prop:orbit_transport} uses only the restriction of the
+transformation to the two patches.  Two indices whose patches
+correspond under a lattice translation inside one element of the
+initial mesh therefore also share a solution, although the translation
+is not a symmetry of the whole mesh.
 
 Figure~\ref{fig:transport}(b) shows a second map, the dilation $D$ by
 the refinement ratio.  It maps a level-$k$ patch problem to a
@@ -1423,16 +1423,17 @@ finest pair of levels, where the local operator is the element matrix
 times a power of the mesh width.  For a coefficient that is constant on
 the patch, it is a self-similarity property of the coarsened operators.
 
-By Proposition~\ref{prop:stencil_width} the data of a level-$k$ patch
+By Proposition~\ref{prop:stencil_width}, the data of a level-$k$ patch
 problem depend on $K$ only through its entries in a ball about
-$x^{(k)}_i$, so the orbits are determined by the coefficient field
-before any patch problem is solved.  For a coefficient of period~$P$,
-an integer multiple of~$h_k$, the interior indices of level~$k$ fall
-into at most $(P/h_k)^d$ orbits under translations, and the indices
-whose patches meet $\partial\Omega$ add $\lesssim \rho\, n_k^{(d-1)/d}$
-further orbits.  Without such structure the construction has no bound
-on the orbit count below $n_k$, and the number of problems solved
-approaches the number of indices.
+$x^{(k)}_i$.  The orbits are therefore determined by the coefficient
+before any patch problem is solved.  Suppose the coefficient has
+period~$P$, an integer multiple of~$h_k$.  Then the interior indices of
+level~$k$ fall into at most $(P/h_k)^d$ orbits under translations.  The
+indices whose patches meet $\partial\Omega$ add at most of order
+$\rho\, n_k^{(d-1)/d}$ further orbits.  Periodic and piecewise-constant
+coefficients therefore give few orbits.  Without such structure there is
+no bound on the number of orbits below $n_k$, and the number of patch
+problems solved approaches the number of indices.
 
 \subsection{Cost}
 The level-$k$ patch systems are principal submatrices of
