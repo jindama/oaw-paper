@@ -1861,45 +1861,47 @@ step to the reference step, with the bound.
 \section{Conclusions}
 \label{sec:conclusions}
 
-The localized approximate inverse~\eqref{eq:preconditioner} has been
-used as a direct solver~\cite{Owhadi_Scovel_2019,budni2019}, which ties
-the patch radii to the target accuracy.  We have used it instead as a
-preconditioner for the conjugate gradient method, and proved a bound on
-the condition number in terms of the patch radii, the patch tolerances
-and the number of levels.  The proof uses the fact that the
-approximate basis functions satisfy, by construction, the measurement
-constraints of their exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition number is at most any prescribed $\kappa^\ast > 1$ once the radii and the numbers of patch iterations exceed constant multiples of the number of levels, the constants depending on $\kappa^\ast$. Since the number of levels is at most proportional to $\ln N$, radii and patch iterations of order ln N suffice.  Since the
-hierarchy does not depend on the target accuracy, the same hierarchy can
-be used for any tolerance and for any spectrally equivalent operator,
-such as the systems of an implicit time integrator at other step sizes.
+We have used the localized approximate inverse~\eqref{eq:preconditioner}
+as a preconditioner for the conjugate gradient method and bounded the
+condition number in terms of the patch radii, the patch tolerances and
+the number of levels.  The proof uses the fact that the approximate basis
+functions satisfy, by construction, the measurement constraints of their
+exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition
+number is at most any prescribed $\kappa^\ast > 1$ once the radii and
+the numbers of patch iterations exceed multiples of the number of levels
+that depend on $\kappa^\ast$; since the number of levels is at most
+proportional to $\ln N$, radii and patch iterations of order $\ln N$
+suffice.  The hierarchy does not depend on the target accuracy, so it
+can be reused for any tolerance and for any spectrally equivalent
+operator, such as the systems of an implicit time integrator at other
+step sizes.
 
 The construction of Section~\ref{sec:implementation} computes the
 sparsity of every factor from the mesh and the radii, and solves one
-patch problem per class of equivalent patches.  Using this construction,
-we built hierarchies with more than $10^7$ unknowns for diffusion and
-for elasticity on one GPU.  The experiments of
-Section~\ref{sec:experiments} are consistent with the analysis: for
-diffusion at fixed radii the number of iterations grows with $N$, and
-when the radii grow with the number of levels it increases only by a
-small factor over the range of $N$ considered.  Block-Jacobi on the
-detail blocks reduces the stored hierarchy at the cost of an increase in
-the number of iterations; Corollary~\ref{cor:apply_factor} bounds the
-corresponding increase in the condition number independently of~$N$.
+patch problem per class of equivalent patches.  With it we built
+hierarchies with more than $10^7$ unknowns for diffusion and for
+elasticity on one GPU.  In the experiments of
+Section~\ref{sec:experiments}, the number of iterations for diffusion
+grows with $N$ at fixed radii and only by a small factor when the radii
+grow with the number of levels.  Block-Jacobi on the detail blocks
+reduces the stored hierarchy and increases the number of iterations;
+Corollary~\ref{cor:apply_factor} bounds the corresponding increase in
+the condition number independently of~$N$.
 
-The construction requires nested meshes with a structured labelling,
-such as those obtained by uniform refinement of an initial mesh.  The
-analysis requires a symmetric positive definite operator; a
-non-symmetric operator would require a Petrov--Galerkin construction in
-the manner of Hauck and Peterseim~\cite{HauckPeterseim2021} and a direct
-bound on the number of GMRES iterations, which the eigenvalues do not
-determine.  The symmetry reduction requires patch problems that are
-equal after a transformation.  It could be extended to pairs of patch
-problems that are close but not equal: the solution of one problem,
-transported to the other, satisfies the constraints of the other and is
-therefore an admissible inexact solve of it, and
-Theorem~\ref{prop:precond_conditioning} applies with the corresponding
-patch tolerance; the reduction would then apply to more coefficients, at
-the cost of a larger bound.  We leave this to future work.  Whether the
+We close with the limitations of this work and with directions for
+future work.  The construction requires nested meshes with a structured
+labelling, such as those obtained by uniform refinement of an initial
+mesh, because the sparsity of the factors is computed from that
+labelling.  The analysis requires a symmetric positive definite
+operator.  For a non-symmetric operator one would need a
+Petrov--Galerkin construction in the manner of Hauck and
+Peterseim~\cite{HauckPeterseim2021} and a direct bound on the number of
+GMRES iterations.  The symmetry reduction requires patch problems that
+are equal after a transformation.  For patch problems that are close but
+not equal, the solution of one, transported to the other, satisfies the
+constraints of the other, so Theorem~\ref{prop:precond_conditioning}
+applies to it as an inexact patch solve with the corresponding
+tolerance.  Both extensions are left to future work.  Whether the
 geometric growth of the bound with the number of levels can be removed
 is also open.
 
