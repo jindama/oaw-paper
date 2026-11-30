@@ -1615,13 +1615,6 @@ throughout, with $C^{(k)}$ and $D^{(k)}$ Kronecker products of
 selections; the elasticity experiments use $p = d$.
 \end{remark}
 
-\begin{figure}[t]
-\centering
-% results/paper_figs/stencil_fig/render_stencil_vs_csr_min.py
-\includegraphics[width=0.1\textwidth]{figures/stencil_vs_csr.pdf}
-\caption{Placeholder}
-\label{fig:stencil_vs_csr}
-\end{figure}
 
 \section{Numerical experiments}
 \label{sec:experiments}
@@ -1636,7 +1629,7 @@ We solve diffusion and linear elasticity problems on the unit cube,
 discretized by trilinear hexahedra on uniformly refined meshes with
 three to five levels, by PCG with the preconditioner of
 Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply}.  The
-diffusion coefficient is a checkerboard of the values $1$ and $10^5$, a
+diffusion coefficient is a checkerboard with alternating values $1$ and $10^5$, a
 two-species field taking these values in the lower and upper halves of
 the cube, or a random channel field, all with homogeneous Dirichlet
 conditions.  The elasticity problem has a soft layer between two stiff
@@ -1646,7 +1639,7 @@ listed from the finest level, with $3,2,\dots,2$ the default.  The
 coarse matrices are thresholded at $10^{-5}$, the detail blocks are
 solved by CG to $10^{-6}$ unless block-Jacobi is stated, and the outer
 iteration stops at relative residual $10^{-8}$.  All runs use one NVIDIA
-A100 with 80\,GB.
+A100 with 80\,GB of VRAM.
 
 \subsection{Iteration counts}
 \label{sec:exp:scaling}
