@@ -409,8 +409,7 @@ Substituting the parametrization into the objective
 of~\eqref{eq:recursive_patch} leaves a convex quadratic in~$z$ with
 matrix $B^{(k+1)}_\rho := D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$, where $A^{(k+1)}_\rho$ is
 the Gram matrix of the approximate functions of level $k{+}1$.
-Stationarity in the coordinates $J^{(k)}_i$ is the symmetric positive
-definite system
+Stationarity in the coordinates $J^{(k)}_i$ is the SPD system
 \begin{equation}\label{eq:patch_system}
   \bigl[B^{(k+1)}_\rho\bigr]_{J^{(k)}_i, J^{(k)}_i}\, z_{J^{(k)}_i}
   \;=\; -\,\bigl[D^{(k)} A^{(k+1)}_\rho C^{(k)\dagger\top} e_i
@@ -524,7 +523,7 @@ Let the measurement hierarchy satisfy the conditions of
 Appendix~\ref{app:stability}, let the radii $\rho_k \geq 1$,
 $1 \leq k < q$, be arbitrary, let the level-$k$ patch solves satisfy
 \eqref{eq:tau_def} with $\tau_k < 1$.
-Then $\widetilde{K}_\rho^{-1}$ is symmetric positive definite and
+Then $\widetilde{K}_\rho^{-1}$ is SPD and
 \begin{equation}\label{eq:kappa_bound}
   \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr)
   \;\leq\; (1+\beta)^4\,
@@ -629,11 +628,11 @@ system~\cite{ErnGuermond2004} provided $\beta < H^{-1}$.
 The following corollary bounds the condition number penalty due to solving block-diagonal system inexactly when applying the preconditioner:
 
 \begin{corollary}[Approximate application]\label{cor:apply_factor}
-For each block $k$ let $S_k$ be a symmetric positive definite matrix, and
+For each block $k$ let $S_k$ be a SPD matrix, and
 let $\widehat{M} := \Phi_\rho \operatorname{diag}(S_k) \Phi_\rho^\top$
 be the preconditioner~\eqref{eq:preconditioner} with
 $(B^{(k)}_\rho)^{-1}$ replaced by~$S_k$.  Then $\widehat{M}$ is
-symmetric positive definite and
+SPD and
 \begin{equation}\label{eq:apply_factor}
   \kappa\bigl(\widehat{M} K\bigr)
   \;\leq\; \Gamma\, \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr),
@@ -666,19 +665,19 @@ In particular:
     with $S^{(k)}$ the block diagonal of the exact block $B^{(k)}$.
 \end{enumerate}
 \end{corollary}
-We emphasize that this is the error incurred from approximately \emph{applying} a preconditioner, whose approximate \emph{construction} is treated by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (iii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$. $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
+We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (iii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$. $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
 their eigenvalues between the extreme eigenvalues
 of~\eqref{eq:block_conditioning}, and the additional error is controlled by the multiplicative perturbation in $\beta$. 
 
 \begin{remark}[Perturbed Operators]
 We further observe $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
-$\mathcal{V}^{(q)}$ and $M_0$ is a symmetric positive definite
+$\mathcal{V}^{(q)}$ and $M_0$ is a SPD
 preconditioner built from the hierarchy of~$a_0$, then
 $\kappa(M_0 K_1) \leq (c_2/c_1)\, \kappa(M_0 K_0)$, since $M_0 K_1$ is
 similar to $M_0^{1/2} K_1 M_0^{1/2}$, whose Rayleigh quotients lie
 between $c_1$ and $c_2$ times those of $M_0^{1/2} K_0 M_0^{1/2}$.  For
 the systems $A(\Delta t) = M + \Delta t\, K$ of an implicit time
-integrator, with $M$ symmetric positive definite and $K$ symmetric
+integrator, with $M$ SPD and $K$ symmetric
 positive semidefinite, a hierarchy built for $A(\Delta t_0)$ gives
 \begin{equation}\label{eq:timestep_bound}
   \kappa\bigl(M_0 A(\Delta t)\bigr)
@@ -720,9 +719,8 @@ only on $C_B$, $d$, $\ell$ and the mesh regularity
   \rho \;\geq\; 2\ell\ln\ln N + C\ell
 \end{equation}
 gives $\beta_{\mathrm{os}} \leq \tfrac12$, and
-hence~\eqref{eq:kappa_bound} at $\beta = \tfrac12$.  The algorithm does
-not compute this basis: each of its local problems has
-$\simeq \rho^d H^{-d(q-k)}$ unknowns.
+hence~\eqref{eq:kappa_bound} at $\beta = \tfrac12$. The algorithm we use does
+not compute this basis, opting for the recursive construction given by \eqref{eq:recursive_patch}.
 \end{remark}
 \section{Proofs of the conditioning bounds}
 \label{sec:preconditioner}
@@ -735,9 +733,8 @@ $\simeq \rho^d H^{-d(q-k)}$ unknowns.
 %    Lemma 16.30, valid for computed children, plus the patch-solve error.
 % 3. These give the bound of the theorem and its corollaries.
 This section proves the results of Section~\ref{sec:results}.  The
-argument rests on a single property of the computed basis: every
-computed function satisfies the measurement constraints that define its
-exact counterpart, at any radii and for any patch solutions.
+argument rests on the fact that the approximate functions satisfy the same measurement constraints as their
+exact counterpart.
 Lemmas~\ref{lem:domination}--\ref{lem:nilpotent} draw from that property
 the domination of the exact blocks by the computed ones and the strict
 block lower triangularity of $F_\rho$, hence its nilpotency;
@@ -1892,7 +1889,7 @@ We close with the limitations of this work and with directions for
 future work.  The construction requires nested meshes with a structured
 labelling, such as those obtained by uniform refinement of an initial
 mesh, because the sparsity of the factors is computed from that
-labelling.  The analysis requires a symmetric positive definite
+labelling.  The analysis requires a SPD
 operator.  For a non-symmetric operator one would need a
 Petrov--Galerkin construction in the manner of Hauck and
 Peterseim~\cite{HauckPeterseim2021} and a direct bound on the number of
