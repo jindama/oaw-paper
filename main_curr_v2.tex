@@ -1526,22 +1526,22 @@ selections; the elasticity experiments use $p = d$.
 % unchanged; memory and time to be re-measured on dev before submission.
 % [planned] marks figures without data.
 
-The experiments test the statements of Sections~\ref{sec:main_bounds}
-and~\ref{sec:implementation}: how the iteration count depends on the
-problem size, the radii, the patch tolerance and the coefficient, and
-whether the construction holds problems of useful size on one device.
-We solve diffusion and linear elasticity problems on the unit cube,
-discretized by trilinear hexahedra on uniformly refined meshes with
-three to five levels, by PCG with the preconditioner of
-Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply}.  The
+We perform some experiments to compare to the claims of Sections~\ref{sec:main_bounds}
+and~\ref{sec:implementation}, namely the iteration count dependence on
+problem size, localization radii, patch tolerance, and coefficient contrast. We also
+illustrate the impact of the index-free construction and exploitation of symmetry classes on achievable problem sizes.\\
+
+For these examples, we use  the preconditioner of
+Algorithms~\ref{alg:impl_build} and~\ref{alg:impl_apply} to solve diffusion and linear elasticity problems on the unit cube,
+discretized by trilinear hexahedra on uniformly refined meshes. The default
 diffusion coefficient is a checkerboard with alternating values $1$ and
 $10^5$ unless stated otherwise, with homogeneous Dirichlet conditions.
 The elasticity problem has a soft layer between two stiff ones, with a
 contrast of $10^5$ in the Young's modulus; the bottom face is clamped
-and the top face carries a tangential traction.  Radii are listed from
+and the top face carries a tangential traction. Radii are listed from
 the finest level.  We use two schedules: radii $3,2,\dots,2$, the
 leanest choice, held fixed as $N$ grows, and radii growing with the
-number of levels, $\min(r,4)$ at the $r$th level from the finest, the
+number of levels, $\min(r,5)$ at the $r$th level from the finest, the
 regime of Corollary~\ref{cor:asymptotic}.  The coarse matrices are
 thresholded at $10^{-5}$, the detail blocks are solved by CG to
 $10^{-6}$ unless block-Jacobi is stated, and the outer iteration stops
