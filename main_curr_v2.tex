@@ -1183,42 +1183,32 @@ in~\eqref{eq:cg_iter_bound}.
 \section{The construction}
 \label{sec:implementation}
 
-% CLAIMS:
-% 1. Algorithms 1 and 2 are the method, with the build tolerance and the
-%    detail policy as inputs.
-% 2. The sparsity pattern of every computed matrix is determined by the
-%    index sets, the radii and H (Proposition); the factors are stored,
-%    not the change of basis.
-% 3. A row depends on the operator in a ball, and equal data give equal
-%    rows (Lemma); one representative per orbit.
-% 4. Patch solves by CG to the build tolerance; the detail policy; the
-%    cost as a sum over levels (Proposition).
-% 5. One remark on the realization: stencil storage with presence bits,
-%    the band pipeline, the labelled index sets this requires, and the
-%    uniform grid used in the experiments.
 Algorithm~\ref{alg:impl_build} computes the factors $R^{(k)}$
-of~\eqref{eq:R_structure} recursively from fine to coarse grids.
+of~\eqref{eq:R_structure} recursively from fine to coarse grids, in the
+recursion of Budninskiy et al.~\cite{budni2019}, and
 Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
-The recursion is that of Budninskiy et al.~\cite{budni2019}. Throughout this section $A^{(k)}$ is the computed coarse operator,
+Throughout this section $A^{(k)}$ is the computed coarse operator,
 $A^{(k)}_\rho$ of Section~\ref{subsec:loc} after the thresholding of
-step~4.  Their cost is determined by the sparsity of the matrices the
-build produces, by the labelling of the index sets, and by the equivalence of
-patch problems under the symmetries of the mesh and of the
-coefficient.  These are treated in that order.
+step~4.  The cost of the two algorithms is determined by the sparsity of
+the matrices the build produces and by the equivalence of patch problems
+under the symmetries of the mesh and of the coefficient; these are
+treated in turn, followed by the operation count and two remarks on the
+realization.
 
 \begin{algorithm}[t]
 \caption{Build}
 \label{alg:impl_build}
-\textbf{Input:} $K$ (by products), $\{C^{(k)}\}$, $\{D^{(k)}\}$, radii
-$\{\rho_k\}$, tolerance $\tau_{\mathrm{build}}$, and per level a
-\emph{detail policy}: solve the detail block by CG, or scale by its
-block diagonal (Corollary~\ref{cor:apply_factor}).
+\textbf{Input:} $K$, assembled or assembled on the fly; $\{C^{(k)}\}$,
+$\{D^{(k)}\}$; radii $\{\rho_k\}$; tolerance $\tau_{\mathrm{build}}$;
+per level a \emph{detail policy}: solve the detail block by CG, or scale
+by its block diagonal (Corollary~\ref{cor:apply_factor}).
 Set $A^{(q)} := K$.\\[2pt]
 \textbf{for} $k = q-1, \ldots, 1$:
 \begin{enumerate}
   \item[1.] $B^{(k+1)}_\rho \gets D^{(k)} A^{(k+1)} D^{(k)\top}$
     (its nodal diagonal blocks only, under the block-Jacobi policy).
-  \item[2.] \textbf{for} each $i$, one per orbit:
+  \item[2.] \textbf{for} each $i$, one per equivalence class
+    (Subsection~\ref{sec:symmetry}):
     $[B^{(k+1)}_\rho]_{J^{(k)}_i}\, z_i =
      -[D^{(k)} A^{(k+1)} C^{(k)\dagger\top} e_i]_{J^{(k)}_i}$
     by CG to $\tau_{\mathrm{build}}$.
@@ -1242,8 +1232,8 @@ tolerance $\tau_{\mathrm{apply}}$.
   \item[2.] $c^{(1)} \gets (A^{(1)})^{-1} w^{(1)}$; \textbf{for}
     $k = 1, \ldots, q-1$: $c^{(k+1)} \gets (B^{(k+1)}_\rho)^{-1} w^{(k+1)}$
     by CG to $\tau_{\mathrm{apply}}$, or
-    $\xi \operatorname{diag}(B^{(k+1)}_\rho)^{-1} w^{(k+1)}$ under the
-    block-Jacobi policy.
+    $\xi\, (S^{(k+1)}_\rho)^{-1} w^{(k+1)}$ under the block-Jacobi
+    policy, with $S^{(k+1)}_\rho$ the block diagonal of $B^{(k+1)}_\rho$.
   \item[3.] $t^{(1)} \gets c^{(1)}$; \textbf{for} $k = 1, \ldots, q-1$:
     $t^{(k+1)} \gets R^{(k)\top} t^{(k)} + D^{(k)\top} c^{(k+1)}$.
 \end{enumerate}
@@ -1264,11 +1254,12 @@ Row~$i$ of $R^{(k)}$ and the rows of $B^{(k+1)}_\rho$ with parent~$i$, as
 computed by Algorithm~\ref{alg:impl_build}, depend on $K$ only through
 its entries at the fine indices whose functionals are supported in the
 ball of radius $C_H\, \rho\, h_k + c_\star h_k$ about $x^{(k)}_i$,
-$C_H := (1+H)/(1-H)^2$.  The statements hold for every coefficient field, every choice of the
-patch solutions $Z^{(k)}$, and after thresholding.
+$C_H := (1+H)/(1-H)^2$.  The statements hold for every coefficient
+field, every choice of the patch solutions $Z^{(k)}$, and after
+thresholding.
 \end{proposition}
 
-\begin{proof}[Proof of Proposition~\textup{\ref{prop:stencil_width}}]
+\begin{proof}
 The argument uses only cellularity~\eqref{eq:cellularity}, the width
 bound~\eqref{eq:scale_bound} and the support of the measurements.
 Row~$i$ of $R^{(k)}$ is $C^{(k)\dagger}_{i,\cdot} + Z^{(k)}_{i,\cdot}
@@ -1295,32 +1286,15 @@ Summing the reaches over the levels gives a geometric series with
 ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
 
-The sparsity patterns of all matrices in Algorithm~\ref{alg:impl_build}
-are therefore fixed by the index sets, the radii and~$H$, with
-$\lesssim \rho^d$ entries per row at every level, and the factors are
-stored and applied in sequence (a column of $\Phi_\rho$ at level~$k$ has
-$\lesssim \rho^d H^{-d(q-k)}$ entries). A general sparse product does not know the pattern of its result in
-advance; it either determines the pattern in a symbolic pass or bounds
-it.  At the coarse levels a row of $A^{(k)}$ carries $\lesssim \rho^d$
-entries while the candidate columns number many times that, so the
-bound is far from tight.
-
-The storage format of Remark~\ref{rem:realization} requires that the
-neighborhood
-$N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$, and the
-position of an index within it, be computable from the index labels
-with tables whose size is set by the initial mesh and not by~$N$.
-Uniform refinement supplies such a labelling: each element of the
-initial mesh carries, in its reference coordinates, a structured
-lattice of level-$k$ nodes, so a level-$k$ index is an element of the
-initial mesh together with a local multi-index in that element's
-lattice.  Where a neighborhood lies inside one element its members and
-their positions are differences of local multi-indices; one that
-crosses a face is resolved by a table of the faces of the initial mesh
-and the orientations with which they are identified, whose size the
-initial mesh alone fixes.  The indices concerned are those within $r$ of
-a face, a fraction $\lesssim r\, h_k$ of the level's indices, which
-shrinks under refinement.
+The sparsity pattern of every matrix in Algorithm~\ref{alg:impl_build}
+is therefore fixed by the index sets, the radii and~$H$ before any entry
+is computed, with $\lesssim \rho^d$ entries per row at every level.  A
+general sparse-matrix product has no such information: it determines
+the pattern of its result in a symbolic pass or allocates for the
+product of the row lengths of its factors, which at the coarse levels
+exceeds the actual count many times over.  The factors are stored and
+applied in sequence rather than multiplied out, since a column of
+$\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries.
 
 \subsection{Symmetry and orbits}
 \label{sec:symmetry}
@@ -1328,60 +1302,23 @@ The patch problem~\eqref{eq:recursive_patch} of a level-$k$ index~$i$ is
 determined by three pieces of data: the index set
 $\mathcal{P}^{(k)}_i$ that carries its unknowns, the right-hand side
 $e_i$ of the constraint $C^{(k)} x = e_i$, and the local operator, the
-block of the Gram matrix $A^{(k+1)}_\rho$ on that index set,
+block of $A^{(k+1)}_\rho$ on that index set,
 \begin{equation}\label{eq:patch_data}
   \mathcal{D}^{(k)}_i \;:=\;
   \Bigl(\, \mathcal{P}^{(k)}_i, \;\; e_i, \;\;
     \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
   \,\Bigr).
 \end{equation}
+An isometry of the domain that maps the nodes of each level onto
+themselves, commutes with the parent relation and carries the
+coefficient to a positive multiple of itself carries the patch problem
+at one index onto the patch problem at another: the feasible sets
+correspond, and the energy changes by the positive factor, which does
+not move the minimizer.  The translations, rotations and reflections of
+a lattice are the examples.  In coordinates such a map is a family of
+permutations of the index sets, and this is how we define it.
 
-The level-$k$ patch problem~\eqref{eq:recursive_patch} minimizes the
-energy over combinations of the computed level-$(k{+}1)$ functions
-whose nodes lie in the patch of a node, subject to the measurements of
-level~$k$.  Let $T$ be an isometry of the domain that maps the nodes of
-each level onto the nodes of that level and commutes with the parent
-relation, carries the patch of $x^{(k)}_i$ onto the patch of
-$x^{(k)}_{i'}$, permutes the level-$k$ measurements,
-$\mu^{(k)}_{g(j)}(v \circ T^{-1}) = \mu^{(k)}_j(v)$ for a bijection $g$
-of $I^{(k)}$ with $g(i) = i'$ and all~$v$, carries the coefficient on
-the patch to a positive multiple of itself, and carries the computed
-level-$(k{+}1)$ functions to one another.  Then $v \mapsto v \circ T^{-1}$
-is a bijection between the feasible sets of the two patch problems, and
-since $T$ is an isometry the energy transforms only through the
-coefficient, by that positive factor.  A positive multiple of the energy
-has the same minimizer, so $T$ carries the minimizer at~$i$ to the
-minimizer at~$i'$, and one minimization determines the basis functions
-of the whole class.
-\[
-  \begin{array}{ccc}
-    \mathcal{A}^{(k)}_i & \xrightarrow{\;v \,\mapsto\, v \circ T^{-1}\;}
-      & \mathcal{A}^{(k)}_{i'} \\[2pt]
-    \big\downarrow\,{\scriptstyle \mu^{(k)}} & &
-      \big\downarrow\,{\scriptstyle \mu^{(k)}} \\[2pt]
-    \mathbb{R}^{n_k} & \xrightarrow{\;P_k\;} & \mathbb{R}^{n_k}
-  \end{array}
-\]
-Functions are carried forward by composition with $T^{-1}$ and the
-measurements by the permutation matrix $P_k$ of~$g$; the constraint
-$\mu^{(k)}(\psi) = e_i$ is preserved because the two transform dually.
-The condition on the computed level-$(k{+}1)$ functions holds by
-induction from the finest level, where the functions are the exact ones.
-
-The isometries of a lattice are the translations and the rotations and
-reflections about a node.  A positive scaling of the coefficient on a
-patch is not a map of the domain, but it acts on the patch problem in
-the same way, multiplying the energy by a constant, and the equivalence
-below includes it.  Between consecutive levels the natural map is the
-dilation by the refinement ratio, which is not an isometry: the energy
-and the measurement normalization each acquire a power of the scale.
-That the local problems of two consecutive levels then differ by a
-positive factor is an assumption on the discretization, used where
-stated.
-
-In coordinates these maps are permutations of the index sets.  An
-\emph{admissible
-transformation} is a family of bijections
+An \emph{admissible transformation} is a family of bijections
 $g_k \colon I^{(k)} \to I^{(k)}$, $1 \leq k \leq q$, and
 $\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, whose
 permutation matrices $P_k$ and $Q_k$ commute with the nesting and detail
@@ -1397,26 +1334,7 @@ and which carries patches to patches,
   g_{k+1}\bigl(\mathcal{P}^{(k)}_i\bigr) = \mathcal{P}^{(k)}_{g_k(i)},
   \qquad i \in I^{(k)}, \quad 1 \leq k < q .
 \end{equation}
-The conditions~\eqref{eq:admissible} say that both squares
-\[
-  \begin{array}{ccc}
-    \mathbb{R}^{I^{(k+1)}} & \xrightarrow{\;C^{(k)}\;} & \mathbb{R}^{I^{(k)}} \\
-    \big\downarrow\,{\scriptstyle P_{k+1}} & &
-      \big\downarrow\,{\scriptstyle P_{k}} \\
-    \mathbb{R}^{I^{(k+1)}} & \xrightarrow{\;C^{(k)}\;} & \mathbb{R}^{I^{(k)}}
-  \end{array}
-  \qquad\qquad
-  \begin{array}{ccc}
-    \mathbb{R}^{I^{(k+1)}} & \xrightarrow{\;D^{(k)}\;} &
-      \mathbb{R}^{I^{(k)}_\chi} \\
-    \big\downarrow\,{\scriptstyle P_{k+1}} & &
-      \big\downarrow\,{\scriptstyle Q_{k}} \\
-    \mathbb{R}^{I^{(k+1)}} & \xrightarrow{\;D^{(k)}\;} &
-      \mathbb{R}^{I^{(k)}_\chi}
-  \end{array}
-\]
-commute for $1 \leq k < q$.  Admissible transformations compose and
-invert, so they form a group.
+Admissible transformations compose and invert, so they form a group.
 
 \begin{proposition}[Transport of patch solutions]\label{prop:orbit_transport}
 Let $1 \leq k < q$ and $i \in I^{(k)}$.
@@ -1451,44 +1369,46 @@ unchanged.
 \end{proof}
 
 Call $i, i' \in I^{(k)}$ equivalent when some admissible transformation
-carries $\mathcal{D}^{(k)}_i$ to a positive multiple
-of~$\mathcal{D}^{(k)}_{i'}$.  The relation is an equivalence.  Its
-classes are the orbits of the group of admissible transformations acting
-on the local data up to a positive factor; they refine the orbits of the
-group on $I^{(k)}$ itself, and are what "orbit" means below. By Proposition~\ref{prop:orbit_transport} the row at one index of an orbit is the row at another with its columns relabelled by the transformation between them, so the patch-solve work and the stored rows of $R^{(k)}$ are proportional to the number of orbits rather than to~$n_k$.
+carries $\mathcal{P}^{(k)}_i$ and $e_i$ to $\mathcal{P}^{(k)}_{i'}$ and
+$e_{i'}$ and the local operator at $i$ to a positive multiple of the one
+at~$i'$.  The classes are the orbits of the group of admissible
+transformations acting on the local data up to a positive factor; they
+refine the orbits of the group on $I^{(k)}$ itself, and are what
+``orbit'' means below.  By Proposition~\ref{prop:orbit_transport} the
+row at one index of an orbit is the row at another with its columns
+relabelled, so the patch-solve work and the stored rows of $R^{(k)}$
+are proportional to the number of orbits rather than to~$n_k$.  The
+proof uses only the restriction of the transformation to the two
+patches, so two indices whose patches correspond under a lattice
+translation inside one element of the initial mesh share a solution as
+well, although that translation is a symmetry of the element's lattice
+and not of the mesh.
 
-The scaling map between consecutive levels identifies the level-$k$
-patch problem of an index with the level-$(k{+}1)$ problem at the
-corresponding position of the refined grid: the two have the same patch
-and the same constraint.  Where their local operators are positive
-multiples of one another, the argument of
+Between consecutive levels the natural map is the dilation by the
+refinement ratio, which is not an isometry: the energy and the
+measurement normalization each acquire a power of the scale.  Where the
+level-$k$ patch problem of an index and the level-$(k{+}1)$ problem at
+the corresponding position of the refined grid have local operators
+that are positive multiples of one another,
 Proposition~\ref{prop:orbit_transport}(ii) applies to the pair and the
-two problems share one solution.  That proportionality is
-a hypothesis on the discretization rather than a consequence of the
-construction.  It holds at the finest pair, where the local operator is
-the element array scaled by a power of the mesh width, and for a
-coefficient constant on the patch it is a self-similarity property of
-the coarsened operators.
-When the mesh is obtained by uniform refinement of a (not necessarily
-structured) initial mesh, the admissible transformations are the
-symmetries of the initial mesh.  A lattice translation inside one
-element is a symmetry of that element's lattice and not of the mesh;
-two indices whose patches lie inside the element and correspond under
-it have corresponding local data, and since the proof of
-Proposition~\ref{prop:orbit_transport} uses only the restriction of the
-transformation to the two patches, they share a solution as well.
+two share one solution.  That proportionality is a hypothesis on the
+discretization rather than a consequence of the construction; it holds
+at the finest pair, where the local operator is the element array
+scaled by a power of the mesh width, and for a coefficient constant on
+the patch it is a self-similarity property of the coarsened operators.
 
 By Proposition~\ref{prop:stencil_width} the data of a level-$k$ patch
-problem depends on $K$ only through its entries in a ball about
-$x^{(k)}_i$, so the orbits are determined by the coefficient field before any
-patch problem is solved.  For a coefficient of period~$P$, an integer
-multiple of~$h_k$,
-the interior indices of level~$k$ fall into at most $(P/h_k)^d$ orbits
-under translations, and the indices whose patches meet $\partial\Omega$
-add $\lesssim \rho\, n_k^{(d-1)/d}$ further orbits.  Without such
-structure the construction has no bound on the orbit count below $n_k$,
-and the number of problems solved approaches the number of indices.
+problem depend on $K$ only through its entries in a ball about
+$x^{(k)}_i$, so the orbits are determined by the coefficient field
+before any patch problem is solved.  For a coefficient of period~$P$,
+an integer multiple of~$h_k$, the interior indices of level~$k$ fall
+into at most $(P/h_k)^d$ orbits under translations, and the indices
+whose patches meet $\partial\Omega$ add $\lesssim \rho\, n_k^{(d-1)/d}$
+further orbits.  Without such structure the construction has no bound
+on the orbit count below $n_k$, and the number of problems solved
+approaches the number of indices.
 
+\subsection{Cost}
 The level-$k$ patch systems are principal submatrices of
 $B^{(k+1)}_\rho$, so by Corollary~\ref{thm:localized_block_conditioning}
 CG from a zero initial guess reaches a relative residual
@@ -1497,15 +1417,12 @@ $\tfrac12 \sqrt{\kappa_k} \ln(2\sqrt{\kappa_k}/\tau_{\mathrm{build}})$
 iterations, $\kappa_k := (1 + \beta^2)\, C_B^2 H^{-2}$; the count
 depends on the radii, the tolerances and~$N$ only through $\beta$.  The
 build tolerance controls the patch tolerance $\tau_k$ of
-Theorem~\ref{prop:precond_conditioning}: the energy error of the computed
-correction is at most $\sqrt{\kappa_k}\, \tau_{\mathrm{build}}$ times the
-energy of the initial guess $\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$.
-The patch systems of a level are independent and are solved concurrently
-in batches.  Under the solve policy, step~1 stores $B^{(k+1)}_\rho$ and
-the apply solves it by CG to $\tau_{\mathrm{apply}}$; under the
-block-Jacobi policy of Corollary~\ref{cor:apply_factor}(ii), step~1
-computes only its nodal diagonal blocks, step~2 gathers the patch
-systems from $A^{(k+1)}$, and no other part of the block is stored.
+Theorem~\ref{prop:precond_conditioning}: a relative residual
+$\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
+correction by $\sqrt{\kappa_k}\, \tau_{\mathrm{build}}$ times the
+energy norm of the exact correction, which is at most that of the
+initial guess $\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$, the
+two being $a$-orthogonal.
 
 \begin{proposition}[Cost]\label{prop:cost}
 With $\iota_k$ the CG iteration count of a level-$k$ patch solve,
@@ -1514,44 +1431,36 @@ Algorithm~\ref{alg:impl_build} performs
   \lesssim\; \sum_{k=1}^{q-1} n_k\, \rho^{2d}\, (1 + \iota_k)
 \end{equation}
 operations, the first term of each summand for the coarsening product
-and the second for the patch solves, and stores $\lesssim N\rho^d$ values
-($n_{k+1} p^2$ per level under the block-Jacobi policy).  One application
-of Algorithm~\ref{alg:impl_apply} performs $\lesssim N\rho^d$ operations
-for the factor products and, per detail level, a CG solve on
-$\lesssim n_{k+1} \rho_k^d$ nonzeros under the solve policy or one
-block-Jacobi scaling.
+and the second for the patch solves.  It stores $\lesssim N\rho^d$
+values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
+values for the detail block under the solve policy or $n_{k+1} p^2$
+under the block-Jacobi policy.  One application of
+Algorithm~\ref{alg:impl_apply} performs $\lesssim N\rho^d$ operations
+for the factor products and, per detail level, a CG solve on the detail
+block or one block-Jacobi scaling.
 \end{proposition}
 
-\begin{proof}[Proof of Proposition~\textup{\ref{prop:cost}}]
+\begin{proof}
 By Proposition~\ref{prop:stencil_width} a row of $A^{(k)}$, of
 $B^{(k+1)}_\rho$ and of $R^{(k)}$ carries $\lesssim \rho_k^d$ entries.
 Row~$i$ of $A^{(k)} = R^{(k)} A^{(k+1)} R^{(k)\top}$ is formed in two
 stages: the product $R^{(k)}_{i,\cdot} A^{(k+1)}$ costs
 $\lesssim \rho_k^d$ times the length of a row of $A^{(k+1)}$, which is
-$\lesssim \rho^d$ by Proposition~\ref{prop:stencil_width}, and the
-product of the result with $R^{(k)\top}$ costs $\lesssim \rho_k^d$ for
-each of the $\lesssim \rho^d$ entries of the output row.  Both are
-$\lesssim \rho^{2d}$, and there are $n_k$ rows.  The level-$k$ patch system is a principal submatrix of
+$\lesssim \rho^d$, and the product of the result with $R^{(k)\top}$
+costs $\lesssim \rho_k^d$ for each of the $\lesssim \rho^d$ entries of
+the output row.  Both are $\lesssim \rho^{2d}$, and there are $n_k$
+rows.  The level-$k$ patch system is a principal submatrix of
 $B^{(k+1)}_\rho$ on $\lesssim \rho_k^d$ indices, so it holds
 $\lesssim \rho_k^{2d}$ nonzeros and one CG iteration on it costs that
-many operations; $n_k$ patches at $\iota_k$ iterations give
-$n_k \rho_k^{2d} \iota_k$, and summing the two counts over the levels
-gives~\eqref{eq:build_cost}.  For the storage, $R^{(k)}$ holds
+many operations; at the finest level the stencil of $K$ has width
+$\lesssim 1$ and an iteration costs $\lesssim \rho^d$.  Summing over the
+levels gives~\eqref{eq:build_cost}.  For the storage, $R^{(k)}$ holds
 $\lesssim n_k \rho^d$ values and $n_k \leq c_n H^{-dk}$, so the sum over
-levels is geometric with ratio $H^{-d}$ and total $\lesssim N \rho^d$;
-the block-Jacobi policy keeps instead the $n_{k+1}$ diagonal blocks of
-$B^{(k+1)}_\rho$, of $p^2$ entries each.  One application multiplies by
-the factors in sequence, $\lesssim n_k \rho^d$ operations at level~$k$
-and $\lesssim N \rho^d$ in all by the same series, and solves or scales
-one block per detail level, the solve policy reading the
-$\lesssim n_{k+1} \rho_k^d$ nonzeros of $B^{(k+1)}_\rho$.
+levels is geometric with ratio $H^{-d}$ and total $\lesssim N \rho^d$.
+One application multiplies by the factors in sequence,
+$\lesssim n_k \rho^d$ operations at level~$k$ and $\lesssim N \rho^d$ in
+all by the same series.
 \end{proof}
-
-The storage count is the one the format of
-Remark~\ref{rem:realization} realizes: values only, in the order the
-labelling fixes, with no column indices, and one stored row per orbit.
-At the finest level the stencil of $K$ has width $\lesssim 1$ and a patch
-iteration costs $\lesssim \rho^d$.
 
 \begin{remark}[Realization]\label{rem:realization}
 Proposition~\ref{prop:stencil_width} permits the matrices of
@@ -1559,62 +1468,61 @@ Algorithm~\ref{alg:impl_build} to be stored as in the stencil format of
 structured multigrid~\cite{hypre2006,dendy1982blackbox}: the values of
 row~$i$ in a fixed order of the neighborhood
 $N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ at $r = w_k$,
-together with one bit per position recording whether the entry survived
-thresholding, and no column indices.%
-% [TODO: on the current code branch the index-free storage holds for the
-% factors; for A^(k) and B^(k)_rho once the bit-mask storage is merged
-% (dev/TICKET_masked_apply.md).]
-\ The value tables hold one row per
-orbit, as constant- and periodic-coefficient stencils do for
-translation-invariant operators.  By the width
-bound~\eqref{eq:width_recursion}, the computation of
-$B^{(k)}_\rho$ and of the level-$(k{-}1)$ patch problems from a band of
-rows of $A^{(k)}$ requires only that band and a halo of width~$w_k$, so
-Algorithm~\ref{alg:impl_build} may proceed band by band through the
-levels and release each band after its last use, in the manner of
-segmental refinement~\cite{brandt1994segmental,adams2016segmental} and
-of temporal blocking~\cite{wonnacott2002timeskewing}; the working memory
-is then one band and one batch of patch systems in addition to the
-output.
+one bit per position recording whether the entry survived thresholding,
+and no column indices.  The value tables hold one row per orbit, as
+constant- and periodic-coefficient stencils do for translation-invariant
+operators.  The patch systems of a level are independent and are solved
+concurrently in batches; under the block-Jacobi policy step~1 computes
+only the diagonal blocks of $B^{(k+1)}_\rho$ and step~2 gathers the
+patch systems from $A^{(k+1)}$.  By the width
+bound~\eqref{eq:width_recursion}, the computation of $B^{(k)}_\rho$ and
+of the level-$(k{-}1)$ patch problems from a band of rows of $A^{(k)}$
+requires only that band and a halo of width~$w_k$, so the build may
+proceed band by band through the levels and release each band after its
+last use, in the manner of segmental
+refinement~\cite{brandt1994segmental,adams2016segmental} and of temporal
+blocking~\cite{wonnacott2002timeskewing}; the working memory is then one
+band and one batch of patch systems in addition to the output.
 
-The labelling this format requires is the one described above; the
-shape of the initial elements enters the constants of the estimates
-through the mesh-regularity constant.  The index trees
-of~\cite{owhadi2017} and meshes assembled from structured regions with
-adjacency tables at their interfaces carry labellings of the same kind.
-
+The format requires that the neighborhood $N^{(k)}_r(i)$, and the
+position of an index within it, be computable from the index labels
+with tables whose size is set by the initial mesh and not by~$N$.
+Uniform refinement supplies such a labelling: a level-$k$ index is an
+element of the initial mesh together with a local multi-index in the
+lattice that element carries.  Inside one element, neighbors and their
+positions are differences of multi-indices; across a face they are
+resolved by a table of the faces of the initial mesh and their
+orientations, whose size the initial mesh fixes, and the indices
+concerned are a fraction $\lesssim r\, h_k$ of the level.  The
+admissible transformations are then the symmetries of the initial mesh
+together with the lattice translations inside its elements.  The index
+trees of~\cite{owhadi2017} and meshes assembled from structured regions
+with adjacency tables at their interfaces carry labellings of the same
+kind.
 \end{remark}
 
 \begin{remark}[The instance used in the experiments]
 \label{rem:instance}
-A single structured block is the instance the experiments of
-Section~\ref{sec:experiments} use: the uniform hexahedral grid on a box
-with $H = \tfrac12$, first-order elements, point-value measurements, and
-the max-norm box of radius $\rho_k h_k$ about $x^{(k)}_i$ as the patch,
-which contains the ball of radius $\rho_k$ and is contained in the ball of
-radius $\sqrt{d}\, \rho_k$; the statements above hold on this instance
-with $\rho_k$ where the patch enters as a lower bound and
-$\sqrt{d}\,\rho_k$ where it enters as an upper bound.  The initial mesh is one element, the local
-multi-index is the grid coordinate, the table of faces and orientations
-is empty, and the position of a value within a row reduces to the
-mixed-radix index
-\begin{equation}\label{eq:slot_map}
-  \mathrm{slot}(x, y) \;=\; \sum_{a=1}^{d} (y_a - l_a)
-  \prod_{a' > a} b_{a'} ,
-\end{equation}
-with $l$ and $b$ the lower corner and the extents of the box about~$x$
-clipped to the grid.  Here $C^{(k)}$
-selects the level-$(k{+}1)$ nodes at coarse positions and $D^{(k)}$ the
-remaining ones.  The admissible transformations of
-Subsection~\ref{sec:symmetry} are the lattice translations together with
-the $2^d d!$ rotations and reflections of the cube about a node, $48$ for
-$d = 3$, and each acts on the entries of a row by a signed permutation,
-so transporting a stored row is exact.  Vector-valued
-problems with $p$ components per node carry $p \times p$ blocks
-throughout, with $C^{(k)}$ and $D^{(k)}$ Kronecker products of
-selections; the elasticity experiments use $p = d$.
+The experiments of Section~\ref{sec:experiments} use a single
+structured block: the uniform hexahedral grid on a box with
+$H = \tfrac12$, first-order elements, point-value measurements, and the
+max-norm box of radius $\rho_k h_k$ about $x^{(k)}_i$ as the patch,
+which contains the ball of radius $\rho_k$ and is contained in the ball
+of radius $\sqrt{d}\,\rho_k$; the statements above hold with $\rho_k$
+where the patch enters as a lower bound and $\sqrt{d}\,\rho_k$ where it
+enters as an upper bound.  The initial mesh is one element, the local
+multi-index is the grid coordinate, and the position of a value within
+a row is the mixed-radix index of its offset in the box about~$i$
+clipped to the grid.  $C^{(k)}$ selects the level-$(k{+}1)$ nodes at
+coarse positions and $D^{(k)}$ the remaining ones.  The admissible
+transformations are the lattice translations together with the
+$2^d d!$ rotations and reflections of the cube about a node, $48$ for
+$d = 3$, each acting on the entries of a row by a signed permutation,
+so transporting a stored row is exact.  Vector-valued problems with $p$
+components per node carry $p \times p$ blocks throughout, with $C^{(k)}$
+and $D^{(k)}$ Kronecker products of selections; the elasticity
+experiments use $p = d$.
 \end{remark}
-
 
 \section{Numerical experiments}
 \label{sec:experiments}
