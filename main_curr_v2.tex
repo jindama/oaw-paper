@@ -585,7 +585,7 @@ $B^{(k+1)}_\rho$ and satisfy the same bound.
 error~$\tau$ therefore takes at most
 $\tfrac12 (1+\beta^2)^{1/2} C_B H^{-1} \ln(2/\tau)$ iterations.
 
-\begin{corollary}[Radii and patch iterations for a prescribed condition number]\label{cor:asymptotic}
+\begin{corollary}[Radii and patch iterations for fixed $\kappa$]\label{cor:asymptotic}
 Assume the hypotheses of Theorem~\ref{prop:precond_conditioning}, with
 each level-$k$ patch system solved by $m_k$ iterations of CG from a zero
 initial guess, and let $\kappa^\ast > 1$.  There are constants $c_r$
@@ -866,7 +866,7 @@ coincide.  The final equality holds because the detail with
 superscript~$m$ occupies block $m+1$.
 \end{proof}
 
-\begin{lemma}[Strict block triangularity and nilpotency]\label{lem:nilpotent}
+\begin{lemma}[Strict block triangularity]\label{lem:nilpotent}
 In the block partition, the block $(j, k)$ of $F_\rho$ vanishes for
 $j \leq k$.  Consequently
 \begin{equation}\label{eq:nilpotency}
