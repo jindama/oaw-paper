@@ -1604,9 +1604,10 @@ against the tolerance of the patch solves in the build.}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
 the contrast of the coefficient at fixed~$N$.  For diffusion it does not
-depend on the contrast between $10$ and $10^7$, under either detail
+depend on the contrast between $10$ and $10^8$, under either detail
 policy.  For elasticity it grows with the contrast, by a roughly
-constant amount per decade up to $10^5$ and faster beyond.  The contrast
+constant amount per decade up to $10^5$ and faster beyond, and
+block-Jacobi does not reach the tolerance at $10^8$.  The contrast
 enters the bound of Theorem~\ref{prop:precond_conditioning} only
 through its constants, so the bound predicts neither behaviour.  At
 fixed contrast the count also depends on the geometry of the
@@ -1618,7 +1619,8 @@ the hardest for both.
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
 \caption{Outer PCG iterations against the coefficient contrast at
 fixed~$N$: diffusion with the checkerboard (left) and elasticity with
-the sandwich (right), for both detail policies.}
+the sandwich (right), for both detail policies.  The hollow marker is a
+run that stopped at the cap of $500$ iterations.}
 \label{fig:exp_contrast}
 \end{figure}
 
@@ -1638,13 +1640,14 @@ orthogonal mid-plane sections, pores in black.}
 Figure~\ref{fig:exp_rock} shows the iteration counts at
 $3.5\times10^5$ unknowns.  On the same matrices, BoomerAMG and GAMG on the GPU and the smoothed
 aggregation solver of pyAMG do not converge within $200$ iterations at
-contrast $10^4$, and diverge at $10^6$.  The
+any contrast from $10^4$ to $10^8$, and diverge from $10^6$ on.  The
 present preconditioner converges up to contrast $10^6$ for every radius
 schedule, and the iteration count falls by a factor of two and a half to
-four from the leanest schedule to the uniform radius~$5$.
+four from the leanest schedule to the uniform radius~$5$.  At $10^8$ no
+schedule reaches the tolerance within $500$ iterations.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
-% solves; AMG: dev/s6_amg_contrast.py.  To do: residual-history figure
-% (running), 96^3 mesh (2.7M).  Contrast 1e8 dropped from the paper.
+% solves; AMG: dev/s6_amg_contrast.py.  To do: AMG at a 500-iteration
+% cap; the 1e8 floor; 96^3 mesh (2.7M).
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.65\textwidth]{figures/s6_rock.pdf}
