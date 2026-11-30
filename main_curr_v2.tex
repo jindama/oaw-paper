@@ -164,6 +164,13 @@ and the properties of the construction, and
 Section~\ref{sec:preconditioner} proves them.
 Section~\ref{sec:experiments} reports the numerical experiments and
 Section~\ref{sec:conclusions} the limitations.  The appendices address some necessary technical conditions that the main argument omits for the sake of brevity.
+
+\begin{remark}[Notation]
+We write $a \lesssim b$ if $a \leq C\,b$ with a constant $C$ that depends
+only on the operator, the mesh regularity, $d$ and $H$, and not on $N$,
+$\rho$ or the level~$k$; $a \simeq b$ means $a \lesssim b \lesssim a$,
+and $c_\star$ denotes a generic constant of this kind.
+\end{remark}
 \section{Background}
 \label{sec:background}
 % CLAIMS:
@@ -174,10 +181,7 @@ Section~\ref{sec:conclusions} the limitations.  The appendices address some nece
 %    children, R = C-dagger + Z D, the preconditioner; every computed
 %    function matches its measurements, for any Z.
 % 4. The direct use needs radii and inner tolerances that track epsilon.
-We write $a \lesssim b$ if $a \leq C\,b$ with a constant $C$ that depends
-only on the operator, the mesh regularity, $d$ and $H$, and not on $N$,
-$\rho$ or the level~$k$; $a \simeq b$ means $a \lesssim b \lesssim a$,
-and $c_\star$ denotes a generic constant of the same kind.
+
 
 \subsection{The exact hierarchy}
 Let $\mathcal{V}^{(q)} \subset \mathcal{V}$, $q > 1$, be the
@@ -299,13 +303,14 @@ is a restriction, one well-conditioned solve per block, and a
 prolongation.  The functions $\psi^{(k)}_i$ and $\chi^{(k)}_j$ are
 globally supported, so the factors in
 \eqref{eq:exact_inverse_formula} are generally dense and the factorization,
-although blockwise well conditioned, cannot be formed for
-large~$N$.  Section~\ref{subsec:loc} replaces the basis by one whose
-functions have bounded support, at a cost in energy exponentially small
-in the radius of that support.
+although blockwise well conditioned, is impractical
+large~$N$. This motivates approximating the basis functions by functions with prescribed compact support.
+
+
 
 \subsection{Approximate hierarchies}\label{subsec:loc}
-Fix radii $\rho_k \geq 1$, measured in level-$k$ mesh widths, and write
+
+To construct the approximate basis functions, fix radii $\rho_k \geq 1$, measured in level-$k$ mesh widths, and write
 $\rho := \max_k \rho_k$.  The \emph{localized} level-$k$ basis function at the node $x^{(k)}_i$ is
 \begin{equation}\label{eq:psi_loc_def}
   \psi^{(k)}_{\mathrm{loc},i} = \operatorname*{argmin}
@@ -319,12 +324,9 @@ It can be shown \cite[Thm.~15.41]{Owhadi_Scovel_2019} that
   \;\lesssim\; e^{-\rho_k/\ell} \,
   \bigl\lVert \psi^{(k)}_i \bigr\rVert_a
 \end{equation} where $\ell$ depends only on the
-continuity and coercivity constants of $a(\cdot,\cdot)$.
-
-Posed over $\mathcal{V}^{(q)}$, the problem in \eqref{eq:psi_loc_def}
-has as many unknowns as the finest mesh has elements in that ball,
-namely $\simeq \rho_k^d H^{-d(q-k)}$; at level~$1$ this is
-$\simeq \rho_1^d N / n_1$, a fixed fraction of~$N$.  Since
+continuity and coercivity constants of $a(\cdot,\cdot)$. While this reduces the number of coefficients required to (approximately) represent $\psi^{(k)}$, the optimization in \eqref{eq:psi_loc_def}, posed over the finest space $\mathcal{V}^{(q)}$,
+has $\simeq \rho_k^d H^{-d(q-k)}$ unknowns (this follows from the quasi-uniformity of the mesh). At level~$1$ this is
+$\simeq \rho_1^d N / n_1$, and the problem is of comparable difficulty to solve and store as \eqref{eq:linear_system}. However, since
 $\mathcal{V}^{(k)} \subseteq \mathcal{V}^{(k+1)}$, there exist matrices
 $R^{(k)}_{\mathrm{ex}} \in \mathbb{R}^{n_k \times n_{k+1}}$ with
 \begin{equation}\label{eq:nesting_R}
@@ -360,7 +362,8 @@ The approximate detail functions are
 \begin{equation}\label{eq:localized_detail_basis}
   \chi^{(k)}_{\rho,j} := \sum_{m=1}^{n_{k+1}} D^{(k)}_{jm}\,
     \psi^{(k+1)}_{\rho,m}, \qquad 1 \leq j \leq d_k .
-\end{equation}  All results
+\end{equation}  
+Note that the approximate basis functions are defined recursively and are in general distinct from the localized basis functions \eqref{eq:psi_loc_def}. All results
 below hold under the conditions of~\cite{Owhadi_Scovel_2019} restated in
 Appendix~\ref{app:stability}.
 
@@ -368,9 +371,7 @@ Cellularity~\eqref{eq:cellularity} makes the feasible set
 of~\eqref{eq:recursive_patch} easy to
 parametrize. Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy
 $C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices
-with parent~$i$.  We assume $\|C^{(k)\dagger}\|_2 \leq C_C$ for every $k$;
-for point-value measurements the injection is a right inverse of this
-form and $C_C = 1$.  Row~$i$ of $C^{(k)\dagger}$
+with parent~$i$.  We assume $\|C^{(k)\dagger}\|_2 \leq C_C$ for every $k$.  Row~$i$ of $C^{(k)\dagger}$
 satisfies the constraint $C^{(k)} x = e_i$, the rows of $D^{(k)}$ are a
 basis of the kernel of $C^{(k)}$ by~\eqref{eq:kernel_D}, and rows of
 $D^{(k)}$ with distinct parents have disjoint supports.  A vector $x$ is therefore feasible for
@@ -423,7 +424,7 @@ index~$i$.
 % B is SPD (A SPD, D full row rank), hence so is any principal
 % submatrix, so the stationary point exists, is unique, and minimizes.
 Replacing $z_{J^{(k)}_i}$ by any other vector with the same support
-perturbs the energy but leaves \eqref{eq:measurement_matching} intact. In this basis the stiffness matrix is not exactly block diagonal, but the diagonal
+perturbs the energy but leaves \eqref{eq:measurement_matching} intact. In this basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially, and the diagonal
 blocks $B^{(k)}_{\rho,ij} = a(\varphi_{\rho,n_{k-1}+j}, \varphi_{\rho,n_{k-1}+i})$
 give the \emph{localized approximate inverse}
 \begin{equation}\label{eq:preconditioner}
@@ -437,7 +438,7 @@ the approximation to \eqref{eq:exact_inverse_formula} of
 \cite{budni2019,HauckPeterseim2021}.  Used directly,
 \eqref{eq:preconditioner} attains relative energy-norm error
 $\varepsilon$ provided $\rho_k \simeq \ell(\ln N + \ln(1/\varepsilon))$
-and the patch systems are also solved to accuracy
+and the patch systems are solved to accuracy
 $\varepsilon$~\cite[Thm.~16.36]{Owhadi_Scovel_2019}.
 \begin{figure}[t]
 \centering
@@ -517,11 +518,11 @@ and $\tau_k$.  Hence $F_\rho$ is strictly block lower triangular and
 therefore nilpotent (Lemma~\ref{lem:nilpotent}), which is why the bounds
 below carry a sum of $q$ terms and not a convergent series.
 
-\begin{theorem}[Conditioning of the preconditioned system]\label{prop:precond_conditioning}
+\begin{theorem}[Conditioning bounds]\label{prop:precond_conditioning}
 Let the measurement hierarchy satisfy the conditions of
 Appendix~\ref{app:stability}, let the radii $\rho_k \geq 1$,
 $1 \leq k < q$, be arbitrary, let the level-$k$ patch solves satisfy
-\eqref{eq:tau_def}, and let the coarsened matrices not be thresholded.
+\eqref{eq:tau_def} with $\tau_k < 1$.
 Then $\widetilde{K}_\rho^{-1}$ is symmetric positive definite and
 \begin{equation}\label{eq:kappa_bound}
   \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr)
@@ -534,7 +535,7 @@ the bound holds for every $\beta \geq 0$.  The bound
   \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr)
   \;\leq\; \exp\Bigl( 2 \sum_{k=1}^{q-1} \operatorname{arsinh} b_k \Bigr)
 \end{equation}
-holds as well.  If $\tau_k \leq 1$ for $1 \leq k < q$, then with
+holds as well. With
 $\rho_{\min} := \min_{k<q} \rho_k$ and $\tau_{\max} := \max_{k<q} \tau_k$,
 \begin{equation}\label{eq:beta_unrolled}
   \beta \;\leq\; q^2 \Bigl[\, 2 C_1 \alpha\,(2\alpha\omega)^{q}\,
@@ -543,18 +544,15 @@ $\rho_{\min} := \min_{k<q} \rho_k$ and $\tau_{\max} := \max_{k<q} \tau_k$,
 \end{equation}
 The constants $\alpha, \omega \geq 1$ and $C_1, C_2$ depend only on the
 constants of Appendix~\ref{app:stability}, $H$ and~$d$, and not on $N$,
-the radii, the tolerances or the depth.
+the $\rho_k$, the tolerances or the depth.
 \end{theorem}
 
 The first term in the bracket of~\eqref{eq:beta_unrolled} is the
 localization error: it decays exponentially in the smallest radius and
-grows geometrically in the depth.  The second is the error of the inexact
+grows geometrically with recursion depth. The second is the error of the inexact
 patch solves: it is linear in the largest tolerance and grows
-geometrically in the depth.  Holding $\beta$ fixed as $N$ grows therefore
-requires $\rho_{\min}$ and $\ln(1/\tau_{\max})$ to grow linearly in $q$,
-and $q \lesssim \ln N$; Corollary~\ref{cor:asymptotic} states the
-conditions.  The proof bounds each $b_k$ through a recursion over the
-levels, in which the error of level $k+1$ is amplified by $\alpha/H$ on
+geometrically with depth. Holding $\beta$ fixed as $N$ grows therefore
+requires $\rho_{\min}$ and $\ln(1/\tau_{\max})$ to grow linearly in $q \lesssim \ln N$; the precise condition is stated in Corollary~\ref{cor:asymptotic}.  The proof bounds each $b_k$ through a recursion over levels $k$, in which the error of level $k+1$ is in general amplified upon
 passing to level $k$.
 
 \begin{corollary}[Outer iteration count]\label{cor:iteration_count}
@@ -605,25 +603,22 @@ $\rho_k \geq c_r\, q$ and $m_k \geq c_m\, q$ for $1 \leq k < q$, then
 \]
 \end{corollary}
 
-Since $q \lesssim \ln N$, radii and numbers of patch CG iterations
+Since $q \lesssim \ln N$, radii and patch CG iterations
 proportional to $\ln N$ bound the condition number independently of~$N$.
 The proof shows that level~$k$ needs radius and iterations proportional
 to~$k$ only, so the coarser levels can be built with smaller radii and
 fewer iterations.  The constants $c_r$ and $c_m$ grow like
 $\ln\bigl(1/(\kappa^\ast-1)\bigr)$ as $\kappa^\ast \to 1$.  Taking
 $\kappa^\ast - 1$ of the order of the target accuracy~$\varepsilon$ gives
-radii of order $\ln N + \ln(1/\varepsilon)$, the condition for the direct
-use of the factorization \cite[Thm.~16.32]{Owhadi_Scovel_2019}; holding
-$\kappa^\ast$ fixed gives radii of order $\ln N$, with the accuracy
-reached by outer iterations at $\tfrac12\sqrt{\kappa^\ast}\ln(2/\varepsilon)$.
-A moderate $\kappa^\ast$ therefore costs a fixed additive constant in the
-radius.
+radii of order $\ln N + \ln(1/\varepsilon)$, the condition of  \cite[Thm.~16.32]{Owhadi_Scovel_2019}. Holding the target
+$\kappa^\ast$ fixed requires radii of order $\ln N$, with accuracy $\varepsilon$
+reached in at most $\tfrac12\sqrt{\kappa^\ast}\ln(2/\varepsilon)$ preconditioner applications.
 % [VERIFY: the relation between the constant alpha of Lemma 16.30 and
 % the decay length of the basis functions.  Both are lengths in level-k
 % mesh units set by the decay (Condition 16.22, item 1, and Lemma 16.27 of
 % the book); the displays above keep alpha explicit.]
 
-The same expression~\eqref{eq:beta_unrolled} gives the behaviour at radii
+The same expression~\eqref{eq:beta_unrolled} gives the behavior at radii
 and tolerances held fixed while $N$ grows.  From $H^{-dq} \simeq N$,
 \[
   (2\alpha\omega)^{q} \simeq N^{\ln(2\alpha\omega)/(d\ln(1/H))},
@@ -640,8 +635,9 @@ $\kappa \leq (1+\beta)^4 \beta^{\,2q}/(\beta-1)^2$ with
 $\beta^{\,2q} \simeq N^{2\ln\beta/(d\ln(1/H))}$. This grows more slowly
 than the condition number $N^{2/d}$ of the unpreconditioned
 system~\cite{ErnGuermond2004} provided $\beta < H^{-1}$.
+The following corollary bounds the condition number penalty due to solving block-diagonal system inexactly when applying the preconditioner:
 
-\begin{corollary}[Approximate detail solves in the apply]\label{cor:apply_factor}
+\begin{corollary}[Approximate application]\label{cor:apply_factor}
 For each block $k$ let $S_k$ be a symmetric positive definite matrix, and
 let $\widehat{M} := \Phi_\rho \operatorname{diag}(S_k) \Phi_\rho^\top$
 be the preconditioner~\eqref{eq:preconditioner} with
@@ -679,19 +675,12 @@ In particular:
     with $S^{(k)}$ the block diagonal of the exact block $B^{(k)}$.
 \end{enumerate}
 \end{corollary}
-
-In each case the bound is a factor times the condition number of
-Theorem~\ref{prop:precond_conditioning}, and in (iii) the dependence on
-the radii and the depth enters that factor through $\beta$ alone.  An
-inexact block solve in the apply enters once, through~$\Gamma$; an
-inexact patch solve in the build changes the next level's problem and
-enters~$\beta$.  The scaling (iii) is one block-Jacobi step from a zero
-initial guess and uses only the diagonal blocks of $B^{(k)}_\rho$;
-$\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
+We emphasize that this is the error incurred from approximately \emph{applying} a preconditioner, whose approximate \emph{construction} is treated by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (iii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$. $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
 their eigenvalues between the extreme eigenvalues
-of~\eqref{eq:block_conditioning}.
+of~\eqref{eq:block_conditioning}, and the additional error is controlled by the multiplicative perturbation in $\beta$. 
 
-If $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
+\begin{remark}[Perturbed Operators]
+We further observe $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
 $\mathcal{V}^{(q)}$ and $M_0$ is a symmetric positive definite
 preconditioner built from the hierarchy of~$a_0$, then
 $\kappa(M_0 K_1) \leq (c_2/c_1)\, \kappa(M_0 K_0)$, since $M_0 K_1$ is
@@ -707,12 +696,11 @@ positive semidefinite, a hierarchy built for $A(\Delta t_0)$ gives
   \qquad \Delta t > 0 ,
 \end{equation}
 because $A(\Delta t)$ lies between $A(\Delta t_0)$ and
-$(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order; a change of
-$\Delta t$ by a factor of two costs at most $\sqrt{2}$ in the PCG
-iteration bound $\tfrac12\sqrt{\kappa}\,\ln(2/\varepsilon)$.
+$(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order. This is addresses a limitation discussed in the time-integration work of Owhadi and Zhang \cite{owhadi_tpde}, namely that applying the approximate inverse to a time-marching scheme with variable time-steps $\{\Delta t_j\}_{j=1}^{m}$ requires a separate factorization for each $j$. The preconditioner, by contrast, need only be re-constructed when the time-step refinement exceeds an acceptable cost threshold.
+\end{remark}
 
 \begin{remark}[Thresholding]\label{rem:inexact}
-The build drops an entry $A_{ij}$ of a coarsened matrix when
+In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
 $|A_{ij}| \leq \theta \sqrt{A_{ii} A_{jj}}$, which changes the matrix by
 at most $\theta s$ in the norm scaled by its diagonal, $s \lesssim \rho^d$
 being the number of entries per row.  In the patch problems of the next
@@ -725,7 +713,7 @@ with $\Gamma \leq (1+\theta')/(1-\theta')$.
 
 \begin{remark}[The one-shot basis]\label{rem:oneshot}
 If each level's local problem is posed over the full trial space
-$\mathcal{V}^{(q)}$ on a neighbourhood of radius $\rho h_k$, instead of
+$\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$, instead of
 over the computed functions of the next level, the localization errors
 of the levels no longer feed one another.  The argument of
 Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
@@ -1387,7 +1375,7 @@ bound is far from tight, and the bound is what has to be allocated.
 Here the pattern is given by the index sets and the radii.
 
 The storage format of Remark~\ref{rem:realization} requires that the
-neighbourhood
+neighborhood
 $N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$, and the
 position of an index within it, be computable from the index labels
 with tables whose size is set by the initial mesh and not by~$N$.
@@ -1395,7 +1383,7 @@ Uniform refinement supplies such a labelling: each element of the
 initial mesh carries, in its reference coordinates, a structured
 lattice of level-$k$ nodes, so a level-$k$ index is an element of the
 initial mesh together with a local multi-index in that element's
-lattice.  Where a neighbourhood lies inside one element its members and
+lattice.  Where a neighborhood lies inside one element its members and
 their positions are differences of local multi-indices; one that
 crosses a face is resolved by a table of the faces of the initial mesh
 and the orientations with which they are identified, whose size the
@@ -1638,7 +1626,7 @@ iteration costs $\lesssim \rho^d$.
 Proposition~\ref{prop:stencil_width} permits the matrices of
 Algorithm~\ref{alg:impl_build} to be stored as in the stencil format of
 structured multigrid~\cite{hypre2006,dendy1982blackbox}: the values of
-row~$i$ in a fixed order of the neighbourhood
+row~$i$ in a fixed order of the neighborhood
 $N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ at $r = w_k$,
 together with one bit per position recording whether the entry survived
 thresholding, and no column indices.%
@@ -1951,7 +1939,7 @@ problem per class needs to be solved.  Both properties require a mesh
 hierarchy with a structured labelling, such as uniform refinement of an
 initial mesh.
 % [Section 6: the implementation as a proof of concept -- sizes reached
-% on one GPU, memory, iteration behaviour.]
+% on one GPU, memory, iteration behavior.]
 
 The symmetry reduction requires patch problems to be equal after a
 transformation, so it reduces the work only for coefficients with
