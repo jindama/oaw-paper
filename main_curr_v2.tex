@@ -644,14 +644,7 @@ In particular:
 \begin{enumerate}
   \item[(i)] exact block solves, $S_k = (B^{(k)}_\rho)^{-1}$, give
     $\Gamma = 1$;
-  \item[(ii)] $s$ steps of a fixed polynomial iteration on
-    $B^{(k)}_\rho$ --- the Chebyshev iteration on an interval
-    $[\lambda_-, \lambda_+]$ containing its spectrum, the linear
-    counterpart of $s$ steps of CG with the same error bound --- give
-    $\Gamma \leq (1+\delta_s)/(1-\delta_s)$ with
-    $\delta_s := 2\bigl((\sqrt{\kappa_B}-1)/(\sqrt{\kappa_B}+1)\bigr)^{s}$
-    and $\kappa_B := \lambda_+/\lambda_-$, whenever $\delta_s < 1$;
-  \item[(iii)] \emph{block-Jacobi scaling}, $S_k = \xi\,(S^{(k)}_\rho)^{-1}$
+  \item[(ii)] \emph{block-Jacobi scaling}, $S_k = \xi\,(S^{(k)}_\rho)^{-1}$
     with a weight $\xi > 0$, where $S^{(k)}_\rho$ is the block diagonal
     of $B^{(k)}_\rho$ (the nodal $p \times p$ blocks; the diagonal when
     $p = 1$), gives, for every $\xi$,
@@ -665,7 +658,7 @@ In particular:
     with $S^{(k)}$ the block diagonal of the exact block $B^{(k)}$.
 \end{enumerate}
 \end{corollary}
-We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (iii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$. $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
+We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
 their eigenvalues between the extreme eigenvalues
 of~\eqref{eq:block_conditioning}, and the additional error is controlled by the multiplicative perturbation in $\beta$. 
 
@@ -1123,17 +1116,7 @@ and the ratio of the extreme values of $\widehat{R}$ is at most
 $(\lambda_+/\lambda_-)$ times that of~$R$, which
 is~\eqref{eq:apply_factor}.
 
-(i) is immediate.  For (ii), $s$ steps of the Chebyshev iteration on
-$[\lambda_-, \lambda_+]$ from a zero initial guess apply the polynomial
-$p_s(\lambda) = (1 - r_s(\lambda))/\lambda$ to the right-hand side, where
-$r_s$ is the scaled and shifted Chebyshev polynomial of degree $s$ with
-$r_s(0) = 1$ and
-$\max_{[\lambda_-, \lambda_+]} |r_s| \leq 2((\sqrt{\kappa_B}-1)/(\sqrt{\kappa_B}+1))^s
- = \delta_s$ \cite[\S12.3]{saad2003iterative}.  Thus
-$S_k = p_s(B^{(k)}_\rho)$ is symmetric, the eigenvalues of
-$S_k B^{(k)}_\rho$ are the values $1 - r_s(\lambda)$ at the eigenvalues
-$\lambda$ of $B^{(k)}_\rho$, all in $[1 - \delta_s, 1 + \delta_s]$, and
-$S_k$ is positive definite when $\delta_s < 1$.  For (iii), the eigenvalues of
+(i) is immediate.  For (ii), the eigenvalues of
 $S_k B^{(k)}_\rho = \xi (S^{(k)}_\rho)^{-1} B^{(k)}_\rho$ are $\xi$ times
 those of $(S^{(k)}_\rho)^{-1} B^{(k)}_\rho$, and $\xi$ cancels
 in~$\Gamma$.  By Corollary~\ref{thm:localized_block_conditioning},
@@ -1520,7 +1503,7 @@ energy of the initial guess $\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$.
 The patch systems of a level are independent and are solved concurrently
 in batches.  Under the solve policy, step~1 stores $B^{(k+1)}_\rho$ and
 the apply solves it by CG to $\tau_{\mathrm{apply}}$; under the
-block-Jacobi policy of Corollary~\ref{cor:apply_factor}(iii), step~1
+block-Jacobi policy of Corollary~\ref{cor:apply_factor}(ii), step~1
 computes only its nodal diagonal blocks, step~2 gathers the patch
 systems from $A^{(k+1)}$, and no other part of the block is stored.
 
