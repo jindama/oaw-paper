@@ -1569,12 +1569,14 @@ diffusion (left) and elasticity (right).}
 \subsection{Cost}
 \label{sec:exp:cost}
 Figure~\ref{fig:exp_cost_N} shows the build time, the time per
-application, the stored hierarchy and the peak memory of the build for
-the same runs.  All four grow close to linearly in~$N$.  At the largest
-sizes the build takes $30$\,s for diffusion and $56$\,s for elasticity,
-and the peak memory is $14$ and $28$\,GB.  Growing radii cost more: at
-$N = 1.1\times10^7$ the checkerboard problem builds in $158$\,s with
-radii $4,4,3,2$ against $30$\,s with radii $3,2,2,2$.
+application, the stored hierarchy and the peak memory of the build
+against the number of unknowns.  All four grow close to linearly in~$N$,
+as Proposition~\ref{prop:cost} states, so the size of problem one GPU
+can hold is set by memory; the largest runs, with $1.1\times10^7$
+unknowns for diffusion and $1.3\times10^7$ for elasticity, peak at $14$
+and $28$\,GB.  Radii that grow with the number of levels raise the build
+time by a factor of about five at the largest diffusion size and the
+memory by less than two.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.78\textwidth]{figures/s6_resources_diffusion.pdf}\\[2pt]
@@ -1586,13 +1588,12 @@ Figure~\ref{fig:exp_scaling}.}
 \label{fig:exp_cost_N}
 \end{figure}
 
-Figure~\ref{fig:exp_cost_rho} shows the same quantities against a
-uniform radius for the checkerboard at $N = 2.1\times10^6$.  From
-radius $2$ to $4$ the build time grows by a factor of $22$ and the time
-per application by $2.1$, below the $\rho^{2d}$ and $\rho^{d}$ of
-Proposition~\ref{prop:cost}, which counts every entry of the stencil
-box; the stored hierarchy grows from $0.6$ to $2.2$\,GB and the
-iteration count falls from $38$ to~$9$.
+Figure~\ref{fig:exp_cost_rho} shows the dependence on a uniform radius
+at fixed~$N$.  The build time and the time per application grow more
+slowly than the bounds $\rho^{2d}$ and $\rho^{d}$ of
+Proposition~\ref{prop:cost}, and the iteration count falls fast enough
+that the cost of a solve decreases as the radius grows, while the cost
+of the build rises.
 % [planned] diffusion checkerboard N = 2,146,689 and elasticity sandwich
 % N = 2,738,019, uniform radii 2, 3, 4, CG block solves: 6 runs.
 \begin{figure}[!htb]
