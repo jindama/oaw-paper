@@ -1683,10 +1683,11 @@ against the tolerance of the patch solves in the build.}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
 the contrast of the coefficient at fixed~$N$.  For diffusion with the
 checkerboard the count is $15$ with block solves at every contrast from
-$10$ to $10^6$, and between $41$ and $44$ with Jacobi.  For elasticity
-with the sandwich it grows with the contrast, from $47$ to $103$ with
-block solves and from $125$ to $181$ with block-Jacobi between $10$ and
-$10^5$, by a roughly constant amount per decade.  The contrast enters
+$10$ to $10^8$, and between $41$ and $45$ with Jacobi.  For elasticity
+with the sandwich it grows with the contrast, from $47$ at $10$ to
+$227$ at $10^8$ with block solves and from $125$ to $488$ at $10^7$
+with block-Jacobi, which does not reach the tolerance within $500$
+iterations at $10^8$.  The contrast enters
 the bound of Theorem~\ref{prop:precond_conditioning} only through its
 constants, and the two problems show that these constants can be
 insensitive to it or not.  Figure~\ref{fig:exp_fields} shows the count
@@ -1707,7 +1708,8 @@ iterations.
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
 \caption{Outer PCG iterations against the coefficient contrast at
 fixed~$N$: diffusion with the checkerboard (left) and elasticity with
-the sandwich (right), for both detail policies.}
+the sandwich (right), for both detail policies.  The hollow marker is a
+run that stopped at the cap of $500$ iterations.}
 \label{fig:exp_contrast}
 \end{figure}
 \begin{figure}[!htb]
@@ -1736,8 +1738,8 @@ build, and GAMG fails to set up beyond $N = 8\times10^5$, where it uses
 $28$\,GB against BoomerAMG's $4$\,GB.
 Figure~\ref{fig:exp_baselines_contrast} shows the iteration counts
 against the contrast for diffusion at $N = 9\times10^5$: every solver's
-count is nearly flat from $10$ to $10^6$, the multigrid solvers between
-$8$ and $18$ and ours between $28$ and $31$.
+count is nearly flat from $10$ to $10^8$, the multigrid solvers between
+$8$ and $18$ and ours between $28$ and $32$.
 % Multigrid curves: results/paper_figs/baselines (2026-11-02, tol 1e-8),
 % drawn by dev/s6_baselines_fig.py.
 % [planned] our curve: the same seven cells on dev, radii 3,2,...,2, CG
