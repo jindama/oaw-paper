@@ -1660,7 +1660,6 @@ policy is stated, and the outer PCG iteration stops at relative residual
 $10^{-8}$.  Every storage reduction of Section~\ref{sec:implementation}
 is on.  All runs use one NVIDIA A100 with 80\,GB.
 
-\FloatBarrier
 \subsection{Iteration counts}
 \label{sec:exp:scaling}
 Figure~\ref{fig:exp_scaling} shows the outer iteration counts against
@@ -1685,7 +1684,6 @@ diffusion (left) and elasticity (right).}
 \label{fig:exp_scaling}
 \end{figure}
 
-\FloatBarrier
 \subsection{Cost}
 \label{sec:exp:cost}
 Figure~\ref{fig:exp_cost_N} shows the build time, the time per
@@ -1723,7 +1721,6 @@ Proposition~\ref{prop:cost}.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
-\FloatBarrier
 \subsection{Memory}
 \label{sec:exp:memory}
 Figure~\ref{fig:exp_memory} compares the construction with a direct
@@ -1762,7 +1759,6 @@ iterations are given above each panel.}
 \label{fig:exp_typed_storage}
 \end{figure}
 
-\FloatBarrier
 \subsection{Detail policy and patch tolerance}
 \label{sec:exp:policy}
 At the largest sizes, block-Jacobi on the detail blocks, which stores
@@ -1803,7 +1799,6 @@ against the tolerance of the patch solves in the build.}
 \label{fig:exp_tau}
 \end{figure}
 
-\FloatBarrier
 \subsection{Robustness}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
@@ -1831,7 +1826,6 @@ fixed~$N$, contrast $10^5$, for both detail policies.}
 \label{fig:exp_fields}
 \end{figure}
 
-\FloatBarrier
 \subsection{Comparison with algebraic multigrid}
 \label{sec:exp:baselines}
 Figure~\ref{fig:exp_baselines_N} compares the preconditioner with
@@ -1867,7 +1861,6 @@ each solver, diffusion on the random channel field.}
 \label{fig:exp_baselines_contrast}
 \end{figure}
 
-\FloatBarrier
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
 For the implicit discretization $M + \Delta t\,K$ of the diffusion
