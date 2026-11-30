@@ -1658,23 +1658,25 @@ rock.
 orthogonal mid-plane sections, pores in black.}
 \label{fig:exp_rock_medium}
 \end{figure}
-Figure~\ref{fig:exp_rock} shows the iteration counts at
-$3.5\times10^5$ unknowns.  On the same matrices, BoomerAMG and GAMG on the GPU and the smoothed
-aggregation solver of pyAMG do not converge within $200$ iterations at
-any contrast from $10^4$ to $10^8$, and diverge from $10^6$ on.  The
-present preconditioner converges up to contrast $10^6$ for every radius
-schedule, and the iteration count falls by a factor of two and a half to
-four from the leanest schedule to the uniform radius~$5$.  At $10^8$ no
-schedule reaches the tolerance within $500$ iterations.
+Figure~\ref{fig:exp_rock} shows the relative residual against the
+iteration at $3.5\times10^5$ unknowns, for the present preconditioner
+and for BoomerAMG and GAMG on the GPU and the smoothed aggregation
+solver of pyAMG, on the same matrices.  At contrast $10^4$ the multigrid
+solvers converge, but need between three and twenty-five times as many
+iterations.  At $10^6$ they stagnate, with relative residuals between
+$10^{-2}$ and $0.3$ after $500$ iterations.  The present preconditioner
+converges at both contrasts for every radius schedule, and a larger
+radius reduces the number of iterations.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
-% solves; AMG: dev/s6_amg_contrast.py.  To do: AMG at a 500-iteration
-% cap; the 1e8 floor; 96^3 mesh (2.7M).
+% solves; histories: results/paper_figs/s6_rock_hist and
+% s6_fill/amg_rock_hist.json (500-iteration cap), dev/s6_rock_residual_fig.py.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.65\textwidth]{figures/s6_rock.pdf}
-\caption{Outer PCG iterations against the contrast for elasticity on a
-porous rock sample, for several radius schedules.  The algebraic
-multigrid solvers do not converge at any of these contrasts.}
+\includegraphics[width=\textwidth]{figures/s6_rock_residuals.pdf}
+\caption{Relative residual against iteration for elasticity on the
+porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
+present preconditioner at three radius schedules (solid) and three
+algebraic multigrid solvers on the same matrices (dashed).}
 \label{fig:exp_rock}
 \end{figure}
 
