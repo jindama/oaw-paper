@@ -655,18 +655,18 @@ In particular:
     of $B^{(k)}_\rho$ (the nodal $p \times p$ blocks; the diagonal when
     $p = 1$), gives, for every $\xi$,
     \begin{equation}\label{eq:jacobi_factor}
-      \Gamma \;\leq\; (1+\beta^2)^2\, \Gamma_0 ,
+      \Gamma \;\leq\; \min\bigl\{c\,\rho^d,\ \kappa_B\bigr\}\,\kappa_B,
       \qquad
-      \Gamma_0 := \frac{\max_k \lambda_{\max}\bigl((S^{(k)})^{-1} B^{(k)}\bigr)}
-                       {\min_k \lambda_{\min}\bigl((S^{(k)})^{-1} B^{(k)}\bigr)}
-      \;\leq\; C_B^4 H^{-4} ,
+      \kappa_B := \max_k \kappa\bigl(B^{(k)}_\rho\bigr)
+      \;\leq\; (1+\beta^2)\, C_B^2 H^{-2},
     \end{equation}
-    with $S^{(k)}$ the block diagonal of the exact block $B^{(k)}$.
+    with $\rho := \max_k \rho_k$ and $c$ depending only on $d$, $H$ and
+    the constant $c_\star$ of Proposition~\ref{prop:stencil_width}.
 \end{enumerate}
 \end{corollary}
-We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
-their eigenvalues between the extreme eigenvalues
-of~\eqref{eq:block_conditioning}, and the additional error is controlled by the multiplicative perturbation in $\beta$. 
+We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). The first term of the minimum depends on the radius alone and the
+second on the coefficient through $C_B$; the bound is uniform in~$N$ in
+either case.
 
 \begin{remark}[Perturbed Operators]
 We further observe $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
@@ -1122,28 +1122,31 @@ and the ratio of the extreme values of $\widehat{R}$ is at most
 $(\lambda_+/\lambda_-)$ times that of~$R$, which
 is~\eqref{eq:apply_factor}.
 
-(i) is immediate.  For (ii), the eigenvalues of
-$S_k B^{(k)}_\rho = \xi (S^{(k)}_\rho)^{-1} B^{(k)}_\rho$ are $\xi$ times
-those of $(S^{(k)}_\rho)^{-1} B^{(k)}_\rho$, and $\xi$ cancels
-in~$\Gamma$.  By Corollary~\ref{thm:localized_block_conditioning},
-$B^{(k)} \preceq B^{(k)}_\rho \preceq (1 + b_k^2) B^{(k)}$, and
-restricting the two inequalities to the diagonal blocks,
-$S^{(k)} \preceq S^{(k)}_\rho \preceq (1 + b_k^2) S^{(k)}$.  For every
-$v \neq 0$ the Rayleigh quotient $v^\top B^{(k)}_\rho v / v^\top S^{(k)}_\rho v$
-therefore lies between $(1+b_k^2)^{-1}$ and $(1+b_k^2)$ times
-$v^\top B^{(k)} v / v^\top S^{(k)} v$, so
-$\lambda_{\max}\bigl((S^{(k)}_\rho)^{-1} B^{(k)}_\rho\bigr)
- \leq (1+b_k^2)\, \lambda_{\max}\bigl((S^{(k)})^{-1} B^{(k)}\bigr)$ and
-$\lambda_{\min}\bigl((S^{(k)}_\rho)^{-1} B^{(k)}_\rho\bigr)
- \geq (1+b_k^2)^{-1}\, \lambda_{\min}\bigl((S^{(k)})^{-1} B^{(k)}\bigr)$.
-With $b_k \leq \beta$, the ratio over all blocks is at most
-$(1+\beta^2)^2\, \Gamma_0$.  Finally, the eigenvalues of a diagonal
-block of $B^{(k)}$ lie between $\lambda_{\min}(B^{(k)})$ and
-$\lambda_{\max}(B^{(k)})$, so
-$\lambda_{\max}\bigl((S^{(k)})^{-1} B^{(k)}\bigr) \leq \kappa(B^{(k)})$
-and $\lambda_{\min}\bigl((S^{(k)})^{-1} B^{(k)}\bigr) \geq \kappa(B^{(k)})^{-1}$
-for every $k$, and \eqref{eq:block_conditioning} gives
-$\Gamma_0 \leq C_B^4 H^{-4}$.
+(i) is immediate.  For (ii), $\xi$ cancels in~$\Gamma$.  Fix $k$, write
+$B := B^{(k)}_\rho$ and $S := S^{(k)}_\rho$, and let $x_i$ be the part of
+a vector $x$ on node~$i$, extended by zero, and $a_i := x_i^\top B x_i$,
+so that $x^\top S x = \sum_i a_i$.  Since
+$x^\top S x \leq \lambda_{\max}(B)\,|x|^2$ and
+$x^\top B x \geq \lambda_{\min}(B)\,|x|^2$,
+$\lambda_{\min}(S^{-1}B) \geq 1/\kappa(B)$; exchanging the roles of the
+extreme eigenvalues gives $\lambda_{\max}(S^{-1}B) \leq \kappa(B)$.  For
+the second bound on $\lambda_{\max}$, let $s$ be the largest number of
+nonzero node blocks in a row of~$B$.  By the Cauchy--Schwarz inequality
+in the inner product of~$B$,
+$|x_i^\top B x_j| \leq \sqrt{a_i a_j} \leq \tfrac12 (a_i + a_j)$, and
+since $B$ is symmetric each node occurs in at most $s$ nonzero blocks as
+a row index and in at most $s$ as a column index, so
+\[
+  x^\top B x = \sum_{B_{ij} \neq 0} x_i^\top B x_j
+  \leq \tfrac12 \sum_{B_{ij} \neq 0} (a_i + a_j)
+  \leq s\, x^\top S x .
+\]
+By Proposition~\ref{prop:stencil_width} every row of $B^{(k)}_\rho$ is
+supported within distance $2\rho/(1-H) + c_\star$ of its node or of its
+parent ($B^{(1)}_\rho = A^{(1)}_\rho$), so $s \leq c\,\rho^d$.  Taking
+the extremes over~$k$ and applying
+Corollary~\ref{thm:localized_block_conditioning} to $\kappa_B$
+gives~\eqref{eq:jacobi_factor}.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\textup{\ref{cor:asymptotic}}]
