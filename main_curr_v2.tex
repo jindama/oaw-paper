@@ -55,7 +55,7 @@ Operator-adapted wavelets (OAWs) give an approximate inverse factorization for e
 guarantees for $L^\infty$ coefficients in quasi-linear time. We bound the convergence rate of a
 preconditioner for the conjugate gradient method based on this factorization, decoupling the setup cost from the
 target accuracy and allowing arbitrary tolerances to be met via iteration. We also propose
-a construction prioritizing the memory footprint of the preconditioner. This allows us to apply the OAW preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
+a construction reducing the memory footprint of the preconditioner, allowing us to apply the OAW preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
 and elasticity problems with over ten million unknowns on a single GPU.
 \end{abstract}
 
@@ -1026,7 +1026,7 @@ $(2\alpha/H)^{n-k} H^{-1-dn/2} \leq (2\alpha)^q H^{-1-(1+d/2)q}
  = H^{-1}\bigl(2\alpha H^{-1-d/2}\bigr)^q$.  The double sum over
 $1 \leq k < q$ and $k \leq n < q$ has $q(q-1)/2 \leq q^2$ terms, so
 \[
-  \beta \;\leq\; \Bigl( \sum_{k<q} X_k^2 \Bigr)^{1/2}
+  \beta \;\leq\;\Bigl( \sum_{k<q} X_k^2 \Bigr)^{1/2}
   \;\leq\; \sum_{k<q} X_k
   \;\leq\; q^2 \Bigl[ 2 C_1 \alpha\, (2\alpha\omega)^q e^{-\rho_{\min}/\alpha}
     + C_2 H^{-1} \bigl(2\alpha H^{-1-d/2}\bigr)^q\, \tau_{\max} \Bigr] ,
@@ -1286,19 +1286,17 @@ ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 
 The sparsity pattern of every matrix in Algorithm~\ref{alg:impl_build}
 therefore depends only on the index sets, the radii and~$H$.  Each row
-has $\lesssim \rho^d$ entries at every level.  A general sparse-matrix
+has $\lesssim \rho^d$ entries at every level, and these can be populated directly via grid arithmetic.  A general sparse-matrix
 product computes the pattern of its result in a symbolic pass, or
 allocates storage for the product of the row lengths of its factors.  At
 the coarse levels this allocation is many times larger than the number
-of nonzero entries.  The factors are stored and applied one after
-another.  Their product $\Phi_\rho$ is not formed, because a column of
-$\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries.
+of nonzero entries, and direct population of entries into known stencils prevents memory blow-up.  We also note that, in contrast to \cite{budni2019}, \cite{chen2021}, the product $\Phi_\rho$ is not formed, because a column of
+$\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries, and is therefore effectively dense. Instead, the factors $R^{(k)}$ are stored, and multiplication by $\Phi_{\rho}$ is realized as a seqence of multiplications by the $R^{(k)}$.
 
 \subsection{Symmetry and orbits}
 \label{sec:symmetry}
 When the coefficient has repeated structure, many patch problems differ
-only by a rigid motion of the domain.  One solve then gives the solution
-of all of them.  In the example of Figure~\ref{fig:transport}(a), a
+only by a rigid motion of the domain, and only a single representative problem need be solved. In the example of Figure~\ref{fig:transport}(a), a
 rotation $T_i$ maps the grid of every level onto itself and maps the
 patch $\omega_i$ onto a reference patch $\omega_0$.  $T_i$ also maps each
 level-$k$ measurement to another level-$k$ measurement.  Hence $v$ is
@@ -1319,14 +1317,13 @@ coefficient $\kappa$ to a reference patch $\omega_0$.  Solving on
 $\omega_0$ and rotating back gives the solution on $\omega_i$.  (b) The
 dilation $D$ maps a level-$k$ patch problem to a level-$(k{+}1)$ patch
 problem.  When the two local operators differ by a positive factor, the
-two solutions are the same function at two scales.  Two-dimensional
-diffusion, solved exactly.  Dots mark the coarse nodes where the
+two solutions are the same function at two scales.  Dots mark the coarse nodes where the
 constraints are imposed.}
 \label{fig:transport}
 \end{figure}
 
-Algorithm~\ref{alg:impl_build} works with matrices.  The patch problem~\eqref{eq:recursive_patch} of a level-$k$
-index~$i$ is determined by the index set
+Since Algorithm~\ref{alg:impl_build} works with matrices, we pose patch problem~\eqref{eq:recursive_patch} of a level-$k$
+index~$i$ via index set
 $\mathcal{P}^{(k)}_i$ of its unknowns, the right-hand side
 $e_i$ of the constraint $C^{(k)} x = e_i$, the
 block of $A^{(k+1)}_\rho$ constrained to that index set,
@@ -1336,12 +1333,9 @@ block of $A^{(k+1)}_\rho$ constrained to that index set,
     \bigl[A^{(k+1)}_\rho\bigr]_{\mathcal{P}^{(k)}_i \times \mathcal{P}^{(k)}_i}
   \,\Bigr).
 \end{equation}
-A rigid motion acts on these data by relabelling indices.  We define
-admissible transformations as such relabellings.
-
-An \emph{admissible transformation} is a family of bijections
+A rigid motion acts on these data by relabelling indices.  This motivates defining an  \emph{admissible transformation} as a family of bijections
 $g_k \colon I^{(k)} \to I^{(k)}$, $1 \leq k \leq q$, and
-$\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, with two
+$\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, with the following two
 properties.  Their permutation matrices $P_k$ and $Q_k$ commute with the
 nesting and detail maps,
 \begin{equation}\label{eq:admissible}
@@ -1501,7 +1495,7 @@ multi-indices.  Across element faces, they come from a table of the faces
 of the initial mesh.
 The index trees of~\cite{owhadi2017} provide labellings of the same kind.
 
-Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
+We also note Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
 once.  Divide the domain into slabs.  By
 Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
 $A^{(k)}_\rho$ for the indices in one slab depend only on the rows of
@@ -1703,16 +1697,15 @@ grey segments join the two schedules at equal~$N$.}
 \label{fig:exp_memory_iterations}
 \end{figure}
 
-\subsection{Feasibility of the construction}
+\subsection{Feasibility at scale}
 \label{sec:exp:memory}
 Figure~\ref{fig:exp_memory} shows the build time, the stored hierarchy
 and the peak memory of the build against the number of unknowns.  All
 three grow roughly linearly in~$N$ at the larger sizes, as
-Proposition~\ref{prop:cost} states, and memory sets the largest problem
-one device holds, more than $10^7$ unknowns for both problems.  At the
+Proposition~\ref{prop:cost} states. Memory puts a ceiling on the problem size, and our construction admits well above $10^7$ unknowns for both problems.  At the
 largest sizes, radii growing with the number of levels raise the build
 time by a factor of five for diffusion and twenty for elasticity, and
-the peak memory by about two.
+the peak memory by about a factor of two.
 Storing one row per class of equivalent patches reduces the stored
 hierarchy by a factor of nine for the checkerboard and thirty for the
 sandwich under block-Jacobi, where the factors dominate it.  A direct
