@@ -664,7 +664,7 @@ In particular:
     with $S^{(k)}$ the block diagonal of the exact block $B^{(k)}$.
 \end{enumerate}
 \end{corollary}
-We emphasize that this is the error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
+We emphasize that this is the additional error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy when memory is a limiting factor, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). $\Gamma_0$ is bounded because the diagonal blocks of $B^{(k)}$ have
 their eigenvalues between the extreme eigenvalues
 of~\eqref{eq:block_conditioning}, and the additional error is controlled by the multiplicative perturbation in $\beta$. 
 
@@ -1336,7 +1336,7 @@ block of $A^{(k+1)}_\rho$ constrained to that index set,
 A rigid motion acts on these data by relabelling indices.  This motivates defining an  \emph{admissible transformation} as a family of bijections
 $g_k \colon I^{(k)} \to I^{(k)}$, $1 \leq k \leq q$, and
 $\gamma_k \colon I^{(k)}_\chi \to I^{(k)}_\chi$, $1 \leq k < q$, with the following two
-properties.  Their permutation matrices $P_k$ and $Q_k$ commute with the
+properties. Their permutation matrices $P_k$ and $Q_k$ commute with the
 nesting and detail maps,
 \begin{equation}\label{eq:admissible}
   C^{(k)} P_{k+1} = P_k\, C^{(k)},
@@ -1708,7 +1708,7 @@ time by a factor of five for diffusion and twenty for elasticity, and
 the peak memory by about a factor of two.
 Storing one row per class of equivalent patches reduces the stored
 hierarchy by a factor of nine for the checkerboard and thirty for the
-sandwich under block-Jacobi, where the factors dominate it.  A direct
+sandwich under block-Jacobi. A direct
 implementation of the same algorithm with library sparse kernels, in
 the manner of existing implementations~\cite{chen2021}, computes the
 same hierarchy to rounding and needs the same number of iterations.
