@@ -1574,8 +1574,7 @@ the number of unknowns.  With fixed radii it grows roughly like
 $N^{0.3}$ for both problems, the regime of~\eqref{eq:beta_unrolled} in
 which $\beta$ grows with the depth.  With radii growing with the number
 of levels it grows by a factor of about two over more than two orders of
-magnitude in~$N$, for both problems; most of that growth occurs at the
-largest sizes, where the cap on the radius binds.
+magnitude in~$N$, for both problems.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
@@ -1719,18 +1718,35 @@ hierarchy by a factor of nine for the checkerboard and thirty for the
 sandwich under block-Jacobi, where the factors dominate it.  A direct
 implementation of the same algorithm with library sparse kernels, in
 the manner of existing implementations~\cite{chen2021}, computes the
-same hierarchy to rounding; its curve in Figure~\ref{fig:exp_memory}
-ends where it exhausts the device.
-% [planned] the library-kernel curve: feat/naive-baseline capacity run.
+same hierarchy to rounding and needs the same number of iterations.
+Figure~\ref{fig:exp_baseline} compares the peak memory: the
+library-kernel implementation needs between ten and forty times more at
+every size where both run.  The largest problem it builds on the device is five times smaller
+than ours for diffusion, where it runs out of memory, and fifteen times
+smaller for elasticity, where a sparse product exceeds the 32-bit index
+range of the library's matrix format.
+% Library-kernel implementation: oaw-precond feat/naive-baseline,
+% results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
 % Elasticity at radius >= 4 includes an unused workspace pool (fix in
 % progress, fix/elast-gws-pool); re-measure its build and peak after.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
 \caption{Build time, stored hierarchy and peak memory against the number
-of unknowns, for both problems and both radius schedules.  The curve of
-the library-kernel implementation is [planned].}
+of unknowns, for both problems and both radius schedules.}
 \label{fig:exp_memory}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_baseline_bars.pdf}
+\caption{Peak memory of the build for the implementation with library
+sparse kernels and for the construction of Section~\ref{sec:implementation},
+radii $3,2,\dots,2$; the number over each pair is the ratio.  The
+library-kernel implementation runs out of memory for diffusion at
+$1.1\times10^7$ unknowns and exceeds the 32-bit index range of its
+matrix format for elasticity at $2.7\times10^6$.}
+\label{fig:exp_baseline}
 \end{figure}
 
 \subsection{Reuse across time steps}
