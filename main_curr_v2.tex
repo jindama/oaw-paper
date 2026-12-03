@@ -1287,28 +1287,30 @@ Summing the reaches over the levels gives a geometric series with
 ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
 
-The sparsity pattern of every matrix in Algorithm~\ref{alg:impl_build}
-therefore depends only on the index sets, the radii and~$H$.  Each row
-has $\lesssim \rho^d$ entries at every level, and their positions follow from the node coordinates.  On a uniform grid
-the position of an entry is a difference of grid indices.  On an
-unstructured quasi-uniform mesh, distinct level-$k$ nodes are at least a
-fixed multiple of $h_k$ apart, so a Cartesian lattice with a sufficiently
-small multiple of $h_k$ as spacing holds at most one node per cell.  The
-position of an entry is then the offset between the lattice cells of its
-two nodes, one bit per cell marks the cells that hold a node, and a table
-of the occupied cells, of size proportional to $n_k$, gives the node of
-each cell.  On either kind of mesh the rows carry no column indices and
-the product forms no auxiliary or intermediate matrix.  On a strongly
-graded mesh the distance between nodes varies by orders of magnitude
-within a level, so a lattice with one spacing either puts several nodes
-in a cell or has mostly empty cells, and this construction does not
-apply; such meshes violate the quasi-uniformity assumed in
-Section~\ref{sec:background} and lie outside the scope of this work.  A general sparse-matrix
-product computes the pattern of its result in a symbolic pass, or
-allocates storage for the product of the row lengths of its factors.  At
-the coarse levels this allocation is many times larger than the number
-of nonzero entries, and direct population of entries into known stencils prevents memory blow-up (Figure~\ref{fig:coarsen}).  We also note that, in contrast to \cite{budni2019}, \cite{chen2021}, the product $\Phi_\rho$ is not formed, because a column of
-$\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries, and is therefore effectively dense. Instead, the factors $R^{(k)}$ are stored, and multiplication by $\Phi_{\rho}$ is realized as a seqence of multiplications by the $R^{(k)}$.
+Every matrix in Algorithm~\ref{alg:impl_build} therefore has a sparsity
+pattern fixed by the index sets, the radii and~$H$, with
+$\lesssim \rho^d$ entries per row.  A general sparse-matrix product finds
+the pattern of its result in a symbolic pass, or allocates storage for
+the product of its factors' row lengths, which at the coarse levels is
+many times the number of nonzero entries.  Here each entry is written
+directly to its position in a pattern allocated in advance, and no
+intermediate matrix is formed (Figure~\ref{fig:coarsen}).
+
+On a uniform grid, positions are differences of grid indices.  An
+unstructured quasi-uniform mesh reduces to this case.  Its level-$k$
+nodes are at least $c_0 h_k$ apart, so a Cartesian lattice of spacing
+below $c_0 h_k/\sqrt{d}$ holds at most one node per cell, and the same
+arithmetic runs on the lattice cells.  One bit per cell marks the cells
+that hold a node.  With the nodes numbered in cell order, the index of a
+node is the number of marked bits before its cell, and no column indices
+are stored.  On a strongly graded mesh no single lattice spacing fits a
+whole level; such meshes violate the quasi-uniformity assumed in
+Section~\ref{sec:background} and lie outside the scope of this work.
+
+Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
+$\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries and is
+effectively dense.  The factors $R^{(k)}$ are stored, and $\Phi_\rho$ is
+applied as a sequence of multiplications by them.
 
 \begin{figure}[!htb]
 \centering
