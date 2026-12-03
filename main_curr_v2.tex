@@ -1439,16 +1439,16 @@ correspond under a lattice translation inside one element of the
 initial mesh therefore also share a solution, although the translation
 is not a symmetry of the whole mesh.
 
-Figure~\ref{fig:transport}(b) shows a second map, the dilation $D$ by
-the refinement ratio.  It maps a level-$k$ patch problem to a
-level-$(k{+}1)$ patch problem.  It is not an isometry, so the energy
-changes by a power of the scale.  If the two local operators differ
-only by a positive factor, the two problems have the same solution up
-to~$D$, by Proposition~\ref{prop:orbit_transport}(ii).  This
-proportionality is an assumption on the discretization.  It holds at the
-finest pair of levels, where the local operator is the element matrix
-times a power of the mesh width.  For a coefficient that is constant on
-the patch, it is a self-similarity property of the coarsened operators.
+Patch problems on different levels can also share a solution.  The
+dilation $D$ by the refinement ratio carries a level-$k$ patch problem to
+a level-$(k{+}1)$ patch problem (Figure~\ref{fig:transport}(b)).  $D$ is
+not an isometry, so it changes the energy by a power of the scale; if the
+two local operators differ only by a positive factor, the two problems
+have the same solution up to~$D$, by
+Proposition~\ref{prop:orbit_transport}(ii).  This is a hypothesis on the
+operators.  It holds, for example, for the finite-element stiffness of a
+coefficient constant on the patch: the stiffness matrices of meshes of
+widths $h$ and $h/2$ differ by the factor $2^{2-d}$.
 
 By Proposition~\ref{prop:stencil_width}, the data of a level-$k$ patch
 problem depend on $K$ only through its entries in a ball about
