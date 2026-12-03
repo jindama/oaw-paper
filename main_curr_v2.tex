@@ -1619,13 +1619,11 @@ growing with the number of levels.}
 
 \subsection{Dependence on the radius and the patch tolerance}
 \label{sec:exp:radius}
-Figure~\ref{fig:exp_cost_rho} shows the iteration count, the build time
-and the stored hierarchy against a uniform radius at fixed~$N$.  Each
-unit of radius roughly halves the iteration count for both problems,
-and multiplies the build time by a factor between three and seven, below
-the $\rho^{2d}$ of Proposition~\ref{prop:cost}, and the stored hierarchy
-by a factor between one and a half and four.  The radius therefore
-trades the cost of the build for the number of iterations.
+A larger radius buys fewer iterations with a more expensive build
+(Figure~\ref{fig:exp_cost_rho}).  Each unit of radius lowers the
+iteration count, by less at larger radii, while the build time and the
+stored hierarchy grow; over the range shown the build time grows more
+slowly than the $\rho^{2d}$ of Proposition~\ref{prop:cost}.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_radius.pdf}
