@@ -1240,6 +1240,7 @@ tolerance $\tau_{\mathrm{apply}}$.
 \end{enumerate}
 \textbf{Output:} $\hat{u}_\rho = t^{(q)}$.
 \end{algorithm}
+\subsection{Index-free Storage and Memory-tight Coarsening}\label{sec:indices}\\
 
 \begin{proposition}[Sparsity and locality]\label{prop:stencil_width}
 Let $1 \leq k < q$.  Row~$i$ of $R^{(k)}$ is supported in
@@ -1323,7 +1324,7 @@ row-by-row product reads rows of its second factor, here the columns
 of~$R^{(k)}$.  (b) In the present construction each entry is the dot
 product of the window $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$, held on chip
 for one coarse row at a time, with a row of $R^{(k)}$ over their overlap.
-The neighbours $j$ come from the grid, so neither the transpose nor
+The neighbors $j$ come from the grid, so neither the transpose nor
 $R^{(k)} A^{(k+1)}_\rho$ is stored.  Values are written to slots fixed in
 advance; only $j \leq i$ is computed, and thresholding keeps the
 survivors in place.  Schematic, not to scale.}
@@ -1342,9 +1343,9 @@ $v \circ T_i^{-1}$ is feasible for the problem on $\omega_0$ with
 coefficient $\kappa \circ T_i^{-1}$.  The two functions have the same
 energy.  The two problems therefore have the same solution, up to~$T_i$.
 The same holds if the two coefficients differ by a positive factor.
-They need to agree only on a neighbourhood of the patch.
+They need to agree only on a neighborhood of the patch.
 Proposition~\ref{prop:stencil_width} gives the size of this
-neighbourhood.
+neighborhood.
 
 \begin{figure}[!htb]
 \centering
@@ -1582,9 +1583,7 @@ Kronecker products of selections; $p = d$ for elasticity.
 We perform some experiments to compare to the claims of Sections~\ref{sec:main_bounds}
 and~\ref{sec:implementation}, namely the iteration count dependence on
 problem size, localization radii, patch tolerance, and coefficient contrast. We also
-illustrate the impact of the index-free construction and exploitation of symmetry classes on achievable problem sizes.\\
-
-Throughout, the problems are posed on the unit cube, discretized by
+illustrate the impact of the index-free construction and exploitation of symmetry classes on achievable problem sizes. Throughout, the problems are posed on the unit cube, discretized by
 trilinear hexahedra on uniformly refined meshes, and solved by PCG with
 the preconditioner of Algorithms~\ref{alg:impl_build}
 and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
@@ -1654,16 +1653,7 @@ against the tolerance of the patch solves in the build.}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
 the contrast of the coefficient at fixed~$N$.  For diffusion it does not
-depend on the contrast between $10$ and $10^8$, under either detail
-policy.  For elasticity it grows with the contrast, by a roughly
-constant amount per decade up to $10^5$ and faster beyond, and
-block-Jacobi does not reach the tolerance at $10^8$.  The contrast
-enters the bound of Theorem~\ref{prop:precond_conditioning} only
-through its constants, so the bound predicts neither behaviour.  At
-fixed contrast the count also depends on the geometry of the
-coefficient: across the fields we tested it varies by a factor of two
-for diffusion and four for elasticity, the random channel field being
-the hardest for both.
+change significantly with the contrast between $10$ and $10^8$, under either detail policy.  For block-cg elasticity the iteration count grows slowly with the contrast, but the block-jacobi begins to deteriorate rapidly past contrast $10^5$.  The constants in the bound of Theorem~\ref{prop:precond_conditioning} are contrast-dependent, so some deterioration is expected, although we cannot presently explain the dramatic failure of the block-jacobi based preconditioner at very high contrast.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
