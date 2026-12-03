@@ -1289,7 +1289,7 @@ ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 
 The sparsity pattern of every matrix in Algorithm~\ref{alg:impl_build}
 therefore depends only on the index sets, the radii and~$H$.  Each row
-has $\lesssim \rho^d$ entries at every level, and these can be populated directly via grid arithmetic.  A general sparse-matrix
+has $\lesssim \rho^d$ entries at every level, and these can be populated directly via grid arithmetic (on a locally uniform grid) or an index-tree search with complexity of roughly $\log (\rho)$ on general unstructured grids.  A general sparse-matrix
 product computes the pattern of its result in a symbolic pass, or
 allocates storage for the product of the row lengths of its factors.  At
 the coarse levels this allocation is many times larger than the number
