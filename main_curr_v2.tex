@@ -1240,7 +1240,7 @@ tolerance $\tau_{\mathrm{apply}}$.
 \end{enumerate}
 \textbf{Output:} $\hat{u}_\rho = t^{(q)}$.
 \end{algorithm}
-\subsection{Index-free Storage and Memory-tight Coarsening}\label{sec:indices}\\
+\subsection{Index-free Storage and Memory-tight Coarsening}\label{sec:indices}
 
 \begin{proposition}[Sparsity and locality]\label{prop:stencil_width}
 Let $1 \leq k < q$.  Row~$i$ of $R^{(k)}$ is supported in
@@ -1544,8 +1544,12 @@ The build therefore runs steps~1--4 one slab at a time
 no remaining slab's halo contains it.  At any moment the build holds one
 slab of $A^{(k+1)}_\rho$, its halo and one batch of patch systems.  The same
 idea underlies segmental
-refinement~\cite{brandt1994segmental,adams2016segmental} and temporal
-blocking~\cite{wonnacott2002timeskewing}.
+refinement~\cite{brandt1994segmental,adams2016segmental}.  Slabs of
+successive levels can also be built concurrently: a slab of
+$A^{(k-1)}_\rho$ is built as soon as the rows of $A^{(k)}_\rho$ in it and
+its halo exist, so the build sweeps through the levels the way time
+skewing~\cite{wonnacott2002timeskewing} sweeps through the iterations of
+a stencil computation.
 \end{remark}
 
 \begin{figure}[!htb]
