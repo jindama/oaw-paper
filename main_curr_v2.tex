@@ -1293,8 +1293,26 @@ has $\lesssim \rho^d$ entries at every level, and these can be populated directl
 product computes the pattern of its result in a symbolic pass, or
 allocates storage for the product of the row lengths of its factors.  At
 the coarse levels this allocation is many times larger than the number
-of nonzero entries, and direct population of entries into known stencils prevents memory blow-up.  We also note that, in contrast to \cite{budni2019}, \cite{chen2021}, the product $\Phi_\rho$ is not formed, because a column of
+of nonzero entries, and direct population of entries into known stencils prevents memory blow-up (Figure~\ref{fig:coarsen}).  We also note that, in contrast to \cite{budni2019}, \cite{chen2021}, the product $\Phi_\rho$ is not formed, because a column of
 $\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries, and is therefore effectively dense. Instead, the factors $R^{(k)}$ are stored, and multiplication by $\Phi_{\rho}$ is realized as a seqence of multiplications by the $R^{(k)}$.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_coarsen.pdf}
+\caption{The coarse operator $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$.
+(a) With library sparse products: the transpose, the product
+$R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding,
+$\widetilde{A}^{(k)}_\rho$, are stored.  The transpose is stored because a
+row-by-row product reads rows of its second factor, here the columns
+of~$R^{(k)}$.  (b) In the present construction each entry is the dot
+product of the window $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$, held on chip
+for one coarse row at a time, with a row of $R^{(k)}$ over their overlap.
+The neighbours $j$ come from the grid, so neither the transpose nor
+$R^{(k)} A^{(k+1)}_\rho$ is stored.  Values are written to slots fixed in
+advance; only $j \leq i$ is computed, and thresholding keeps the
+survivors in place.  Schematic, not to scale.}
+\label{fig:coarsen}
+\end{figure}
 
 \subsection{Symmetry and orbits}
 \label{sec:symmetry}
