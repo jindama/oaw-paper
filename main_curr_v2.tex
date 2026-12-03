@@ -1707,8 +1707,8 @@ and the peak memory of the build against the number of unknowns.  All
 three grow roughly linearly in~$N$ at the larger sizes, as
 Proposition~\ref{prop:cost} states. Memory puts a ceiling on the problem size, and our construction admits well above $10^7$ unknowns for both problems.  At the
 largest sizes, radii growing with the number of levels raise the build
-time by a factor of five for diffusion and twenty for elasticity, and
-the peak memory by about a factor of two.
+time by a factor of about nine for diffusion and fifty for elasticity,
+and the peak memory by a factor between two and three.
 Storing one row per class of equivalent patches reduces the stored
 hierarchy by a factor of nine for the checkerboard and thirty for the
 sandwich under block-Jacobi. A direct
@@ -1723,8 +1723,6 @@ smaller for elasticity, where a sparse product exceeds the 32-bit index
 range of the library's matrix format.
 % Library-kernel implementation: oaw-precond feat/naive-baseline,
 % results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
-% Elasticity at radius >= 4 includes an unused workspace pool (fix in
-% progress, fix/elast-gws-pool); re-measure its build and peak after.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
