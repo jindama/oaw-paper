@@ -1689,7 +1689,11 @@ solvers converge, but need between three and twenty-five times as many
 iterations.  At $10^6$ they stagnate, with relative residuals between
 $10^{-2}$ and $0.3$ after $500$ iterations.  The present preconditioner
 converges at both contrasts for every radius schedule, and a larger
-radius reduces the number of iterations.
+radius reduces the number of iterations.  At the full resolution of the
+sample, $96^3$ cells and $2.7\times10^6$ unknowns, neither multigrid
+solver reaches the tolerance within $500$ iterations at either contrast,
+while the present preconditioner converges at both
+(Figure~\ref{fig:exp_rock96}).
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
 % solves; histories: results/paper_figs/s6_rock_hist and
 % s6_fill/amg_rock_hist.json (500-iteration cap), dev/s6_rock_residual_fig.py.
@@ -1701,6 +1705,23 @@ porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
 present preconditioner at three radius schedules (solid) and three
 algebraic multigrid solvers on the same matrices (dashed).}
 \label{fig:exp_rock}
+\end{figure}
+
+% Full resolution: dev/s6_rock96_residual_fig.py; ours results/paper_figs/
+% s6_rock96{,_overlap}, AMG s6_fill/amg_rock96.json (K from the stencil).
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_rock96_residuals.pdf}
+\caption{Relative residual against iteration on the porous rock sample at
+full resolution, $96^3$ cells and $2.7\times10^6$ unknowns, at contrast
+$10^4$ (left) and $10^6$ (right): the present preconditioner at radii
+$4,3,3,2$ (solid) and two algebraic multigrid solvers on the same
+matrices (dashed), with at most $500$ iterations.  At this resolution
+neither multigrid solver reaches the tolerance at contrast $10^4$, and at
+$10^6$ neither reduces the residual.  GAMG stopped during its setup,
+when the sparse triple product forming a coarse operator ran out of GPU
+resources.}
+\label{fig:exp_rock96}
 \end{figure}
 
 \subsection{Detail policy}
