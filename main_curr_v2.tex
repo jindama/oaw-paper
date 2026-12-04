@@ -1688,11 +1688,19 @@ solvers converge, but need between three and twenty-five times as many
 iterations.  At $10^6$ they stagnate, with relative residuals between
 $10^{-2}$ and $0.3$ after $500$ iterations.  The present preconditioner
 converges at both contrasts for every radius schedule, and a larger
-radius reduces the number of iterations.  At the full resolution of the
-sample, $96^3$ cells and $2.7\times10^6$ unknowns, neither multigrid
-solver reaches the tolerance within $500$ iterations at either contrast,
-while the present preconditioner converges at both
-(Figure~\ref{fig:exp_rock96}).
+radius reduces the number of iterations.
+
+At the full resolution of the sample, $96^3$ cells and
+$2.7\times10^6$ unknowns, no multigrid solver reaches the tolerance
+within $500$ iterations (Figure~\ref{fig:exp_rock96},
+Table~\ref{tab:rock96}).  At contrast $10^4$ their residuals are still
+decreasing.  Extrapolation suggests that BoomerAMG would converge after
+more iterations, in a small fraction of the time of the present
+preconditioner and with about a third of its memory, and that pyAMG
+would converge in a time comparable to it.  At contrast $10^6$ none of
+them reduces the residual, and the present preconditioner is the only
+one that converges.  GAMG stopped in its setup, when the sparse triple
+product forming a coarse operator ran out of GPU resources.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
 % solves; histories: results/paper_figs/s6_rock_hist and
 % s6_fill/amg_rock_hist.json (500-iteration cap), dev/s6_rock_residual_fig.py.
@@ -1715,13 +1723,43 @@ algebraic multigrid solvers on the same matrices (dashed).}
 full resolution, $96^3$ cells and $2.7\times10^6$ unknowns, at contrast
 $10^4$ (left) and $10^6$ (right): the present preconditioner at radii
 $4,3,3,2$ (solid) and two algebraic multigrid solvers on the same
-matrices (dashed), with at most $500$ iterations.  At this resolution
-neither multigrid solver reaches the tolerance at contrast $10^4$, and at
-$10^6$ neither reduces the residual.  GAMG stopped during its setup,
-when the sparse triple product forming a coarse operator ran out of GPU
-resources.}
+matrices (dashed), with at most $500$ iterations.  At contrast $10^4$
+both multigrid residuals are still decreasing at the cap; at $10^6$
+neither decreases.}
 \label{fig:exp_rock96}
 \end{figure}
+
+% Times and memory: results/paper_figs/s6_rock96_overlap (oaw-precond dev
+% a045113), s6_fill/amg_rock96.json (BoomerAMG), amg_rock96_pyamg.json
+% (pyAMG with setup and host memory); extrapolation: straight line through
+% log10 of the residual over iterations 300-500.
+\begin{table}[!htb]
+\centering
+\caption{The porous rock sample at full resolution, $2.7\times10^6$
+unknowns, PCG to a relative residual of $10^{-8}$ with at most $500$
+iterations; the present preconditioner at radii $4,3,3,2$.  In parentheses, the iterations and solve time to $10^{-8}$
+extrapolated from the last $200$ iterations.  Memory is the device peak
+for the present preconditioner and the GPU solvers, and the host peak
+for pyAMG.}
+\label{tab:rock96}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Contrast & Solver & Iterations & Setup (s) & Solve (s) & Memory (GB) \\
+\midrule
+$10^4$ & present & $89$ & $686$ & $318$ & $30.8$ \\
+       & BoomerAMG (GPU) & $>500$ ($\approx 900$) & $3.8$ & $6.2$ ($\approx 11$) & $11.4$ \\
+       & pyAMG SA (CPU) & $>500$ ($\approx 530$) & $60$ & $1130$ ($\approx 1200$) & $11.1$ \\
+       & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
+\midrule
+$10^6$ & present & $160$ & $661$ & $634$ & $30.5$ \\
+       & BoomerAMG (GPU) & $>500$ & $3.8$ & $6.2$ & $11.5$ \\
+       & pyAMG SA (CPU) & $>500$ & $60$ & $1140$ & $11.1$ \\
+       & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Detail policy}
 \label{sec:exp:policy}
