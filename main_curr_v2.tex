@@ -1298,14 +1298,13 @@ directly to its position in a pattern allocated in advance, and no
 intermediate matrix is formed (Figure~\ref{fig:coarsen}).
 
 On a uniform grid, positions are differences of grid indices.  An
-unstructured quasi-uniform mesh reduces to this case.  Its level-$k$
+unstructured quasi-uniform mesh reduces to this case; the level-$k$
 nodes are at least $c_0 h_k$ apart, so a Cartesian lattice of spacing
 below $c_0 h_k/\sqrt{d}$ holds at most one node per cell, and the same
-arithmetic runs on the lattice cells.  One bit per cell marks the cells
-that hold a node.  With the nodes numbered in cell order, the index of a
+arithmetic runs on the lattice cells, while one bit per cell may mark the cells
+that hold a node.  With the nodes numbered according to an enumeration of the cells, the index of a
 node is the number of marked bits before its cell, and no column indices
-are stored.  On a strongly graded mesh no single lattice spacing fits a
-whole level; such meshes violate the quasi-uniformity assumed in
+are stored.  On a strongly graded mesh, the required cartesian embedding mesh may be arbitrarily fine, and this fails; such meshes violate the quasi-uniformity assumed in
 Section~\ref{sec:background} and lie outside the scope of this work.
 
 Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
@@ -1741,10 +1740,9 @@ hierarchy by a factor of nine for the checkerboard and thirty for the
 sandwich under block-Jacobi. A direct
 implementation of the same algorithm with library sparse kernels, in
 the manner of existing implementations~\cite{chen2021}, computes the
-same hierarchy to rounding and needs the same number of iterations.
+same hierarchy to rounding and converges in the same number of iterations.
 Figure~\ref{fig:exp_baseline} compares the peak memory: the
-library-kernel implementation needs between ten and forty times more at
-every size where both run.  The largest problem it builds on the device is five times smaller
+library-kernel implementation needs between ten and forty times more memory.  The largest problem it builds on the device is five times smaller
 than ours for diffusion, where it runs out of memory, and fifteen times
 smaller for elasticity, where a sparse product exceeds the 32-bit index
 range of the library's matrix format.
