@@ -1729,8 +1729,9 @@ neither decreases.}
 \label{fig:exp_rock96}
 \end{figure}
 
-% Times and memory: results/paper_figs/s6_rock96_overlap (oaw-precond dev
-% a045113), s6_fill/amg_rock96.json (BoomerAMG), amg_rock96_pyamg.json
+% Times and memory: builds results/paper_figs/s6_rock96_overlap (oaw-precond
+% dev a045113); solves and histories results/masked_scatter/rock_resolve
+% (dev bee6b2b, scatter multiply, from the saved builds), s6_fill/amg_rock96.json (BoomerAMG), amg_rock96_pyamg.json
 % (pyAMG with setup and host memory); extrapolation: straight line through
 % log10 of the residual over iterations 300-500.
 \begin{table}[!htb]
@@ -1748,12 +1749,12 @@ for pyAMG.}
 \toprule
 Contrast & Solver & Iterations & Setup (s) & Solve (s) & Memory (GB) \\
 \midrule
-$10^4$ & present & $89$ & $686$ & $318$ & $30.8$ \\
+$10^4$ & present & $89$ & $686$ & $221$ & $30.8$ \\
        & BoomerAMG (GPU) & $>500$ ($\approx 900$) & $3.8$ & $6.2$ ($\approx 11$) & $11.4$ \\
        & pyAMG SA (CPU) & $>500$ ($\approx 530$) & $60$ & $1130$ ($\approx 1200$) & $11.1$ \\
        & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
 \midrule
-$10^6$ & present & $160$ & $661$ & $634$ & $30.5$ \\
+$10^6$ & present & $167$ & $661$ & $478$ & $30.5$ \\
        & BoomerAMG (GPU) & $>500$ & $3.8$ & $6.2$ & $11.5$ \\
        & pyAMG SA (CPU) & $>500$ & $60$ & $1140$ & $11.1$ \\
        & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
