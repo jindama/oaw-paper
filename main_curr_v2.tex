@@ -1592,6 +1592,29 @@ the preconditioner of Algorithms~\ref{alg:impl_build}
 and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
 NVIDIA A100 GPU with 80\,GB of memory.
 
+\begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
+The experiments use point values at the mesh nodes as measurements.  For
+$d = 3$ and the energy space $H^1$ these lie outside the setting
+of~\cite[\S14.8]{Owhadi_Scovel_2019}, where point values are treated
+through the Sobolev embedding, which requires $s > d/2$.  The bound on
+the blocks persists in the discrete setting: on a quasi-uniform mesh of
+width $h$,
+\[
+  \kappa\bigl(B^{(k)}\bigr) \;\leq\; C\, \frac{a_{\max}}{a_{\min}} ,
+\]
+with $C$ independent of $h$, $h_k$ and $k$
+(Appendix~\ref{app:point_measurements}).  The individual stability
+constants of Appendix~\ref{app:stability} fail by the factor
+$(h_k/h)^{1/2}$, and this factor cancels in the ratio above.  Exponential
+decay of the basis functions persists, with the decay length, in units of
+$h_k$, bounded by $C\,(a_{\max}/a_{\min})\,(h_k/h)^{1/2}$: at worst a
+factor $\sqrt{2}$ per level toward the coarse end.  The remaining steps of
+Theorem~\ref{prop:precond_conditioning} for this class of measurements,
+in particular \cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019} under the
+weaker conditions, have not been verified.
+\end{remark}
+
+
 \subsection{Dependence on the problem size}
 \label{sec:exp:scaling}
 We use two model problems: diffusion with a checkerboard coefficient of
@@ -1708,7 +1731,7 @@ product forming a coarse operator ran out of GPU resources.
 \centering
 \includegraphics[width=\textwidth]{figures/s6_rock_residuals.pdf}
 \caption{Relative residual against iteration for elasticity on the
-porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
+downsampled porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
 present preconditioner at three radius schedules (solid) and three
 algebraic multigrid solvers on the same matrices (dashed).}
 \label{fig:exp_rock}
@@ -1829,6 +1852,7 @@ the construction of Section~\ref{sec:implementation} is shown.}
 \label{fig:exp_baseline}
 \end{figure}
 
+\iffalse
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
 For the implicit discretization $M + \Delta t\,K$ of the diffusion
@@ -1848,6 +1872,7 @@ the time step to the reference step, with the
 bound~\eqref{eq:timestep_bound}.}
 \label{fig:exp_timestep}
 \end{figure}
+\fi
 
 \FloatBarrier
 \section{Conclusions}
