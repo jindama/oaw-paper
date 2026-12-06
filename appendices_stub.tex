@@ -312,6 +312,145 @@ Corollary~\ref{cor:iteration_count}.
 \label{app:stability}
 [Placeholder.]
 
+\section{Point measurements in three dimensions}
+\label{app:point_measurements}
+This appendix sketches the proofs of the statements of
+Remark~\ref{rem:point_meas}.  Let $d = 3$, let $\mathcal{V}^{(q)}$ be the
+trilinear finite-element space on a uniform mesh of width $h := h_q$, and
+let $a_{\min} \leq a \leq a_{\max}$.  Scale the measurements as
+$\mu^{(k)}_i(v) := h_k^{3/2} v(x^{(k)}_i)$; a common factor per level
+multiplies $B^{(k)}$ by a constant and changes neither its condition
+number nor the preconditioner.  With $\Theta^{(k)}_{ij} :=
+\langle \mu^{(k)}_i, \mu^{(k)}_j \rangle_*$ and
+$A^{(k)} := (\Theta^{(k)})^{-1}$~\cite[Prop.~13.3]{Owhadi_Scovel_2019},
+$A^{(k)}$ is $h_k^{-3}$ times the Schur complement of $K$ onto the
+level-$k$ nodes, and for $k \geq 2$ the block $B^{(k)}$ is its principal
+submatrix on the nodes of level $k$ that are not nodes of level $k-1$
+(the \emph{detail nodes}), with
+\begin{equation}\label{eq:pm_B_var}
+  x^\top B^{(k)} x = h_k^{-3} \min\bigl\{ a(v,v) :
+    v(x^{(k)}_j) = x_j \text{ at the detail nodes},\;
+    v = 0 \text{ at the level-}(k-1)\text{ nodes} \bigr\}.
+\end{equation}
+
+\begin{lemma}[Discrete difference inequality]\label{lem:pm_diff}
+There is $C$, depending only on the mesh regularity, such that
+$|v(p) - v(q)|^2 \leq C\, h^{-1} |v|^2_{H^1(B(p,2R))}$ for every
+$v \in \mathcal{V}^{(q)}$, all nodes $p, q$ and every $R \geq h$ with
+$|p - q| \leq R$.
+\end{lemma}
+
+\begin{proof}[Sketch]
+Compare $v(p)$ with the means of $v$ over the balls $B(p, 2^{-j} \cdot
+2R)$, $j = 0, 1, \ldots$, down to radius of order $h$.  By the Poincar\'e
+inequality, consecutive means differ by at most $C r^{-1/2}
+|v|_{H^1(B(p,r))}$ at radius $r$, and at the last scale the inverse
+estimate bounds $|v(p) - \text{mean}|$ by $C h^{-1/2} |v|_{H^1}$.  The sum
+of $r^{-1/2}$ over the dyadic radii is a geometric series dominated by
+its smallest term $h^{-1/2}$, because $1 - d/2 < 0$.  The same chain
+about $q$, and the comparison of the two largest means, give the claim.
+In $d = 2$ the terms are of equal size and the sum is of order
+$\log(R/h)$.
+\end{proof}
+
+\begin{proposition}[Block conditioning]\label{prop:pm_cond}
+For $k \geq 2$,
+\[
+  \lambda_{\max}\bigl(A^{(k)}\bigr) \leq C\, a_{\max}\, h\, h_k^{-3},
+  \qquad
+  \lambda_{\min}\bigl(B^{(k)}\bigr) \geq c\, a_{\min}\, h\, h_k^{-3},
+\]
+so $\kappa(B^{(k)}) \leq (C/c)\, a_{\max}/a_{\min}$, with $C, c$ depending
+only on the mesh regularity.  Both bounds are attained up to constants by
+single detail functions.
+\end{proposition}
+
+\begin{proof}[Sketch]
+A Schur complement is bounded above, in the Loewner order, by its own
+block.  The level-$k$ nodes, $k < q$, share no element, so that block of
+$K$ is diagonal, and its entries are at most $C a_{\max} h$; this gives
+the upper bound, and $B^{(k)} \preceq A^{(k)}$ on its indices by
+interlacing.  For the lower bound let $v$ attain~\eqref{eq:pm_B_var}.
+Every detail node $p$ has a level-$(k-1)$ node within $\sqrt{3}\,h_k$,
+where $v$ vanishes, so Lemma~\ref{lem:pm_diff} gives
+$x_p^2 \leq C h^{-1} |v|^2_{H^1(B(p, 2\sqrt3 h_k))}$.  These balls
+overlap a bounded number of times because the detail nodes are $h_k$
+apart; summing and using $a(v,v) \geq a_{\min} |v|^2_{H^1}$ gives
+$|x|^2 \leq C (a_{\min} h)^{-1} h_k^3\, x^\top B^{(k)} x$.  For a single
+detail node $p$ the nodal basis function is admissible
+in~\eqref{eq:pm_B_var}, so $B^{(k)}_{pp} \simeq a(x_p)\, h\, h_k^{-3}$.
+\end{proof}
+
+The stability constants of~\cite[(14.4)--(14.6)]{Owhadi_Scovel_2019} are
+spectral quantities of these matrices:
+$\bar H_k^2 = 1/\lambda_{\min}(A^{(k)})$,
+$\underline H_k^2 = 1/\lambda_{\max}(A^{(k)})$ and
+$\hat H_{k-1}^2 = 1/\lambda_{\min}(B^{(k)})$, the last by the
+block-inverse identity.  Condition~14.14 of~\cite{Owhadi_Scovel_2019}
+requires $\hat H_{k-1} \leq C h_{k-1}$ and $\underline H_k \geq C^{-1}
+h_k$.  By Proposition~\ref{prop:pm_cond}, $\hat H_{k-1}$ and
+$\underline H_k$ are both of order $h_k (h_k/h)^{1/2}$: the first
+requirement fails by the factor $(h_k/h)^{1/2}$ and the second holds with
+the same factor to spare.  The ratio $\hat H_{k-1}/\underline H_k$, which
+bounds $\kappa(B^{(k)})$ in~\cite[Thm.~14.11]{Owhadi_Scovel_2019}, is
+independent of $h$.
+
+\begin{lemma}[Poincar\'e inequality with point zeros]\label{lem:pm_poincare}
+If $v \in \mathcal{V}^{(q)}$ vanishes at the level-$k$ nodes in a
+neighbourhood of width $\sqrt3\,h_k$ of a union $S$ of elements, then
+$\|v\|^2_{L^2(S)} \leq C\, (h_k^3/h)\, |v|^2_{H^1(S')}$, with $S'$ the
+neighbourhood of width $3\sqrt3\,h_k$.  The factor $h_k^3/h$ is attained
+by the function equal to $1$ except at the level-$k$ nodes, where it
+vanishes.
+\end{lemma}
+
+\begin{proof}[Sketch]
+Bound $\|v\|^2_{L^2(S)}$ by $C h^3$ times the sum of $v^2$ over the mesh
+nodes of $S$, apply Lemma~\ref{lem:pm_diff} to each node and its nearest
+zero, and count overlaps: each point lies in $C (h_k/h)^3$ of the balls.
+For the attaining function, $\|v\|^2_{L^2(S)} \simeq |S|$ and
+$|v|^2_{H^1(S)} \simeq h\, h_k^{-3} |S|$.
+\end{proof}
+
+\begin{proposition}[Decay]\label{prop:pm_decay}
+Let $\psi := \psi^{(k)}_i$ and let $E(t)$ be its energy outside the ball
+of radius $t\, h_k$ about $x^{(k)}_i$.  There are $C_0$ and $m$, depending
+only on the mesh regularity, such that
+$E(t + 1 + m) \leq \theta_k\, E(t - m)$ with
+\[
+  \theta_k = \frac{C_0 \Lambda_k\, a_{\max}/a_{\min}}{1 + C_0 \Lambda_k\, a_{\max}/a_{\min}},
+  \qquad \Lambda_k := (h_k/h)^{1/2},
+\]
+so the energy decays exponentially with decay length, in units of $h_k$,
+at most $C\, (a_{\max}/a_{\min})\, (h_k/h)^{1/2}$.
+\end{proposition}
+
+\begin{proof}[Sketch]
+Let $\eta$ be a smooth cutoff equal to $1$ inside radius $t h_k$ and $0$
+outside $(t+1) h_k$, with $|\eta|_{W^j_\infty} \leq C_j h_k^{-j}$, and
+$u := \mathcal{I}_h((1 - \eta)\psi)$, its nodal interpolant.  Then $u$
+vanishes at every level-$k$ node, so $a(\psi, u) = 0$ by the optimality
+of $\psi$, and $E(t+1) = -a(\psi, u)_{S_t}$ on the annulus $S_t$ where
+$\eta$ varies.  The superapproximation estimate
+of~\cite[Thm.~1]{Brenner2020}, applied on each element with $d = h_k$,
+bounds $|u|_{H^1(S_t)}$ by $C(|\psi|_{H^1(S_t)} + h_k^{-1}
+\|\psi\|_{L^2(S_t)})$.  Since $\psi$ vanishes at the level-$k$ nodes
+other than $x^{(k)}_i$, Lemma~\ref{lem:pm_poincare} bounds
+$h_k^{-1}\|\psi\|_{L^2(S_t)}$ by $C \Lambda_k |\psi|_{H^1}$ on a
+thickened annulus.  Hence $E(t+1) \leq C_0 \Lambda_k (a_{\max}/a_{\min})
+(E(t-m) - E(t+1+m))$, which rearranges to the contraction; iterating it
+gives the decay length.  With averaging measurements the Poincar\'e
+constant is of order $h_k^2$ and $\Lambda_k$ is replaced by a constant.
+\end{proof}
+
+The proposition is an upper bound; whether the basis functions attain it
+at the coarse levels is not shown.  The constants $\alpha$ and $\omega$
+of Theorem~\ref{prop:precond_conditioning} come
+from~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}, which use these
+decay and ratio bounds under the conditions of
+Appendix~\ref{app:stability}; their proofs have not been rechecked under
+the weaker conditions established here.
+
 \section{Experimental setup}
 \label{app:setup}
 [Placeholder.]

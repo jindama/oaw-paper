@@ -1562,19 +1562,6 @@ released.}
 \label{fig:slabs}
 \end{figure}
 
-\begin{remark}[The instance used in the experiments]
-\label{rem:instance}
-On the grid of Section~\ref{sec:experiments} the patch is the max-norm
-box of radius $\rho_k h_k$ about $x^{(k)}_i$.  This box contains the
-Euclidean ball of radius $\rho_k$ and lies in the Euclidean ball of
-radius $\sqrt{d}\,\rho_k$.  The statements above therefore hold with $\rho_k$ in
-lower bounds and $\sqrt{d}\,\rho_k$ in upper bounds.  The admissible transformations are the lattice translations and
-the $2^d d!$ rotations and reflections of the cube, $48$ for $d = 3$,
-which act on a stored row by signed permutations.  Vector-valued
-problems carry $p \times p$ blocks, with $C^{(k)}$ and $D^{(k)}$
-Kronecker products of selections; $p = d$ for elasticity.
-\end{remark}
-
 \section{Numerical experiments}
 \label{sec:experiments}
 % Figures from dev/s6_figs.py, dev/s6_paper_figs.py, dev/s6_fill_figs.py
@@ -1591,6 +1578,45 @@ trilinear hexahedra on uniformly refined meshes, and solved by PCG with
 the preconditioner of Algorithms~\ref{alg:impl_build}
 and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
 NVIDIA A100 GPU with 80\,GB of memory.
+
+\begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
+In the experiments the measurement functionals $\mu^{(k)}_j$ of
+Section~\ref{sec:background} are the point values
+$v \mapsto v(x^{(k)}_j)$ at the nodes $x^{(k)}_j$ of the level-$k$ grid,
+so $C^{(k)}$ and $D^{(k)}$ are selections, and Kronecker products of
+selections with $I_p$ for vector-valued problems ($p = d$ for
+elasticity).  The patch is the max-norm box of radius $\rho_k h_k$ about
+$x^{(k)}_i$; it contains the Euclidean ball of radius $\rho_k$ and lies in
+that of radius $\sqrt{d}\,\rho_k$, so the statements of
+Section~\ref{sec:implementation} hold with $\rho_k$ in lower bounds and
+$\sqrt{d}\,\rho_k$ in upper bounds.  The admissible transformations are
+the lattice translations and the $2^d d! = 48$ rotations and reflections
+of the cube, which act on a stored row by signed permutations.
+
+The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point
+values only when the energy space $H^s$ embeds in the continuous
+functions, that is for $s > d/2$; the experiments have $s = 1$ and
+$d = 3$.  The block bound persists in the discrete setting: with
+$a_{\min} \leq a \leq a_{\max}$ the bounds of the coefficient and $h$ the
+mesh width, $\kappa(B^{(k)}) \leq C\, a_{\max}/a_{\min}$ with $C$
+independent of $h$, $h_k$ and $k$.  The two eigenvalue bounds
+of~\eqref{eq:block_conditioning} do not hold separately: with the scaling
+of Appendix~\ref{app:point_measurements}, both extreme eigenvalues of
+$B^{(k)}$ are of order $h\,h_k^{-3}$, a factor $h/h_k$ below the scale
+$h_k^{-2}$ of~\eqref{eq:block_conditioning}, and this factor cancels in the
+condition number.  The basis functions still decay exponentially,
+with the decay length in units of $h_k$ at most
+$C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$, a factor $\sqrt{2}$ per level
+toward the coarse end (Appendix~\ref{app:point_measurements}).  What
+remains unverified for point values is the level-to-level recursion for
+the localization error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}:
+the aggregate energy error of the localized basis functions at level~$k$
+is at most a fixed multiple of the error at level~$k+1$ plus a term
+exponentially small in the patch radius.  These lemmas supply the
+constants $\alpha$ and $\omega$ of Theorem~\ref{prop:precond_conditioning},
+and their proofs assume the conditions of Appendix~\ref{app:stability},
+which point values in three dimensions do not satisfy.
+\end{remark}
 
 \subsection{Dependence on the problem size}
 \label{sec:exp:scaling}
