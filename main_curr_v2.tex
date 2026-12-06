@@ -1734,7 +1734,7 @@ product forming a coarse operator ran out of GPU resources.
 \centering
 \includegraphics[width=\textwidth]{figures/s6_rock_residuals.pdf}
 \caption{Relative residual against iteration for elasticity on the
-porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
+downsampled porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
 present preconditioner at three radius schedules (solid) and three
 algebraic multigrid solvers on the same matrices (dashed).}
 \label{fig:exp_rock}
@@ -1855,6 +1855,7 @@ the construction of Section~\ref{sec:implementation} is shown.}
 \label{fig:exp_baseline}
 \end{figure}
 
+\iffalse
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
 For the implicit discretization $M + \Delta t\,K$ of the diffusion
@@ -1874,6 +1875,7 @@ the time step to the reference step, with the
 bound~\eqref{eq:timestep_bound}.}
 \label{fig:exp_timestep}
 \end{figure}
+\fi
 
 \FloatBarrier
 \section{Conclusions}
