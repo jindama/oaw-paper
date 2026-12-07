@@ -1793,11 +1793,14 @@ $10^6$ & present & $167$ & $661$ & $478$ & $30.5$ \\
 In the other experiments the detail blocks are solved by CG to a
 relative residual of $10^{-6}$.  Under the block-Jacobi policy only
 their node-block diagonals are stored.  This reduces the stored hierarchy by a factor
-between two and twenty-five across our runs, more for elasticity than
-for diffusion and more at fixed radii than with growing ones, and raises
-the outer iteration count by a factor between one and a half and three
-and a half; Corollary~\ref{cor:apply_factor} bounds the corresponding
-factor in the condition number independently of~$N$.
+between one and a half and thirty-three across our runs, more for
+elasticity than for diffusion and more at fixed radii than with growing
+ones, and raises the outer iteration count by a factor between one and a
+half and four and a half; Corollary~\ref{cor:apply_factor} bounds the
+corresponding factor in the condition number independently of~$N$.  One
+run, elasticity at fixed radii with $1.25 \times 10^7$ unknowns, stops at
+the cap of $500$ outer iterations at a relative residual of
+$2 \times 10^{-7}$.
 Figure~\ref{fig:exp_memory_iterations} shows the trade for diffusion:
 for both policies, radii growing with the depth buy a lower iteration
 count for a larger stored hierarchy.
@@ -1828,7 +1831,7 @@ implementation of the same algorithm with library sparse kernels, in
 the manner of existing implementations~\cite{chen2021}, computes the
 same hierarchy to rounding and converges in the same number of iterations.
 Figure~\ref{fig:exp_baseline} compares the peak memory: the
-library-kernel implementation needs between ten and forty times more memory.  The largest problem it builds on the device is five times smaller
+library-kernel implementation needs between eleven and forty-two times more memory.  The largest problem it builds on the device is five times smaller
 than ours for diffusion, where it runs out of memory, and fifteen times
 smaller for elasticity, where a sparse product exceeds the 32-bit index
 range of the library's matrix format.
