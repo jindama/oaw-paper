@@ -1580,7 +1580,7 @@ and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
 NVIDIA A100 GPU with 80\,GB of memory.
 
 \begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
-In the experiments the measurement functionals $\mu^{(k)}_j$ of
+For simplicity, the experiments the measurement functionals $\mu^{(k)}_j$ of
 Section~\ref{sec:background} are the point values
 $v \mapsto v(x^{(k)}_j)$ at the nodes $x^{(k)}_j$ of the level-$k$ grid,
 so $C^{(k)}$ and $D^{(k)}$ are selections, and Kronecker products of
@@ -1593,23 +1593,19 @@ $\sqrt{d}\,\rho_k$ in upper bounds.  The admissible transformations are
 the lattice translations and the $2^d d! = 48$ rotations and reflections
 of the cube, which act on a stored row by signed permutations.
 
-The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point
-values only when the energy space $H^s$ embeds in the continuous
+The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point evaluation
+measurements only when the energy space $H^s$ embeds in the continuous
 functions, that is for $s > d/2$. Even though the experiments have $s = 1$ and
-$d = 3$, we can show that the block conditioning bound persists in the discrete setting: with
+$d = 3$, we can show (Appendix~\ref{app:point_measurements}) that the block conditioning bound persists in the discrete setting: with
 $a_{\min} \leq a \leq a_{\max}$ the bounds of the coefficient and $h$ the
 mesh width, $\kappa(B^{(k)}) \leq C\, a_{\max}/a_{\min}$ with $C$
 independent of $h$, $h_k$ and $k$.  The two eigenvalue bounds
-of~\eqref{eq:block_conditioning} do not hold separately with the scaling
-of Appendix~\ref{app:point_measurements}, both extreme eigenvalues of
-$B^{(k)}$ are of order $h\,h_k^{-3}$, a factor $h/h_k$ below the scale
-$h_k^{-2}$ of~\eqref{eq:block_conditioning}, and this factor cancels in the
+of~\eqref{eq:block_conditioning} do not hold separately, as both extreme eigenvalues of
+$B^{(k)}$ are of order $h\,h_k^{-3}$, but this factor cancels in the
 condition number.  The basis functions still decay exponentially,
-with the decay length in units of $h_k$ at most
-$C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$, a factor $\sqrt{2}$ per level
-toward the coarse end (Appendix~\ref{app:point_measurements}).  What
-remains unverified for point values is the level-to-level recursion for
-the localization error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}:
+with the decay length at most
+$C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$ in units of $h_k$. What remains unverified for point values is the recursion for
+the localization error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}, i.e. that
 the aggregate energy error of the localized basis functions at level~$k$
 is at most a fixed multiple of the error at level~$k+1$ plus a term
 exponentially small in the patch radius.  These lemmas supply the
