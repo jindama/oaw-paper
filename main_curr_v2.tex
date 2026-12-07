@@ -1706,9 +1706,10 @@ run that stopped at the cap of $500$ iterations.}
 
 \subsection{A porous medium}
 \label{sec:exp:rock}
-The rock sample of Figure~\ref{fig:exp_rock_medium} is a binary
+The rock sample of Figure~\ref{fig:exp_rock_medium} is a segmented
 micro-CT image of $96^3$ voxels from the Digital Porous Media
-Portal~\cite{DPMP2025}, a quarter of whose volume is pore space.
+Portal~\cite{DPMP2025}.  For simplicity we merge its phases into two,
+pore space and rock; a quarter of the volume is pore space.
 We solve linear elasticity on it with Young's modulus $1$ in the pores
 and the contrast in the rock.  For comparison we apply BoomerAMG and
 GAMG on the GPU and the smoothed aggregation solver of pyAMG to the same
