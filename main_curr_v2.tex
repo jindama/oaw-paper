@@ -1595,12 +1595,12 @@ of the cube, which act on a stored row by signed permutations.
 
 The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point
 values only when the energy space $H^s$ embeds in the continuous
-functions, that is for $s > d/2$; the experiments have $s = 1$ and
-$d = 3$.  The block bound persists in the discrete setting: with
+functions, that is for $s > d/2$. Even though the experiments have $s = 1$ and
+$d = 3$, we can show that the block conditioning bound persists in the discrete setting: with
 $a_{\min} \leq a \leq a_{\max}$ the bounds of the coefficient and $h$ the
 mesh width, $\kappa(B^{(k)}) \leq C\, a_{\max}/a_{\min}$ with $C$
 independent of $h$, $h_k$ and $k$.  The two eigenvalue bounds
-of~\eqref{eq:block_conditioning} do not hold separately: with the scaling
+of~\eqref{eq:block_conditioning} do not hold separately with the scaling
 of Appendix~\ref{app:point_measurements}, both extreme eigenvalues of
 $B^{(k)}$ are of order $h\,h_k^{-3}$, a factor $h/h_k$ below the scale
 $h_k^{-2}$ of~\eqref{eq:block_conditioning}, and this factor cancels in the
@@ -1695,10 +1695,8 @@ run that stopped at the cap of $500$ iterations.}
 
 We also consider a problem on which standard algebraic multigrid
 fails: linear elasticity on a porous rock sample from micro-CT imaging,
-shown in Figure~\ref{fig:exp_rock_medium}, a binary image of $96^3$
-voxels with a quarter of its volume pore space, used at native
-resolution with Young's modulus $1$ in the pores and the contrast in the
-rock.
+shown in Figure~\ref{fig:exp_rock_medium}. This is a binary image of $96^3$
+voxels with a quarter of its volume pore space, with Young's modulus $1$ in the pores.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_rock_medium.pdf}
@@ -1707,16 +1705,13 @@ orthogonal mid-plane sections, pores in black.}
 \label{fig:exp_rock_medium}
 \end{figure}
 Figure~\ref{fig:exp_rock} shows the relative residual against the
-iteration at $3.5\times10^5$ unknowns, for the present preconditioner
-and for BoomerAMG and GAMG on the GPU and the smoothed aggregation
-solver of pyAMG, on the same matrices.  At contrast $10^4$ the multigrid
+iteration for the porous rock down-sampled to $3.5\times10^5$ unknowns, for the OAW preconditioner
+and for BoomerAMG and GAMG on the GPU with near-null modes directly supplied, and the smoothed aggregation
+solver of pyAMG, all on the same matrices.  At contrast $10^4$ the multigrid
 solvers converge, but need between three and twenty-five times as many
 iterations.  At $10^6$ they stagnate, with relative residuals between
 $10^{-2}$ and $0.3$ after $500$ iterations.  The present preconditioner
-converges at both contrasts for every radius schedule, and a larger
-radius reduces the number of iterations.
-
-At the full resolution of the sample, $96^3$ cells and
+converges at both contrasts for every radius schedule, with larger radii reducing iteration counts, as expected. At the full resolution of the sample, $96^3$ cells and
 $2.7\times10^6$ unknowns, no multigrid solver reaches the tolerance
 within $500$ iterations (Figure~\ref{fig:exp_rock96},
 Table~\ref{tab:rock96}).  At contrast $10^4$ their residuals are still
@@ -1884,14 +1879,11 @@ bound~\eqref{eq:timestep_bound}.}
 We have used the localized approximate inverse~\eqref{eq:preconditioner}
 as a preconditioner for the conjugate gradient method and bounded the
 condition number in terms of the patch radii, the patch tolerances and
-the number of levels.  The proof uses the fact that the approximate basis
-functions satisfy, by construction, the measurement constraints of their
+the number of levels.  The proof relies on a series of spectral equivalences and the fact that the approximate basis
+functions satisfy the measurement constraints of their
 exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition
-number is at most any prescribed $\kappa^\ast > 1$ once the radii and
-the numbers of patch iterations exceed multiples of the number of levels
-that depend on $\kappa^\ast$; since the number of levels is at most
-proportional to $\ln N$, radii and patch iterations of order $\ln N$
-suffice.  The hierarchy does not depend on the target accuracy, so it
+number may be bounded above by any $\kappa^\ast > 1$ provided the radii and
+the numbers of patch iterations exceed bounds on the order of $\ln N$. The hierarchy does not depend on the target accuracy, so it
 can be reused for any tolerance and for any spectrally equivalent
 operator, such as the systems of an implicit time integrator at other
 step sizes.
