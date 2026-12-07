@@ -1564,20 +1564,37 @@ released.}
 
 \section{Numerical experiments}
 \label{sec:experiments}
-% Figures from dev/s6_figs.py, dev/s6_paper_figs.py, dev/s6_fill_figs.py
-% (results/paper_figs/s6*).  Curves at fixed radii come from earlier
-% commits of oaw-precond whose iteration counts the equality gates show
-% unchanged; memory and time to be re-measured on dev before submission.
-% [planned] marks figures without data.
+% Figures: dev/s6_paper_figs.py, dev/s6_figs.py, dev/s6_fill_figs.py
+% (results/paper_figs/s6*).  Build, memory and policy data: s6_ov (dev
+% a045113) and s6_refresh (dev bee6b2b).  [planned] marks figures without data.
 
-We perform some experiments to compare to the claims of Sections~\ref{sec:main_bounds}
-and~\ref{sec:implementation}, namely the iteration count dependence on
-problem size, localization radii, patch tolerance, and coefficient contrast. We also
-illustrate the impact of the index-free construction and exploitation of symmetry classes on achievable problem sizes. Throughout, the problems are posed on the unit cube, discretized by
-trilinear hexahedra on uniformly refined meshes, and solved by PCG with
-the preconditioner of Algorithms~\ref{alg:impl_build}
+We compare measurements with the statements of
+Sections~\ref{sec:main_bounds} and~\ref{sec:implementation}.
+Sections~\ref{sec:exp:scaling}--\ref{sec:exp:robustness} follow the
+outer iteration count as the problem size, the radii, the patch
+tolerance and the contrast vary.  Section~\ref{sec:exp:rock} treats a
+porous medium on which algebraic multigrid stagnates.
+Sections~\ref{sec:exp:storage} and~\ref{sec:exp:memory} concern the
+stored hierarchy and the build: their growth with $N$, the effect of the
+structure of Section~\ref{sec:implementation}, and the problem sizes it
+reaches.
+
+The problems are posed on the unit cube, discretized by trilinear
+hexahedra on uniformly refined meshes, and solved by PCG with the OAW
+preconditioner of Algorithms~\ref{alg:impl_build}
 and~\ref{alg:impl_apply} to a relative residual of $10^{-8}$, on one
-NVIDIA A100 GPU with 80\,GB of memory.
+NVIDIA A100 GPU with 80\,GB of memory.  The two model problems are
+diffusion with a checkerboard coefficient of values $1$ and $10^5$ and
+homogeneous Dirichlet conditions, and linear elasticity on a soft
+layer between two stiff ones, with a contrast of $10^5$ in the Young's
+modulus, clamped at the bottom face and loaded by a tangential traction
+on the top face.  Radii are listed from the finest level.  The fixed
+schedule is $3,2,\dots,2$ at every size.  The growing schedule is
+$q, q-1, \dots, 2$: the finest radius equals the number $q$ of levels,
+and the radius decreases by one per level.  Unless stated otherwise, the
+patch solves stop at a reduction of $10^{-6}$ in their preconditioned
+residual, the coarse matrices are thresholded at $10^{-5}$, and the
+detail blocks are solved by CG to a relative residual of $10^{-6}$.
 
 \begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
 For simplicity, the experiments the measurement functionals $\mu^{(k)}_j$ of
@@ -1614,23 +1631,18 @@ and their proofs assume the conditions of Appendix~\ref{app:stability},
 which point values in three dimensions do not satisfy.
 \end{remark}
 
-\subsection{Dependence on the problem size}
+\subsection{Problem size}
 \label{sec:exp:scaling}
-We use two model problems: diffusion with a checkerboard coefficient of
-alternating values $1$ and $10^5$ and homogeneous Dirichlet conditions,
-and linear elasticity with a soft layer between two stiff ones, a
-contrast of $10^5$ in the Young's modulus, clamped at the bottom face and
-loaded by a tangential traction on the top face.  Radii are listed from
-the finest level, and we compare two schedules: radii $3,2,\dots,2$, the
-leanest choice, held fixed as $N$ grows, and radii growing with the
-number of levels, $\min(r,5)$ at the $r$th level from the finest, the
-regime of Corollary~\ref{cor:asymptotic}.
-Figure~\ref{fig:exp_scaling} shows the outer iteration count against
-the number of unknowns.  With fixed radii it grows roughly like
-$N^{0.3}$ for both problems, the regime of~\eqref{eq:beta_unrolled} in
-which $\beta$ grows with the depth.  With radii growing with the number
-of levels it grows by a factor of about two over more than two orders of
-magnitude in~$N$, for both problems.
+Theorem~\ref{prop:precond_conditioning} bounds the condition number
+through $\beta$ in~\eqref{eq:beta_unrolled}.  With fixed radii the
+bound grows with the number of levels.  With radii proportional to the
+number of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}),
+and the growing schedule follows this rule at the finer levels.
+Figure~\ref{fig:exp_scaling} shows the outer iteration count for both
+schedules.  With the growing schedule it changes by a factor of about
+two over more than two orders of magnitude in~$N$.  With the fixed
+schedule it grows roughly like $N^{0.3}$.  Section~\ref{sec:exp:memory}
+gives the build cost of the growing schedule.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
@@ -1641,13 +1653,13 @@ growing with the number of levels.}
 \label{fig:exp_scaling}
 \end{figure}
 
-\subsection{Dependence on the radius and the patch tolerance}
+\subsection{Radius and patch tolerance}
 \label{sec:exp:radius}
-A larger radius buys fewer iterations with a more expensive build
-(Figure~\ref{fig:exp_cost_rho}).  Each unit of radius lowers the
-iteration count, by less at larger radii, while the build time and the
-stored hierarchy grow; over the range shown the build time grows more
-slowly than the $\rho^{2d}$ of Proposition~\ref{prop:cost}.
+At fixed $N$ each unit of radius lowers the iteration count, by less at
+larger radii (Figure~\ref{fig:exp_cost_rho}).  The build time and the
+stored hierarchy grow with the radius; over the range shown the build
+time grows more slowly than the $\rho^{2d}$ of
+Proposition~\ref{prop:cost}.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_radius.pdf}
@@ -1657,12 +1669,10 @@ Proposition~\ref{prop:cost}.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
-Elsewhere the patch solves stop at a reduction of $10^{-6}$ of their
-preconditioned residual and the coarse matrices are thresholded at
-$10^{-5}$.  Figure~\ref{fig:exp_tau} shows the build time and the outer
-iteration count against the tolerance of the patch solves in the build.
-Theorem~\ref{prop:precond_conditioning} enters through $\tau_k$ only,
-so the count should be flat until the tolerance is large.
+The patch tolerance enters Theorem~\ref{prop:precond_conditioning}
+through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, so the
+iteration count should stay constant up to large tolerances
+(Figure~\ref{fig:exp_tau}).
 % [planned] diffusion checkerboard N = 912,673 and elasticity sandwich
 % N = 823,875, build tolerance 1e-7, 1e-6 (default), 1e-5, 1e-4, 1e-3,
 % CG block solves: 10 runs.  Needs feat/build-tol-dev merged into dev.
@@ -1674,11 +1684,16 @@ against the tolerance of the patch solves in the build.}
 \label{fig:exp_tau}
 \end{figure}
 
-\subsection{Robustness}
+\subsection{Contrast}
 \label{sec:exp:robustness}
-Figure~\ref{fig:exp_contrast} shows the outer iteration count against
-the contrast of the coefficient at fixed~$N$.  For diffusion it does not
-change significantly with the contrast between $10$ and $10^8$, under either detail policy.  For block-cg elasticity the iteration count grows slowly with the contrast, but the block-jacobi begins to deteriorate rapidly past contrast $10^5$.  The constants in the bound of Theorem~\ref{prop:precond_conditioning} are contrast-dependent, so some deterioration is expected, although we cannot presently explain the dramatic failure of the block-jacobi based preconditioner at very high contrast.
+The constants of Theorem~\ref{prop:precond_conditioning} depend on the
+contrast of the coefficient.  Figure~\ref{fig:exp_contrast} shows the
+outer iteration count against the contrast at fixed~$N$.  For diffusion
+the count stays nearly constant between $10$ and $10^8$, with either
+treatment of the detail blocks.  For elasticity with CG on the detail
+blocks it grows slowly with the contrast.  With block-Jacobi on the
+detail blocks (Section~\ref{sec:exp:storage}) it rises sharply above a
+contrast of $10^5$; the cause of this rise is open.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
@@ -1689,10 +1704,14 @@ run that stopped at the cap of $500$ iterations.}
 \label{fig:exp_contrast}
 \end{figure}
 
-We also consider a problem on which standard algebraic multigrid
-fails: linear elasticity on a porous rock sample from micro-CT imaging,
-shown in Figure~\ref{fig:exp_rock_medium}. This is a binary image of $96^3$
-voxels with a quarter of its volume pore space, with Young's modulus $1$ in the pores.
+\subsection{A porous medium}
+\label{sec:exp:rock}
+The rock sample of Figure~\ref{fig:exp_rock_medium} is a binary
+micro-CT image of $96^3$ voxels, a quarter of whose volume is pore space.
+We solve linear elasticity on it with Young's modulus $1$ in the pores
+and the contrast in the rock.  For comparison we apply BoomerAMG and
+GAMG on the GPU and the smoothed aggregation solver of pyAMG to the same
+matrices, with the rigid-body modes supplied to each as near-null space.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_rock_medium.pdf}
@@ -1700,24 +1719,18 @@ voxels with a quarter of its volume pore space, with Young's modulus $1$ in the 
 orthogonal mid-plane sections, pores in black.}
 \label{fig:exp_rock_medium}
 \end{figure}
-Figure~\ref{fig:exp_rock} shows the relative residual against the
-iteration for the porous rock down-sampled to $3.5\times10^5$ unknowns, for the OAW preconditioner
-and for BoomerAMG and GAMG on the GPU with near-null modes directly supplied, and the smoothed aggregation
-solver of pyAMG, all on the same matrices.  At contrast $10^4$ the multigrid
-solvers converge, but need between three and twenty-five times as many
-iterations.  At $10^6$ they stagnate, with relative residuals between
-$10^{-2}$ and $0.3$ after $500$ iterations.  The present preconditioner
-converges at both contrasts for every radius schedule, with larger radii reducing iteration counts, as expected. At the full resolution of the sample, $96^3$ cells and
-$2.7\times10^6$ unknowns, no multigrid solver reaches the tolerance
-within $500$ iterations (Figure~\ref{fig:exp_rock96},
-Table~\ref{tab:rock96}).  At contrast $10^4$ their residuals are still
-decreasing.  Extrapolation suggests that BoomerAMG would converge after
-more iterations, in a small fraction of the time of the present
-preconditioner and with about a third of its memory, and that pyAMG
-would converge in a time comparable to it.  At contrast $10^6$ none of
-them reduces the residual, and the present preconditioner is the only
-one that converges.  GAMG stopped in its setup, when the sparse triple
-product forming a coarse operator ran out of GPU resources.
+
+On the sample down-sampled to $3.5\times10^5$ unknowns
+(Figure~\ref{fig:exp_rock}), the multigrid solvers converge at contrast
+$10^4$ with three to twenty-five times as many iterations as the OAW
+preconditioner, and stagnate at contrast $10^6$.  The OAW preconditioner
+converges at both contrasts for every radius schedule, with larger radii
+reducing the iteration count, as expected.  At the full resolution of
+the sample, $2.7\times10^6$ unknowns (Figure~\ref{fig:exp_rock96}), the
+multigrid solvers stop at the cap of $500$ iterations with residuals
+above the tolerance.  At contrast $10^4$ their residuals are still
+decreasing, and at contrast $10^6$ they stay at their initial level.  The
+OAW preconditioner converges at both contrasts.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
 % solves; histories: results/paper_figs/s6_rock_hist and
 % s6_fill/amg_rock_hist.json (500-iteration cap), dev/s6_rock_residual_fig.py.
@@ -1726,7 +1739,7 @@ product forming a coarse operator ran out of GPU resources.
 \includegraphics[width=\textwidth]{figures/s6_rock_residuals.pdf}
 \caption{Relative residual against iteration for elasticity on the
 downsampled porous rock sample, at contrast $10^4$ (left) and $10^6$ (right): the
-present preconditioner at three radius schedules (solid) and three
+OAW preconditioner at three radius schedules (solid) and three
 algebraic multigrid solvers on the same matrices (dashed).}
 \label{fig:exp_rock}
 \end{figure}
@@ -1738,13 +1751,20 @@ algebraic multigrid solvers on the same matrices (dashed).}
 \includegraphics[width=\textwidth]{figures/s6_rock96_residuals.pdf}
 \caption{Relative residual against iteration on the porous rock sample at
 full resolution, $96^3$ cells and $2.7\times10^6$ unknowns, at contrast
-$10^4$ (left) and $10^6$ (right): the present preconditioner at radii
+$10^4$ (left) and $10^6$ (right): the OAW preconditioner at radii
 $4,3,3,2$ (solid) and two algebraic multigrid solvers on the same
 matrices (dashed), with at most $500$ iterations.  At contrast $10^4$
 both multigrid residuals are still decreasing at the cap; at $10^6$
 neither decreases.}
 \label{fig:exp_rock96}
 \end{figure}
+
+Table~\ref{tab:rock96} lists the costs.  One iteration of the OAW
+preconditioner costs more than one BoomerAMG cycle on the GPU, and its
+setup is the build of Algorithm~\ref{alg:impl_build}, whose operation
+count is~\eqref{eq:build_cost}.  At contrast $10^4$, where extrapolation
+puts BoomerAMG at convergence after about $900$ iterations, its total
+time is a small fraction of that of the OAW preconditioner.
 
 % Times and memory: builds results/paper_figs/s6_rock96_overlap (oaw-precond
 % dev a045113); solves and histories results/masked_scatter/rock_resolve
@@ -1755,9 +1775,9 @@ neither decreases.}
 \centering
 \caption{The porous rock sample at full resolution, $2.7\times10^6$
 unknowns, PCG to a relative residual of $10^{-8}$ with at most $500$
-iterations; the present preconditioner at radii $4,3,3,2$.  In parentheses, the iterations and solve time to $10^{-8}$
+iterations; the OAW preconditioner at radii $4,3,3,2$.  In parentheses, the iterations and solve time to $10^{-8}$
 extrapolated from the last $200$ iterations.  Memory is the device peak
-for the present preconditioner and the GPU solvers, and the host peak
+for the OAW preconditioner and the GPU solvers, and the host peak
 for pyAMG.}
 \label{tab:rock96}
 \footnotesize
@@ -1766,12 +1786,12 @@ for pyAMG.}
 \toprule
 Contrast & Solver & Iterations & Setup (s) & Solve (s) & Memory (GB) \\
 \midrule
-$10^4$ & present & $89$ & $686$ & $221$ & $30.8$ \\
+$10^4$ & OAW & $89$ & $686$ & $221$ & $30.8$ \\
        & BoomerAMG (GPU) & $>500$ ($\approx 900$) & $3.8$ & $6.2$ ($\approx 11$) & $11.4$ \\
        & pyAMG SA (CPU) & $>500$ ($\approx 530$) & $60$ & $1130$ ($\approx 1200$) & $11.1$ \\
        & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
 \midrule
-$10^6$ & present & $167$ & $661$ & $478$ & $30.5$ \\
+$10^6$ & OAW & $167$ & $661$ & $478$ & $30.5$ \\
        & BoomerAMG (GPU) & $>500$ & $3.8$ & $6.2$ & $11.5$ \\
        & pyAMG SA (CPU) & $>500$ & $60$ & $1140$ & $11.1$ \\
        & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
@@ -1779,24 +1799,32 @@ $10^6$ & present & $167$ & $661$ & $478$ & $30.5$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Detail policy}
-\label{sec:exp:policy}
-In the other experiments the detail blocks are solved by CG to a
-relative residual of $10^{-6}$.  Under the block-Jacobi policy only
-their node-block diagonals are stored.  At fixed radii the saving in the
-stored hierarchy grows with~$N$.  At the largest sizes it is a factor of
-about six for diffusion and thirty for elasticity.  With radii growing
-with the depth it stays near two for diffusion and reaches about seven
-for elasticity.  The outer iteration count rises by a factor between one and
-a half and four and a half;
+\subsection{Storage}
+\label{sec:exp:storage}
+The stored hierarchy consists of the factors $R^{(k)}$ and the detail
+blocks.  By Proposition~\ref{prop:cost} it holds $\lesssim N\rho^d$
+values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
+for a detail block.  The middle panel of Figure~\ref{fig:exp_memory}
+shows that it grows roughly linearly in $N$ for both problems and both
+schedules.
+
+Compressed storage keeps one row per class of equivalent patches
+(Remark~\ref{rem:realization}).  With block-Jacobi on the detail blocks
+it reduces the stored hierarchy by a factor of nine for diffusion at
+$2.1\times10^6$ unknowns and thirty for elasticity at
+$2.7\times10^6$.
+
+Block-Jacobi on the detail blocks stores their node-block diagonals in
+place of the blocks, $n_{k+1}p^2$ values per level.  The reduction in
+storage grows with $N$ at fixed radii, and for elasticity at fixed radii
+it exceeds an order of magnitude at the larger sizes.  The outer
+iteration count rises by a factor between one and a half and four and a
+half over both problems and both schedules.
 Corollary~\ref{cor:apply_factor} bounds the corresponding factor in the
-condition number independently of~$N$.  One
-run, elasticity at fixed radii with $1.25 \times 10^7$ unknowns, stops at
-the cap of $500$ outer iterations at a relative residual of
-$2 \times 10^{-7}$.
-Figure~\ref{fig:exp_memory_iterations} shows the trade for diffusion:
-for both policies, radii growing with the depth buy a lower iteration
-count for a larger stored hierarchy.
+condition number independently of~$N$.  One elasticity run at fixed
+radii, with $1.25\times10^7$ unknowns, stops at the cap of $500$
+iterations.  Figure~\ref{fig:exp_memory_iterations} shows the trade for
+diffusion with both schedules.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
@@ -1808,28 +1836,16 @@ grey segments join the two schedules at equal~$N$.}
 \label{fig:exp_memory_iterations}
 \end{figure}
 
-\subsection{Feasibility at scale}
+\subsection{Cost and capacity}
 \label{sec:exp:memory}
-Figure~\ref{fig:exp_memory} shows the build time, the stored hierarchy
-and the peak memory of the build against the number of unknowns.  All
-three grow roughly linearly in~$N$ at the larger sizes, as
-Proposition~\ref{prop:cost} states. Memory puts a ceiling on the problem size, and our construction admits well above $10^7$ unknowns for both problems.  At the
-largest sizes, radii growing with the number of levels raise the build
-time by a factor of about eight for diffusion and twenty for elasticity,
-and the peak memory by a factor between two and three.
-Storing one row per class of equivalent patches reduces the stored
-hierarchy by a factor of nine for the checkerboard and thirty for the
-sandwich under block-Jacobi. A direct
-implementation of the same algorithm with library sparse kernels, in
-the manner of existing implementations~\cite{chen2021}, computes the
-same hierarchy to rounding and converges in the same number of iterations.
-Figure~\ref{fig:exp_baseline} compares the peak memory: the
-library-kernel implementation needs between eleven and forty-two times more memory.  The largest problem it builds on the device is five times smaller
-than ours for diffusion, where it runs out of memory, and fifteen times
-smaller for elasticity, where a sparse product exceeds the 32-bit index
-range of the library's matrix format.
-% Library-kernel implementation: oaw-precond feat/naive-baseline,
-% results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
+At fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
+bounds the build and one application by a multiple of~$N$.
+Figure~\ref{fig:exp_memory} shows the build time and the peak memory of
+the build against $N$.  Both grow roughly linearly at the larger sizes,
+and problems with more than $10^7$ unknowns fit on one device with
+either schedule.  At the largest sizes the growing schedule raises the
+build time by about an order of magnitude and the peak memory by a
+factor of two to three.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
@@ -1838,16 +1854,31 @@ of unknowns, for both problems and both radius schedules.}
 \label{fig:exp_memory}
 \end{figure}
 
+The construction of Section~\ref{sec:implementation} derives positions
+from the structure of the hierarchy and stores one row per class of
+equivalent patches.  A generic construction of the same algorithm stores
+every matrix in a general sparse format with explicit indices.  It
+computes the same hierarchy to rounding and converges in the same number
+of iterations, but its stored hierarchy is about eight times larger at
+the larger sizes, and its build needs eleven to forty-two times as much
+memory (Figure~\ref{fig:exp_baseline}).  The largest problem it builds on
+one device is five times smaller for diffusion and fifteen times smaller
+for elasticity.
+% Generic construction: oaw-precond feat/naive-baseline,
+% results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
+% TODO: rerun the generic elasticity build at 2.7M with 64-bit indices
+% (torch sparse CSR in naive.py chunked_spgemm and D A D^T) to measure its
+% actual memory limit; until then the caption keeps the 32-bit index failure.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_baseline_bars.pdf}
-\caption{Peak memory of the build for the implementation with library
-sparse kernels and for the construction of Section~\ref{sec:implementation},
-radii $3,2,\dots,2$; the number over each pair is the ratio.  The
-library-kernel implementation runs out of memory for diffusion at
-$1.1\times10^7$ unknowns and exceeds the 32-bit index range of its
-matrix format for elasticity at $2.7\times10^6$; at larger sizes only
-the construction of Section~\ref{sec:implementation} is shown.}
+\caption{Peak memory of the build for a generic construction in general
+sparse formats and for the construction of
+Section~\ref{sec:implementation}, radii $3,2,\dots,2$; the number over
+each pair is the ratio.  The generic construction runs out of memory for
+diffusion at $1.1\times10^7$ unknowns and exceeds the 32-bit index range
+of its sparse format for elasticity at $2.7\times10^6$; at larger sizes
+the construction of Section~\ref{sec:implementation} is shown alone.}
 \label{fig:exp_baseline}
 \end{figure}
 
@@ -1874,6 +1905,7 @@ bound~\eqref{eq:timestep_bound}.}
 \fi
 
 \FloatBarrier
+
 \section{Conclusions}
 \label{sec:conclusions}
 
