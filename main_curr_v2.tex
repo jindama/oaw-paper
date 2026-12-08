@@ -55,8 +55,8 @@ Operator-adapted wavelets (OAWs) give an approximate inverse factorization for e
 guarantees for $L^\infty$ coefficients in quasi-linear time. We bound the convergence rate of a
 preconditioner for the conjugate gradient method based on this factorization, decoupling the setup cost from the
 target accuracy and allowing arbitrary tolerances to be met via iteration. We also propose
-a construction reducing the memory footprint of the preconditioner, allowing us to apply the OAW preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
-and elasticity problems with over ten million unknowns on a single GPU.
+a construction that takes advantage of problem symmetries and nested meshes to substantially the memory footprint of the OAW factorization, allowing us to apply the preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
+and elasticity problems with over ten million unknowns on one GPU.
 \end{abstract}
 
 \begin{keywords}
@@ -309,12 +309,12 @@ is a restriction, one well-conditioned solve per block, and a
 prolongation.  The functions $\psi^{(k)}_i$ and $\chi^{(k)}_j$ are
 globally supported, so the factors in
 \eqref{eq:exact_inverse_formula} are generally dense and the factorization,
-although blockwise well conditioned, is impractical
+although blockwise well conditioned, is impractical at
 large~$N$. This motivates approximating the basis functions by functions with prescribed compact support.
 
 
 
-\subsection{Approximate hierarchies}\label{subsec:loc}
+\subsection{The approximate hierarchy}\label{subsec:loc}
 
 To construct the approximate basis functions, fix radii $\rho_k \geq 1$, measured in level-$k$ mesh widths, and write
 $\rho := \max_k \rho_k$.  The \emph{localized} level-$k$ basis function at the node $x^{(k)}_i$ is
@@ -331,7 +331,7 @@ It can be shown \cite[Thm.~15.41]{Owhadi_Scovel_2019} that
   \bigl\lVert \psi^{(k)}_i \bigr\rVert_a
 \end{equation} where $\ell$ depends only on the
 continuity and coercivity constants of $a(\cdot,\cdot)$. While this reduces the number of coefficients required to (approximately) represent $\psi^{(k)}$, the optimization in \eqref{eq:psi_loc_def}, posed over the finest space $\mathcal{V}^{(q)}$,
-has $\simeq \rho_k^d H^{-d(q-k)}$ unknowns (this follows from the quasi-uniformity of the mesh). At level~$1$ this is
+has $\simeq \rho_k^d H^{-d(q-k)}$ unknowns on a quasi-uniform mesh. At level~$1$ this is
 $\simeq \rho_1^d N / n_1$, and the problem is of comparable difficulty to solve and store as \eqref{eq:linear_system}. However, since
 $\mathcal{V}^{(k)} \subseteq \mathcal{V}^{(k+1)}$, there exist matrices
 $R^{(k)}_{\mathrm{ex}} \in \mathbb{R}^{n_k \times n_{k+1}}$ with
@@ -369,15 +369,11 @@ The approximate detail functions are
   \chi^{(k)}_{\rho,j} := \sum_{m=1}^{n_{k+1}} D^{(k)}_{jm}\,
     \psi^{(k+1)}_{\rho,m}, \qquad 1 \leq j \leq d_k .
 \end{equation}  
-Note that the approximate basis functions are defined recursively and are in general distinct from the localized basis functions \eqref{eq:psi_loc_def}. All results
-below hold under the conditions of~\cite{Owhadi_Scovel_2019} restated in
-Appendix~\ref{app:stability}.
-
-Cellularity~\eqref{eq:cellularity} makes the feasible set
+Note that the approximate basis functions are defined recursively and are in general distinct from the localized basis functions \eqref{eq:psi_loc_def}. Cellularity~\eqref{eq:cellularity} makes the feasible set
 of~\eqref{eq:recursive_patch} easy to
 parametrize. Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy
 $C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices
-with parent~$i$.  We assume $\|C^{(k)\dagger}\|_2 \leq C_C$ for every $k$.  Row~$i$ of $C^{(k)\dagger}$
+with parent~$i$.  We assume $\|C^{(k)\dagger}\|_2 \leq C_C \lesssim 1$ for every $k$.  Row~$i$ of $C^{(k)\dagger}$
 satisfies the constraint $C^{(k)} x = e_i$, the rows of $D^{(k)}$ are a
 basis of the kernel of $C^{(k)}$ by~\eqref{eq:kernel_D}, and rows of
 $D^{(k)}$ with distinct parents have disjoint supports.  A vector $x$ is therefore feasible for
@@ -409,19 +405,17 @@ Every function built from a feasible $Z^{(k)}$ satisfies the constraints
 that define $\psi^{(k)}_i$.  The approximate functions of level~$k$ and
 the approximate details span the approximate level-$(k{+}1)$ space, so
 ordered as in~\eqref{eq:combined_basis} they form a basis, with
-invertible coefficient matrix~$\Phi_\rho$.
-
-Substituting the parametrization into the objective
+invertible coefficient matrix~$\Phi_\rho$. Substituting the parametrization into the objective
 of~\eqref{eq:recursive_patch} leaves a convex quadratic in~$z$ with
 matrix $B^{(k+1)}_\rho := D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$, where $A^{(k+1)}_\rho$ is
 the Gram matrix of the approximate functions of level $k{+}1$.
-Stationarity in the coordinates $J^{(k)}_i$ is the SPD system
+Stationarity in the coordinates $J^{(k)}_i$ is equivalent to the SPD linear system
 \begin{equation}\label{eq:patch_system}
   \bigl[B^{(k+1)}_\rho\bigr]_{J^{(k)}_i, J^{(k)}_i}\, z_{J^{(k)}_i}
   \;=\; -\,\bigl[D^{(k)} A^{(k+1)}_\rho C^{(k)\dagger\top} e_i
   \bigr]_{J^{(k)}_i} ,
 \end{equation}
-of order $|J^{(k)}_i| \lesssim \rho_k^d$, the \emph{patch system} of
+with on the order of $|J^{(k)}_i| \lesssim \rho_k^d$ unknowns, the \emph{patch system} of
 index~$i$.
 % [author] x^T A x = z B z^T + 2 z D A C^{dag,T} e_i
 %          + e_i^T C^dag A C^{dag,T} e_i, with B = D A D^T.
@@ -711,7 +705,7 @@ Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
     e^{-\rho/(2\ell)} ,
 \end{equation}
 where $\ell$ is the decay length of the basis functions in level-$k$
-mesh units \cite[Thm.~15.41]{Owhadi_Scovel_2019} and $C_\beta$ depends
+mesh units depends
 only on $C_B$, $d$, $\ell$ and the mesh regularity
 (Appendix~\ref{app:oneshot}), so that
 \begin{equation}\label{eq:rho_iter}
@@ -1294,7 +1288,7 @@ $\lesssim \rho^d$ entries per row.  A general sparse-matrix product finds
 the pattern of its result in a symbolic pass, or allocates storage for
 the product of its factors' row lengths, which at the coarse levels is
 many times the number of nonzero entries.  Here each entry is written
-directly to its position in a pattern allocated in advance, and no
+directly to its final position in a pattern allocated in advance, and no
 intermediate matrix is formed (Figure~\ref{fig:coarsen}).
 
 On a uniform grid, positions are differences of grid indices.  An
@@ -1320,7 +1314,7 @@ applied as a sequence of multiplications by them.
 $R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding,
 $\widetilde{A}^{(k)}_\rho$, are stored.  The transpose is stored because a
 row-by-row product reads rows of its second factor, here the columns
-of~$R^{(k)}$.  (b) In the present construction each entry is the dot
+of~$R^{(k)}$.  (b) In our construction each entry is the dot
 product of the window $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$, held on chip
 for one coarse row at a time, with a row of $R^{(k)}$ over their overlap.
 The neighbors $j$ come from the grid, so neither the transpose nor
@@ -1698,7 +1692,7 @@ the count stays nearly constant between $10$ and $10^8$, with either
 treatment of the detail blocks.  For elasticity with CG on the detail
 blocks it grows slowly with the contrast.  With block-Jacobi on the
 detail blocks (Section~\ref{sec:exp:storage}) it rises sharply above a
-contrast of $10^5$; the cause of this rise is open.
+contrast of $10^5$, which we cannot presently explain. It is worth noting that, although the block-jacobi iteration counts are roughly doubled, each iteration costs roughly a third of the wall time due to avoiding inner CG iterations.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
@@ -1717,7 +1711,7 @@ Portal~\cite{DPMP2025}.  For simplicity we merge its phases into two,
 pore space and rock; a quarter of the volume is pore space.
 We solve linear elasticity on it with Young's modulus $1$ in the pores
 and the contrast in the rock.  For comparison we apply BoomerAMG and
-GAMG on the GPU and the smoothed aggregation solver of pyAMG to the same
+GAMG on the GPU and the smoothed aggregation solver of pyAMG on CPU to the same
 matrices, with the rigid-body modes supplied to each as near-null space.
 \begin{figure}[!htb]
 \centering
@@ -1728,15 +1722,12 @@ orthogonal mid-plane sections, pores in black.}
 \end{figure}
 
 On the sample down-sampled to $3.5\times10^5$ unknowns
-(Figure~\ref{fig:exp_rock}), the multigrid solvers converge at contrast
-$10^4$ with three to twenty-five times as many iterations as the OAW
-preconditioner, and stagnate at contrast $10^6$.  The OAW preconditioner
-converges at both contrasts for every radius schedule, with larger radii
-reducing the iteration count, as expected.  At the full resolution of
-the sample, $2.7\times10^6$ unknowns (Figure~\ref{fig:exp_rock96}), the
-multigrid solvers stop at the cap of $500$ iterations with residuals
-above the tolerance.  At contrast $10^4$ their residuals are still
-decreasing, and at contrast $10^6$ they stay at their initial level.  The
+(Figure~\ref{fig:exp_rock}), the multigrid solvers converge substantially slower than the OAW preconditioner and stagnate at contrast $10^6$, while the OAW preconditioner
+converges in both cases, with larger localization radii accelerating convergence.  At the full resolution of
+the sample, $2.7\times10^6$ unknowns (Figure~\ref{fig:exp_rock96}), one of the multigrid solvers (GAMG) runs out of memory during a coarsening step, and the two remaining
+multigrid solvers reach the  $500$ iteration cap with residuals still
+above the target tolerance of $10^{-8}$. At contrast $10^4$ their residuals are clearly
+decreasing and would likely converge with at most few hundred more iterations, but at contrast $10^6$ there is essentially no reduction of the residual. The
 OAW preconditioner converges at both contrasts.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
 % solves; histories: results/paper_figs/s6_rock_hist and
@@ -1864,11 +1855,11 @@ of unknowns, for both problems and both radius schedules.}
 The construction of Section~\ref{sec:implementation} derives positions
 from the structure of the hierarchy and stores one row per class of
 equivalent patches.  A generic construction of the same algorithm stores
-every matrix in a general sparse format with explicit indices.  It
-computes the same hierarchy to rounding and converges in the same number
+every matrix in a general sparse format with explicit indices.  We have confirmed that this construction
+produces the same hierarchy to within machine precision and converges in the same number
 of iterations, but its stored hierarchy is about eight times larger at
-the larger sizes, and its build needs eleven to forty-two times as much
-memory (Figure~\ref{fig:exp_baseline}).  The largest problem it builds on
+the larger sizes, and its build phase needs eleven to forty-two times as much
+memory (Figure~\ref{fig:exp_baseline}).  The largest problem thus attainable on
 one device is five times smaller for diffusion and fifteen times smaller
 for elasticity.
 % Generic construction: oaw-precond feat/naive-baseline,
@@ -1918,7 +1909,7 @@ bound~\eqref{eq:timestep_bound}.}
 
 We have used the localized approximate inverse~\eqref{eq:preconditioner}
 as a preconditioner for the conjugate gradient method and bounded the
-condition number in terms of the patch radii, the patch tolerances and
+condition number in terms of the localization radii, CG tolerances for local problems, and
 the number of levels.  The proof relies on a series of spectral equivalences and the fact that the approximate basis
 functions satisfy the measurement constraints of their
 exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition
@@ -1931,7 +1922,7 @@ step sizes.
 The construction of Section~\ref{sec:implementation} computes the
 sparsity of every factor from the mesh and the radii, and solves one
 patch problem per class of equivalent patches.  With it we built
-hierarchies with more than $10^7$ unknowns for diffusion and for
+hierarchies with more than $10^7$ unknowns for diffusion and
 elasticity on one GPU.  In the experiments of
 Section~\ref{sec:experiments}, the number of iterations for diffusion
 grows with $N$ at fixed radii and only by a small factor when the radii
