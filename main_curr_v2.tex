@@ -1671,16 +1671,21 @@ Proposition~\ref{prop:cost}.}
 
 The patch tolerance enters Theorem~\ref{prop:precond_conditioning}
 through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, so the
-iteration count should stay constant up to large tolerances
-(Figure~\ref{fig:exp_tau}).
-% [planned] diffusion checkerboard N = 912,673 and elasticity sandwich
-% N = 823,875, build tolerance 1e-7, 1e-6 (default), 1e-5, 1e-4, 1e-3,
-% CG block solves: 10 runs.  Needs feat/build-tol-dev merged into dev.
+iteration count should stay constant up to large tolerances.
+Figure~\ref{fig:exp_tau} shows it constant from $10^{-7}$ to $10^{-3}$
+for both problems, with a rise of about ten percent at $10^{-2}$.  Over
+the same range the build time falls by about thirty percent for
+elasticity and fifteen percent for diffusion, whose patch solves take a
+smaller share of the build.
+% Data: results/paper_figs/s6_build_tol (oaw-precond feat/build-tol-port
+% 01bea91 = dev bee6b2b + the build_tol option), dev/s6_build_tol_fig.py.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{figures/s6_planned_build_tol.pdf}
-\caption{[planned] Build time (left) and outer PCG iterations (right)
-against the tolerance of the patch solves in the build.}
+\includegraphics[width=\textwidth]{figures/s6_build_tol.pdf}
+\caption{Build time (left) and outer PCG iterations (right) against the
+stopping tolerance of the patch solves in the build, for diffusion with
+$N = 912{,}673$ and elasticity with $N = 823{,}875$, radii
+$3,2,\dots,2$.  The circle marks the default tolerance.}
 \label{fig:exp_tau}
 \end{figure}
 
