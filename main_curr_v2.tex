@@ -1933,15 +1933,14 @@ reduces the stored hierarchy and increases the number of iterations;
 Corollary~\ref{cor:apply_factor} bounds the corresponding increase in
 the condition number independently of~$N$.
 
-We close with the limitations of this work and with directions for
-future work.  The construction requires nested meshes with a structured
+We close with the limitations of this work and some directions for
+future work.  Because the way the sparsity of our factors is computed, the construction requires quasi-uniform nested meshes with a structured
 labelling, such as those obtained by uniform refinement of an initial
-mesh, because the sparsity of the factors is computed from that
-labelling.  The analysis requires a SPD
-operator.  For a non-symmetric operator one would need a
+mesh, excluding many commonly used locally refined meshes. The analysis also assumes a SPD
+operator; for a non-symmetric operator one would need a
 Petrov--Galerkin construction in the manner of Hauck and
 Peterseim~\cite{HauckPeterseim2021} and a direct bound on the number of
-GMRES iterations.  The symmetry reduction requires patch problems that
+GMRES or BiCG iterations rather than PCG.  The symmetry reduction requires patch problems that
 are equal after a transformation.  For patch problems that are close but
 not equal, the solution of one, transported to the other, satisfies the
 constraints of the other, so Theorem~\ref{prop:precond_conditioning}
