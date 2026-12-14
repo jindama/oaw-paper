@@ -888,7 +888,7 @@ applied as a sequence of multiplications by them.
 \caption{Computing the coarse operator $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$.
 (a) With general sparse products: the transpose, the product
 $R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding are stored.
-(b). Each of this product is the dot product of the window
+(b) Each entry of this product is the dot product of the window
 $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$ with a row of $R^{(k)}$ over their overlap.  
 Values may be written directly to slots fixed in advance. Posthoc thresholding of
 small entries may still be carried out, and only $j \leq i$ need be computed, since the 
@@ -971,7 +971,7 @@ released.}
 When the coefficient has repeated structure, many patch problems differ
 only by a rigid motion of the domain, and only a single representative problem need be solved. In the example of Figure~\ref{fig:transport}(a), a
 rotation $T_i$ maps the grid of every level onto itself and maps the
-patch $\omega_i$ onto a reference patch $\omega_0$.$T_i$ also maps each
+patch $\omega_i$ onto a reference patch $\omega_0$.  $T_i$ also maps each
 level-$k$ measurement to another level-$k$ measurement.  Hence $v$ is
 feasible for the patch problem on $\omega_i$ if and only if
 $v \circ T_i^{-1}$ is feasible for the problem on $\omega_0$ with
@@ -1102,7 +1102,7 @@ CG from a zero initial guess reaches a relative residual
 $\tau_{\mathrm{build}}$ within
 $\tfrac12 \sqrt{\kappa_k} \ln(2\sqrt{\kappa_k}/\tau_{\mathrm{build}})$
 iterations, $\kappa_k := (1 + \beta^2)\, C_B^2 H^{-2}$. The iteration count's
-dependence on the radii, the tolerances and~$N$ lies in the error term $\beta$ inflating the codnition number of the system. The
+dependence on the radii, the tolerances and~$N$ lies in the error term $\beta$ inflating the condition number of the system. The
 build tolerance controls the patch tolerance $\tau_k$ of
 Theorem~\ref{prop:precond_conditioning}: a relative residual
 $\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
