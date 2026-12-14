@@ -786,7 +786,6 @@ Set $A^{(q)}_\rho := K$.\\[2pt]
 \textbf{for} $k = q-1, \ldots, 1$:
 \begin{enumerate}
   \item[1.] $B^{(k+1)}_\rho \gets D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$
-    (its block diagonal only, under the block-Jacobi policy).
   \item[2.] \textbf{for} each $i$, one per equivalence class
     (Subsection~\ref{sec:symmetry}):
     $[B^{(k+1)}_\rho]_{J^{(k)}_i}\, z_i =
@@ -796,8 +795,7 @@ Set $A^{(q)}_\rho := K$.\\[2pt]
   \item[4.] $A^{(k)}_\rho \gets R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$, thresholded;
     release $A^{(k+1)}_\rho$.
 \end{enumerate}
-\textbf{Output:} $\{R^{(k)}\}$; $B^{(k)}_\rho$, $2 \leq k \leq q$, or
-their diagonal blocks; $A^{(1)}_\rho =: B^{(1)}_\rho$.
+\textbf{Output:} $\{R^{(k)}\}$; $B^{(k)}_\rho$, $2 \leq k \leq q$
 \end{algorithm}
 
 \begin{algorithm}[t]
@@ -811,9 +809,7 @@ tolerance $\tau_{\mathrm{apply}}$.
     $w^{(1)} \gets y^{(1)}$.
   \item[2.] $c^{(1)} \gets (A^{(1)}_\rho)^{-1} w^{(1)}$; \textbf{for}
     $k = 1, \ldots, q-1$: $c^{(k+1)} \gets (B^{(k+1)}_\rho)^{-1} w^{(k+1)}$
-    by CG to $\tau_{\mathrm{apply}}$, or
-    $\xi\, (S^{(k+1)}_\rho)^{-1} w^{(k+1)}$ under the block-Jacobi
-    policy, with $S^{(k+1)}_\rho$ the block diagonal of $B^{(k+1)}_\rho$.
+    by CG to $\tau_{\mathrm{apply}}$.
   \item[3.] $t^{(1)} \gets c^{(1)}$; \textbf{for} $k = 1, \ldots, q-1$:
     $t^{(k+1)} \gets R^{(k)\top} t^{(k)} + D^{(k)\top} c^{(k+1)}$.
 \end{enumerate}
@@ -872,15 +868,13 @@ Summing the reaches over the levels gives a geometric series with
 ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
 
-Every matrix in Algorithm~\ref{alg:impl_build} therefore has
-$\lesssim \rho^d$ entries per row, and each entry is written to its
-slot in a pattern allocated in advance (Figure~\ref{fig:coarsen}).
-Section~\ref{sec:structured} gives the positions on structured meshes.
-
-Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
+The matrices in Algorithm~\ref{alg:impl_build} therefore have
+$\lesssim \rho^d$ entries per row, and each entry may be  written to
+its position in a pattern allocated in advance (Figure~\ref{fig:coarsen}).
+Section~\ref{sec:structured} gives the positions on structured meshes. Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
 $\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries and is
-effectively dense.  The factors $R^{(k)}$ are stored, and $\Phi_\rho$ is
-applied as a sequence of multiplications by them.
+effectively dense. Instead, $x \mapsto \Phi_\rho x $ is evaluated as a sequence 
+of multiplications by the $R^{(k)}$, which we do store.
 
 \begin{figure}[!htb]
 \centering
@@ -899,7 +893,7 @@ $A^{(k)}$, $B^{(k)}$ are symmetric.}
 \subsection{Working memory of the build}\label{sec:working_memory}
 One level of Algorithm~\ref{alg:impl_build} produces $R^{(k)}$,
 $A^{(k)}_\rho$ and $B^{(k+1)}_\rho$ from $A^{(k+1)}_\rho$. %"working memory is what is stored beyond" is FALSE, working memory is the total
-By cellularity~\eqref{eq:cellularity}, inn step~1 each entry of 
+By cellularity~\eqref{eq:cellularity}, in step~1 each entry of 
 $B^{(k+1)}_\rho$ is a linear combination of entries of
 $A^{(k+1)}_\rho$ over the children of one parent node, and may be
 written directly to this slot.  In step~2 the patch system of index~$i$ 
@@ -914,11 +908,8 @@ of $\lesssim \rho^d$ entries, with the rows of $R^{(k)}$ that overlap it
 (Figure~\ref{fig:coarsen}), and each row in progress holds one such
 vector.
 
-Carried out this way, working memory of one level is therefore at most $b\,\rho^{2d}$, at
-the patch solves.  With general sparse-matrix products it is at least
-$3\,n_k\rho^d$, at the coarsening product (Table~\ref{tab:working_memory}).
-The work is the same for every~$b$: the patch solves run in $n_k/b$
-rounds, so $b$ trades working memory for parallelism.
+Carried out this way, working memory associated with the patch solves at a given
+level is at most $b\,\rho^{2d}$, while that required for the coarsenings is at most $b\rho^d$, compared to at least $3\,n_k\rho^d$ with general sparse-matrix products (Table~\ref{tab:workingmemory}). 
 
 \begin{table}[!htb]
 \centering
@@ -940,8 +931,8 @@ Step & Output & Working memory & General sparse products \\
 \end{tabular}
 \end{table}
 
-Algorithm~\ref{alg:impl_build} also does not need a whole level in
-memory at once.  Suppose we divide the domain into slabs; by
+We further note that Algorithm~\ref{alg:impl_build} also does need not even
+store a whole level's batch at once.  Suppose we divide the domain into slabs; by
 Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
 $A^{(k)}_\rho$ for the indices in one slab depend only on the rows of
 $A^{(k+1)}_\rho$ in that slab and in a halo of width of order $w_k$
@@ -1062,38 +1053,19 @@ transformation maps $\mathcal{P}^{(k)}_i$ and $e_i$ to
 $\mathcal{P}^{(k)}_{i'}$ and $e_{i'}$, and maps the local operator at~$i$
 to a positive multiple of the local operator at~$i'$.  The equivalence
 classes are the orbits of the group of admissible transformations acting
-on the local data up to a positive factor.  They refine the orbits of
-the group on $I^{(k)}$.  By
-Proposition~\ref{prop:orbit_transport}, the row of $R^{(k)}$ at one index
-of an orbit is the row at another index with its columns relabelled.
+on the local data up. By Proposition~\ref{prop:orbit_transport}, the row of $R^{(k)}$ at one index of an orbit is the row at another index with its columns relabelled.
 The work of the patch solves and the storage of $R^{(k)}$ are therefore
 proportional to the number of orbits.  The proof of
 Proposition~\ref{prop:orbit_transport} uses only the restriction of the
-transformation to the two patches.  Two indices whose patches
-correspond under a lattice translation inside one element of the
-coarse mesh therefore also share a solution, although the translation
-is not a symmetry of the whole mesh.
+transformation to the two patches; the translation symmetry under consideration
+need not be a global symmetry of the mesh. Indeed, Patch problems on different levels can also share a solution.  Consider a patch over which refinement ratio $H$ is uniform; dilation $D$ by the mesh refinement ratio maps a level-$k$ patch problem to a 
+level-$(k{+}1)$ patch problem (Figure~\ref{fig:transport}(b)).  $D$ changes the energy only by a factor of $H^{d-2}$. By Proposition~\ref{prop:orbit_transport}(ii), it suffices to solve a single problem and scale the solution.  This redundancy occurs, for example, for the finite-element stiffness of a coefficient constant on the patch: the stiffness matrices of meshes of widths $h$ and $h/2$ differ by the factor $2^{2-d}$.
 
-Patch problems on different levels can also share a solution.  The
-dilation $D$ by the refinement ratio carries a level-$k$ patch problem to
-a level-$(k{+}1)$ patch problem (Figure~\ref{fig:transport}(b)).  $D$ is
-not an isometry, so it changes the energy by a power of the scale; if the
-two local operators differ only by a positive factor, the two problems
-have the same solution up to~$D$, by
-Proposition~\ref{prop:orbit_transport}(ii).  This is a hypothesis on the
-operators.  It holds, for example, for the finite-element stiffness of a
-coefficient constant on the patch: the stiffness matrices of meshes of
-widths $h$ and $h/2$ differ by the factor $2^{2-d}$.
-
-By Proposition~\ref{prop:stencil_width}, the data of a level-$k$ patch
-problem depend on $K$ only through its entries in a ball about
-$x^{(k)}_i$.  The orbits can therefore be computed from the coefficient alone.  Suppose the coefficient has
-period~$P$, an integer multiple of~$h_k$.  Then the interior indices of
-level~$k$ fall into at most $(P/h_k)^d$ orbits under translations.  The
-indices whose patches meet $\partial\Omega$ add at most of order
-$\rho\, n_k^{(d-1)/d}$ further orbits.  Periodic and piecewise-constant
-coefficients therefore give few orbits.  For a coefficient without such
-structure, the number of orbits can be as large as~$n_k$.
+If for example,  the coefficient has
+period~$P$, an integer multiple of~$h_k$ (this includes constants as a
+degenerate case), the interior indices of level~$k$ fall into at most $(P/h_k)^d$ orbits under translations.  The indices whose patches meet $\partial\Omega$ add at most of order $\rho\, n_k^{(d-1)/d}$ further orbits.  Periodic and piecewise-constant
+coefficients therefore allow us to solve on relatively few orbits. For a coefficient without any repeating structure, of course, the number of orbits can be as large as~$n_k$,
+but in many problems of practical interest there is sufficient repetition for this compression to be a valuable one.
 
 \subsection{Cost}\label{sec:cost}
 The level-$k$ patch systems are principal submatrices of
