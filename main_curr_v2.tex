@@ -1193,15 +1193,35 @@ the scope of this work.
 % 2. The block norms are bounded through the per-level recursion of OS19
 %    Lemma 16.30, valid for computed children, plus the patch-solve error.
 % 3. These give the bound of the theorem and its corollaries.
-This section proves the results of Section~\ref{sec:results}.  The
-argument rests on the fact that the approximate functions satisfy the same measurement constraints as their
-exact counterpart.
-Lemmas~\ref{lem:domination}--\ref{lem:nilpotent} draw from that property
-the domination of the exact blocks by the computed ones and the strict
-block lower triangularity of $F_\rho$, hence its nilpotency;
-Lemmas~\ref{lem:slot_error} and~\ref{lem:patch_error} bound the block
-norms $b_k$ through the aggregate error of each level and the patch
-tolerances.
+This section proves the results of Section~\ref{sec:results}.  We first
+outline the proof of Theorem~\ref{prop:precond_conditioning}.  A
+similarity argument shows that it suffices to bound the Rayleigh
+quotient of $G_\rho := \Phi_\rho^\top K \Phi_\rho$ against
+$\mathcal{B}_\rho$.  Writing the computed change of basis as
+$\Phi(I + F_\rho)$ gives
+\[
+  w^\top G_\rho\, w = \|(I + F_\rho)\, w\|_{\mathcal{B}}^2,
+  \qquad
+  w^\top \mathcal{B}_\rho\, w = \sum_k \|(I + F_\rho)\, \hat{w}_k\|_{\mathcal{B}}^2 .
+\]
+Both are at most $(1+\beta)^2 \|w\|_{\mathcal{B}}^2$ by the definition
+of~$\beta$, so it remains to bound them from below.  The numerator is
+bounded below by the triangularity of~$F_\rho$: the computed functions
+satisfy the same measurement constraints as the exact ones, so $F_\rho$
+is strictly block lower triangular,
+$(I + F_\rho)^{-1} = \sum_{j=0}^{q-1} (-F_\rho)^j$, and
+$\|(I + F_\rho)\, w\|_{\mathcal{B}} \geq \|w\|_{\mathcal{B}} / \sum_{j=0}^{q-1} \beta^{\,j}$
+(Lemma~\ref{lem:nilpotent}).  The denominator is bounded below by the
+optimality of the exact functions: they have the least energy among
+functions with the same measurements, so $B^{(k)}_\rho \succeq B^{(k)}$
+for every level, and $w^\top \mathcal{B}_\rho\, w \geq \|w\|_{\mathcal{B}}^2$
+(Lemma~\ref{lem:domination}).  Together these give the
+bound~\eqref{eq:kappa_bound} in terms of~$\beta$.  The rest of the
+section bounds $\beta$ by the localization error of each level
+(Lemma~\ref{lem:slot_error}), which satisfies a recursion over the
+levels in the radii and the patch tolerances
+(Lemmas~\ref{lem:patch_error} and~\ref{lem:patch_cg}); unrolling it
+gives~\eqref{eq:beta_unrolled}.
 
 Throughout this section, $\varphi_i$ denotes a member of the
 multiresolution basis~\eqref{eq:combined_basis}, $\tilde\varphi_{\rho,i}$ its
@@ -1258,8 +1278,6 @@ By~\eqref{eq:measurement_matching}, for all radii and every $Z^{(k)}$,
   \tilde\psi^{(k)}_{\rho,i} \in \mathcal{A}^{(k)}_{i},
   \qquad 1 \leq i \leq n_k,\ 1 \leq k \leq q .
 \end{equation}
-Lemmas~\ref{lem:domination}--\ref{lem:nilpotent} use no other property
-of the computed basis.
 
 \begin{lemma}[Block domination]\label{lem:domination}
 For every level $k$ and every coefficient vector~$c$,
