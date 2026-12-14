@@ -177,7 +177,7 @@ The key technical observation underlying our estimates on the condition number i
 exact and approximate basis functions satisfy the same set of linear
 constraints on their associated mesh.  The perturbation relating the
 computed change of basis matrix to the exact one is therefore strictly
-block lower triangular, hence nilpotent, and the condition number is
+block lower triangular, and the condition number is
 bounded by a product of factors that depend on the norm of
 the perturbation.
 
@@ -548,12 +548,6 @@ in this inner product, $\beta$ the Euclidean aggregate of the $b_k$:
   \qquad
   \beta \;:=\; \Bigl(\sum_{k=1}^{q} b_k^2\Bigr)^{1/2} .
 \end{equation}
-The approximate basis functions of level $k$ satisfy the same
-measurement constraints as the exact ones,
-\eqref{eq:measurement_matching}, regardless of the values of $\rho_k$
-and $\tau_k$.  Hence $F_\rho$ is strictly block lower triangular and
-therefore nilpotent (Lemma~\ref{lem:nilpotent}), which is why the bounds
-below carry a sum of $q$ terms and not a convergent series.
 
 \begin{theorem}[Conditioning bounds]\label{prop:precond_conditioning}
 Let the measurement hierarchy satisfy the conditions of
