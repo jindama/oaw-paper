@@ -1190,10 +1190,10 @@ for every level, and $w^\top \mathcal{B}_\rho\, w \geq \|w\|_{\mathcal{B}}^2$
 (Lemma~\ref{lem:domination}).  Together these give the
 bound~\eqref{eq:kappa_bound} in terms of~$\beta$.  The rest of the
 section bounds $\beta$ by the localization error of each level
-(Lemma~\ref{lem:slot_error}), which satisfies a recursion over the
+(Lemma~\ref{lem:slot_error}). This satisfies a recursion over the
 levels in the radii and the patch tolerances
-(Lemmas~\ref{lem:patch_error} and~\ref{lem:patch_cg}); unrolling it
-gives~\eqref{eq:beta_unrolled}.
+(Lemmas~\ref{lem:patch_error} and~\ref{lem:patch_cg}), 
+which may be expanded to give~\eqref{eq:beta_unrolled}.
 
 \subsection{Reduction to the change of basis}
 \label{sec:proof:reduction}
@@ -1952,9 +1952,7 @@ for elasticity.
 \includegraphics[width=\textwidth]{figures/s6_baseline_bars.pdf}
 \caption{Peak memory of the build for a generic construction in general
 sparse formats and for the construction of
-Section~\ref{sec:implementation}, radii $3,2,\dots,2$; the number over
-each pair is the ratio.  The generic construction runs out of memory for
-diffusion at $1.1\times10^7$ unknowns and exceeds the 32-bit index range
+Section~\ref{sec:implementation}, radii $3,2,\dots,2$.  The generic construction runs out of memory for diffusion at $1.1\times10^7$ unknowns and exceeds the 32-bit index range
 of its sparse format for elasticity at $2.7\times10^6$; at larger sizes
 the construction of Section~\ref{sec:implementation} is shown alone.}
 \label{fig:exp_baseline}
@@ -1990,45 +1988,18 @@ bound~\eqref{eq:timestep_bound}.}
 We have used the localized approximate inverse~\eqref{eq:preconditioner}
 as a preconditioner for the conjugate gradient method and bounded the
 condition number in terms of the localization radii, CG tolerances for local problems, and
-the number of levels.  The proof relies on a series of spectral equivalences and the fact that the approximate basis
-functions satisfy the measurement constraints of their
-exact counterparts.  By Corollary~\ref{cor:asymptotic}, the condition
-number may be bounded above by any $\kappa^\ast > 1$ provided the radii and
-the numbers of patch iterations exceed bounds on the order of $\ln N$. The hierarchy does not depend on the target accuracy, so it
-can be reused for any tolerance and for any spectrally equivalent
-operator, such as the systems of an implicit time integrator at other
-step sizes.
+the number of levels.  The argument relies on a series of spectral equivalences and the fact that the approximate basis functions are feasible for the optimization problem defining the exact basis. In particular, in order to guarantee convergence in an $N$-independent number of PCG iterations, it is sufficient to take radii and patch-problem iterations on the order of $\ln N$. Our modifications of the algorithm described in Section~\ref{sec:implementation} provide a memory-efficient implementation of the OAW factorization, allowing us to scale the number of degrees of freedom in the factorization by orders of magnitude beyond previous use cases. We hope this will help bring the robust theoretical properties and asymptotic scaling of the method closer to large scale implementations in modern memory-constrained computational settings.
 
-The construction of Section~\ref{sec:implementation} computes the
-sparsity of every factor from the mesh and the radii, and solves one
-patch problem per class of equivalent patches.  With it we built
-hierarchies with more than $10^7$ unknowns for diffusion and
-elasticity on one GPU.  In the experiments of
-Section~\ref{sec:experiments}, the number of iterations for diffusion
-grows with $N$ at fixed radii and only by a small factor when the radii
-grow with the number of levels.  Block-Jacobi on the detail blocks
-reduces the stored hierarchy and increases the number of iterations;
-Corollary~\ref{cor:apply_factor} bounds the corresponding increase in
-the condition number independently of~$N$.
-
-We close with the limitations of this work and some directions for
-future work.  Because the way the sparsity of our factors is computed, the construction requires quasi-uniform nested meshes with a structured
-labelling, such as those obtained by uniform refinement of an initial
-mesh, excluding many commonly used locally refined meshes. The analysis also assumes a SPD
-operator; for a non-symmetric operator one would need a
-Petrov--Galerkin construction in the manner of Hauck and
-Peterseim~\cite{HauckPeterseim2021} and a direct bound on the number of
-GMRES or BiCG iterations rather than PCG.  The symmetry reduction requires patch problems that
-are equal after a transformation.  For patch problems that are close but
-not equal, the solution of one, transported to the other, satisfies the
-constraints of the other, so Theorem~\ref{prop:precond_conditioning}
-applies to it as an inexact patch solve with the corresponding
-tolerance.  Both extensions are left to future work.  
+We close by reviewing some of the limitations of this work and some directions for
+future investigation. Our construction requires quasi-uniform nested meshes with a structured
+labeling, excluding, for example, generic $hp$ refinement schemes, and an efficient implementation of the nesting in such a setting would significantly expand the practical utility of this line of work. The analysis also assumes a SPD operator; for a non-symmetric operator one would require a Petrov--Galerkin construction in the manner of Hauck and Peterseim~\cite{HauckPeterseim2021} and a direct bound on the number of
+GMRES or BiCG iterations rather than PCG.  We also note that, although the symmetry reduction requires patch problems that are equal after a transformation, in many cases it may suffice to identify patch problems that are only approximately equal. Viewing patches with identical constraints and distinct energy landscapes as perturbations allows Theorem~\ref{prop:precond_conditioning} to apply. Such an identification may be accelerated by the use of image segmentation or computer vision models on the distinct patch problems to estimate the energy perturbation from patch coefficient features.
 
 \section*{Acknowledgments}
 % TODO: carried from main_abridged.tex at harvest.
 
 \section*{Code and data availability}
+\\
 % [PLACEHOLDER: repository URL, archive DOI, and the code version of each
 % experiment of Section 5.]
 
