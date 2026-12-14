@@ -1713,16 +1713,13 @@ exponentially small in the patch radius.
 
 \subsection{Problem size}
 \label{sec:exp:scaling}
-Theorem~\ref{prop:precond_conditioning} bounds the condition number
-through $\beta$ in~\eqref{eq:beta_unrolled}.  With fixed radii the
-bound grows with the number of levels.  With radii proportional to the
-number of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}),
-and the growing schedule follows this rule at the finer levels.
-Figure~\ref{fig:exp_scaling} shows the outer iteration count for both
-schedules.  With the growing schedule it changes by a factor of about
-two over more than two orders of magnitude in~$N$.  With the fixed
-schedule it grows roughly like $N^{0.3}$.  Section~\ref{sec:exp:memory}
-gives the build cost of the growing schedule.
+With fixed radii the bound of Theorem~\ref{prop:precond_conditioning}
+grows with the number of levels; with radii proportional to the number
+of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).
+Figure~\ref{fig:exp_scaling} shows the outer iteration count against
+$N$ for both schedules.  With fixed radii it grows roughly like
+$N^{0.3}$; with the growing schedule it changes by a factor of about two
+over more than two orders of magnitude in~$N$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
@@ -1777,8 +1774,7 @@ faster above it; with block-Jacobi on the detail blocks
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
 \caption{Outer PCG iterations against the coefficient contrast at
 fixed~$N$: diffusion with the checkerboard (left) and elasticity with
-the sandwich (right), for both detail policies at radii $4,3,3$.  The
-hollow marker is a run that stopped at the cap of $500$ iterations.}
+the sandwich (right), for both detail policies at radii $4,3,3$.}
 \label{fig:exp_contrast}
 \end{figure}
 
