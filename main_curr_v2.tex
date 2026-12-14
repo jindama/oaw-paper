@@ -497,17 +497,26 @@ satisfies the level-$k$ measurement constraints.}
 % 5. Approximate block solves in the apply cost a constant factor.
 % 6. One hierarchy preconditions spectrally equivalent operators.
 % 7. Thresholding is covered; the one-shot basis admits ell ln ln N radii.
-We postpone proofs to Section~\ref{sec:preconditioner}.  Let $\psi^{(k),\ast}_{\rho,i}$ be the exact minimizer
-of~\eqref{eq:recursive_patch} over the computed level-$(k{+}1)$
-functions, and $\psi^{(k)}_{\rho,i}$ the function computed from an
-approximate solution of the same patch system.  Section~\ref{subsec:loc}
-wrote $\psi^{(k)}_{\rho,i}$ for the exact minimizer; from here on that
-function is $\psi^{(k),\ast}_{\rho,i}$ and $\psi^{(k)}_{\rho,i}$ is the
-computed one.  Every statement of Section~\ref{subsec:loc} that holds for
-an arbitrary feasible $Z^{(k)}$ holds for both.  The \emph{patch
-tolerance} $\tau_k$ is the smallest number with
+We postpone proofs to Section~\ref{sec:preconditioner}.  In the
+construction the patch systems~\eqref{eq:patch_system} are solved
+approximately.  A tilde marks the computed objects: $\tilde R^{(k)}$ is
+the matrix assembled from the computed patch solutions, and
+\begin{equation}\label{eq:computed_basis}
+  \tilde\psi^{(q)}_{\rho,i} := \psi^{(q)}_i,
+  \qquad
+  \tilde\psi^{(k)}_{\rho,i} := \sum_{j=1}^{n_{k+1}} \tilde R^{(k)}_{ij}\,
+    \tilde\psi^{(k+1)}_{\rho,j}, \qquad k = q-1, \ldots, 1,
+\end{equation}
+are the computed basis functions, with the details
+$\tilde\chi^{(k)}_{\rho,j}$ formed as in~\eqref{eq:localized_detail_basis}.
+Let $\psi^{(k),\ast}_{\rho,i}$ be the exact minimizer of the level-$k$
+patch problem in~\eqref{eq:recursive_patch} over the computed functions
+of level $k{+}1$.  The results of Section~\ref{subsec:loc} hold for any
+feasible $Z^{(k)}$, hence for the computed functions, and $\Phi_\rho$,
+$A^{(k)}_\rho$ and $B^{(k)}_\rho$ below are formed from them.  The
+\emph{patch tolerance} $\tau_k$ is the smallest number with
 \begin{equation}\label{eq:tau_def}
-  \bigl\| \psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i} \bigr\|_a
+  \bigl\| \tilde\psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i} \bigr\|_a
   \;\leq\; \tau_k\, \bigl\| \psi^{(k),\ast}_{\rho,i} \bigr\|_a ,
   \qquad 1 \leq i \leq n_k .
 \end{equation}
@@ -761,10 +770,10 @@ norms $b_k$ through the aggregate error of each level and the patch
 tolerances.
 
 Throughout this section, $\varphi_i$ denotes a member of the
-multiresolution basis~\eqref{eq:combined_basis}, $\varphi_{\rho,i}$ its
-computed counterpart, and $\delta_i := \varphi_{\rho,i} - \varphi_i$ the
+multiresolution basis~\eqref{eq:combined_basis}, $\tilde\varphi_{\rho,i}$ its
+computed counterpart, and $\delta_i := \tilde\varphi_{\rho,i} - \varphi_i$ the
 error; for the level-$k$ functions we write
-$\delta^{(k)}_i := \psi^{(k)}_{\rho,i} - \psi^{(k)}_i$ and
+$\delta^{(k)}_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k)}_i$ and
 \begin{equation}\label{eq:eps_k_def}
   \epsilon_k := \Bigl( \sum_{i=1}^{n_k} \|\delta^{(k)}_i\|_a^2 \Bigr)^{1/2},
   \qquad \epsilon_q = 0,
@@ -812,7 +821,7 @@ $\hat{w}_k$ gives
 \paragraph{Structure.}
 By~\eqref{eq:measurement_matching}, for all radii and every $Z^{(k)}$,
 \begin{equation}\label{eq:own_level_data}
-  \psi^{(k)}_{\rho,i} \in \mathcal{A}^{(k)}_{i},
+  \tilde\psi^{(k)}_{\rho,i} \in \mathcal{A}^{(k)}_{i},
   \qquad 1 \leq i \leq n_k,\ 1 \leq k \leq q .
 \end{equation}
 Lemmas~\ref{lem:domination}--\ref{lem:nilpotent} use no other property
@@ -831,7 +840,7 @@ For every level $k$ and every coefficient vector~$c$,
 \begin{proof}
 Fix a level~$k$ and coefficients~$c$, and set
 $v = \sum_i c_i \psi^{(k)}_i$,
-$v_\rho = \sum_i c_i \psi^{(k)}_{\rho,i}$.  By linearity
+$v_\rho = \sum_i c_i \tilde\psi^{(k)}_{\rho,i}$.  By linearity
 and~\eqref{eq:own_level_data} both satisfy
 $\mu^{(k)}_j(v) = \mu^{(k)}_j(v_\rho) = c_j$ for every~$j$.  Let
 $\mathcal{N}^{(k)} := \{z \in \mathcal{V}^{(q)} : \mu^{(k)}_j(z) = 0
@@ -941,7 +950,7 @@ Taking the ratio gives the claim, with $C_W \geq 1$ covering $k = 1$.
 
 \begin{lemma}[Inexact patch solves]\label{lem:patch_error}
 Let $\epsilon^\ast_k$ be the aggregate error~\eqref{eq:eps_k_def} of the
-exact minimizers $\psi^{(k),\ast}_{\rho,i}$ of~\eqref{eq:recursive_patch}
+minimizers $\psi^{(k),\ast}_{\rho,i}$ of~\eqref{eq:recursive_patch}
 over the computed level-$(k{+}1)$ functions.  Under~\eqref{eq:tau_def},
 \begin{equation}\label{eq:patch_error}
   \epsilon_k \;\leq\; (1 + \tau_k)\, \epsilon^\ast_k
@@ -950,7 +959,7 @@ over the computed level-$(k{+}1)$ functions.  Under~\eqref{eq:tau_def},
 \end{lemma}
 
 \begin{proof}
-Write $e_i := \psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i}$, so that
+Write $e_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i}$, so that
 $\|e_i\|_a \leq \tau_k \|\psi^{(k),\ast}_{\rho,i}\|_a$.  By Minkowski's
 inequality in $\ell^2(I^{(k)})$,
 $\epsilon_k \leq \epsilon^\ast_k + (\sum_i \|e_i\|_a^2)^{1/2}
@@ -977,10 +986,10 @@ $\delta_k \leq \alpha H^{dk/2}/(C_C c_n^{1/2})$.  Then
 Write $\psi^{(k),\ast}_{\rho,i} = p_i + d^\ast_i$, where
 $p_i := \sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$ and $d^\ast_i$ is the
 combination of approximate detail functions given by the exact patch
-solution; the computed function is $p_i + d_i$ with $d_i$ given by the CG
+solution; the computed function $\tilde\psi^{(k)}_{\rho,i}$ is $p_i + d_i$ with $d_i$ given by the CG
 iterate.  The energy norm of a combination of detail functions is the
 patch-system norm of its coefficients, so
-$e_i := \psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i} = d_i - d^\ast_i$
+$e_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k),\ast}_{\rho,i} = d_i - d^\ast_i$
 satisfies $\|e_i\|_a \leq \delta_k \|d^\ast_i\|_a$.  By first-order
 optimality $\psi^{(k),\ast}_{\rho,i}$ is $a$-orthogonal to $d^\ast_i$, so
 $\|p_i\|_a^2 = \|\psi^{(k),\ast}_{\rho,i}\|_a^2 + \|d^\ast_i\|_a^2 \geq \|d^\ast_i\|_a^2$.
