@@ -55,7 +55,7 @@ Operator-adapted wavelets (OAWs) give an approximate inverse factorization for e
 guarantees for $L^\infty$ coefficients in quasi-linear time. We bound the convergence rate of a
 preconditioner for the conjugate gradient method based on this factorization, decoupling the setup cost from the
 target accuracy and allowing arbitrary tolerances to be met via iteration. We also propose
-a construction that takes advantage of problem symmetries and nested meshes to substantially the memory footprint of the OAW factorization, allowing us to apply the preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
+a construction that takes advantage of problem symmetries and nested meshes to substantially reduce the memory footprint of the OAW factorization, allowing us to apply the preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
 and elasticity problems with over ten million unknowns on one GPU.
 \end{abstract}
 
@@ -729,21 +729,18 @@ $(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order. This is addresses a 
 
 \begin{remark}[Thresholding]\label{rem:inexact}
 In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
-$|A_{ij}| \leq \theta \sqrt{A_{ii} A_{jj}}$, which changes the matrix by
-at most $\theta s$ in the norm scaled by its diagonal, $s \lesssim \rho^d$
-being the number of entries per row.  In the patch problems of the next
-level this is an inexact patch solve in the sense of~\eqref{eq:tau_def},
-with a tolerance that grows with~$\theta$.  The stored block is changed
-by at most $\theta' := \theta s\, \kappa(B^{(k)}_\rho)$ in the same
-sense, so for $\theta' < 1$ Corollary~\ref{cor:apply_factor} applies
+$|A_{ij}| \leq \theta \sqrt{A_{ii} A_{jj}}$. When $A$ has $s \lesssim \rho^d$ nonzero entries per row, this changes the matrix by
+at most $\theta s$ in the norm scaled by its diagonal.  In the patch problems of the next
+level this is equivalent to an inexact patch solve in the sense of~\eqref{eq:tau_def}, and the stored block is changed
+by at most $\theta' := \theta s\, \kappa(B^{(k)}_\rho)$ in the same norm, so for $\theta' < 1$ Corollary~\ref{cor:apply_factor} applies
 with $\Gamma \leq (1+\theta')/(1-\theta')$.
 \end{remark}
 
-\begin{remark}[The one-shot basis]\label{rem:oneshot}
+\begin{remark}[The non-recursive basis]\label{rem:oneshot}
 If each level's local problem is posed over the full trial space
 $\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$, instead of
-over the computed functions of the next level, the localization errors
-of the levels no longer feed one another.  The argument of
+over the computed functions of level $k+1$, the localization errors
+of the levels no longer compound.  The argument of
 Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
 \begin{equation}\label{eq:beta}
   \beta_{\mathrm{os}} \;:=\; C_\beta\, H^{-1} \rho^{d/2} \sqrt{q}\;
@@ -1239,9 +1236,7 @@ then count the operations.
 \caption{Build}
 \label{alg:impl_build}
 \textbf{Input:} $K$, assembled or assembled on the fly; $\{C^{(k)}\}$,
-$\{D^{(k)}\}$; radii $\{\rho_k\}$; tolerance $\tau_{\mathrm{build}}$;
-per level a \emph{detail policy}: solve the detail block by CG, or scale
-by its block diagonal (Corollary~\ref{cor:apply_factor}).
+$\{D^{(k)}\}$; radii $\{\rho_k\}$; tolerance $\tau_{\mathrm{build}}$.
 Set $A^{(q)}_\rho := K$.\\[2pt]
 \textbf{for} $k = q-1, \ldots, 1$:
 \begin{enumerate}
@@ -1343,7 +1338,7 @@ below $c_0 h_k/\sqrt{d}$ holds at most one node per cell, and the same
 arithmetic runs on the lattice cells, while one bit per cell may mark the cells
 that hold a node.  With the nodes numbered according to an enumeration of the cells, the index of a
 node is the number of marked bits before its cell, and no column indices
-are stored.  On a strongly graded mesh, the required cartesian embedding mesh may be arbitrarily fine, and this fails; such meshes violate the quasi-uniformity assumed in
+are stored.  On a strongly graded mesh, the required cartesian embedding mesh may be arbitrarily fine, and this is no longer efficient; such meshes violate the quasi-uniformity assumed in
 Section~\ref{sec:background} and lie outside the scope of this work.
 
 Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
@@ -1354,7 +1349,7 @@ applied as a sequence of multiplications by them.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s5_coarsen.pdf}
-\caption{The coarse operator $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$.
+\caption{Computing the coarse operator $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$.
 (a) With library sparse products: the transpose, the product
 $R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding,
 $\widetilde{A}^{(k)}_\rho$, are stored.  The transpose is stored because a
@@ -1364,8 +1359,7 @@ product of the window $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$, held on chip
 for one coarse row at a time, with a row of $R^{(k)}$ over their overlap.
 The neighbors $j$ come from the grid, so neither the transpose nor
 $R^{(k)} A^{(k+1)}_\rho$ is stored.  Values are written to slots fixed in
-advance; only $j \leq i$ is computed, and thresholding keeps the
-survivors in place.  Schematic, not to scale.}
+advance; only $j \leq i$ is computed, with thresholding of small entries.}
 \label{fig:coarsen}
 \end{figure}
 
@@ -1374,16 +1368,15 @@ survivors in place.  Schematic, not to scale.}
 When the coefficient has repeated structure, many patch problems differ
 only by a rigid motion of the domain, and only a single representative problem need be solved. In the example of Figure~\ref{fig:transport}(a), a
 rotation $T_i$ maps the grid of every level onto itself and maps the
-patch $\omega_i$ onto a reference patch $\omega_0$.  $T_i$ also maps each
+patch $\omega_i$ onto a reference patch $\omega_0$.$T_i$ also maps each
 level-$k$ measurement to another level-$k$ measurement.  Hence $v$ is
 feasible for the patch problem on $\omega_i$ if and only if
 $v \circ T_i^{-1}$ is feasible for the problem on $\omega_0$ with
-coefficient $\kappa \circ T_i^{-1}$.  The two functions have the same
-energy.  The two problems therefore have the same solution, up to~$T_i$.
-The same holds if the two coefficients differ by a positive factor.
-They need to agree only on a neighborhood of the patch.
-Proposition~\ref{prop:stencil_width} gives the size of this
-neighborhood.
+coefficient $\kappa \circ T_i^{-1}$.  Since the two functions have the same
+energy, the two problems have the same solution, up to~$T_i$.
+A similar statement holds if the two coefficients differ by a positive factor.
+The agreement need only hold on a neighborhood of the patch, whose size is bounded by
+Proposition~\ref{prop:stencil_width}.
 
 \begin{figure}[!htb]
 \centering
@@ -1398,7 +1391,7 @@ constraints are imposed.}
 \label{fig:transport}
 \end{figure}
 
-Since Algorithm~\ref{alg:impl_build} works with matrices, we pose patch problem~\eqref{eq:recursive_patch} of a level-$k$
+Since Algorithm~\ref{alg:impl_build} acts on matrices, we pose patch problem~\eqref{eq:recursive_patch} of a level-$k$
 index~$i$ via index set
 $\mathcal{P}^{(k)}_i$ of its unknowns, the right-hand side
 $e_i$ of the constraint $C^{(k)} x = e_i$, the
@@ -1467,7 +1460,7 @@ $\mathcal{P}^{(k)}_{i'}$ and $e_{i'}$, and maps the local operator at~$i$
 to a positive multiple of the local operator at~$i'$.  The equivalence
 classes are the orbits of the group of admissible transformations acting
 on the local data up to a positive factor.  They refine the orbits of
-the group on $I^{(k)}$.  Below, ``orbit'' means such a class.  By
+the group on $I^{(k)}$.  By
 Proposition~\ref{prop:orbit_transport}, the row of $R^{(k)}$ at one index
 of an orbit is the row at another index with its columns relabelled.
 The work of the patch solves and the storage of $R^{(k)}$ are therefore
@@ -1475,7 +1468,7 @@ proportional to the number of orbits.  The proof of
 Proposition~\ref{prop:orbit_transport} uses only the restriction of the
 transformation to the two patches.  Two indices whose patches
 correspond under a lattice translation inside one element of the
-initial mesh therefore also share a solution, although the translation
+coarse mesh therefore also share a solution, although the translation
 is not a symmetry of the whole mesh.
 
 Patch problems on different levels can also share a solution.  The
@@ -1505,8 +1498,8 @@ $B^{(k+1)}_\rho$, so by Corollary~\ref{thm:localized_block_conditioning}
 CG from a zero initial guess reaches a relative residual
 $\tau_{\mathrm{build}}$ within
 $\tfrac12 \sqrt{\kappa_k} \ln(2\sqrt{\kappa_k}/\tau_{\mathrm{build}})$
-iterations, $\kappa_k := (1 + \beta^2)\, C_B^2 H^{-2}$; the count
-depends on the radii, the tolerances and~$N$ only through $\beta$.  The
+iterations, $\kappa_k := (1 + \beta^2)\, C_B^2 H^{-2}$. The iteration count's
+dependence on the radii, the tolerances and~$N$ lies in the error term $\beta$ inflating the codnition number of the system. The
 build tolerance controls the patch tolerance $\tau_k$ of
 Theorem~\ref{prop:precond_conditioning}: a relative residual
 $\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
@@ -1636,7 +1629,7 @@ residual, the coarse matrices are thresholded at $10^{-5}$, and the
 detail blocks are solved by CG to a relative residual of $10^{-6}$.
 
 \begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
-For simplicity, the experiments the measurement functionals $\mu^{(k)}_j$ of
+For simplicity, the measurement functionals $\mu^{(k)}_j$ of
 Section~\ref{sec:background} are the point values
 $v \mapsto v(x^{(k)}_j)$ at the nodes $x^{(k)}_j$ of the level-$k$ grid,
 so $C^{(k)}$ and $D^{(k)}$ are selections, and Kronecker products of
