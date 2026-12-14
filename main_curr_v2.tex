@@ -1195,16 +1195,13 @@ levels in the radii and the patch tolerances
 (Lemmas~\ref{lem:patch_error} and~\ref{lem:patch_cg}); unrolling it
 gives~\eqref{eq:beta_unrolled}.
 
+\subsection{Reduction to the change of basis}
+\label{sec:proof:reduction}
 Throughout this section, $\varphi_i$ denotes a member of the
 multiresolution basis~\eqref{eq:combined_basis}, $\tilde\varphi_{\rho,i}$ its
 computed counterpart, and $\delta_i := \tilde\varphi_{\rho,i} - \varphi_i$ the
 error; for the level-$k$ functions we write
-$\delta^{(k)}_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k)}_i$ and
-\begin{equation}\label{eq:eps_k_def}
-  \epsilon_k := \Bigl( \sum_{i=1}^{n_k} \|\delta^{(k)}_i\|_a^2 \Bigr)^{1/2},
-  \qquad \epsilon_q = 0,
-\end{equation}
-the aggregate level-$k$ error of \cite[Eq.~(16.113)]{Owhadi_Scovel_2019}.
+$\delta^{(k)}_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k)}_i$.
 We use the constants of Appendix~\ref{app:stability} in the following
 form: $\|D^{(k)}\|_2 \leq C_W$ and $\|A^{(k)}_{\mathrm{ex}}\|_2 \leq C_A H^{-2k}$ for
 every~$k$ \cite[Lemma~16.25, items 2 and 6]{Owhadi_Scovel_2019}, where
@@ -1244,7 +1241,9 @@ $\hat{w}_k$ gives
   = \sum_k \hat{w}_k^\top G_\rho\, \hat{w}_k
   = \sum_k \|(I + F_\rho)\, \hat{w}_k\|_{\mathcal{B}}^2 .
 \end{equation}
-\paragraph{Structure.}
+
+\subsection{Consequences of the measurement constraints}
+\label{sec:proof:constraints}
 By~\eqref{eq:measurement_matching}, for all radii and every $Z^{(k)}$,
 \begin{equation}\label{eq:own_level_data}
   \tilde\psi^{(k)}_{\rho,i} \in \mathcal{A}^{(k)}_{i},
@@ -1348,8 +1347,14 @@ gives $F_\rho(U_k) \subseteq U_{k+1}$, so $F_\rho^{\,q} = 0$, and the
 Neumann series of $(I+F_\rho)^{-1}$ terminates after $q$ terms.
 \end{proof}
 
-\paragraph{Errors.}
-The block norms $b_k$ are controlled by the aggregate level errors.
+\subsection{The localization error of each level}
+\label{sec:proof:errors}
+The block norms $b_k$ are controlled by the aggregate level-$k$ error
+of \cite[Eq.~(16.113)]{Owhadi_Scovel_2019},
+\begin{equation}\label{eq:eps_k_def}
+  \epsilon_k := \Bigl( \sum_{i=1}^{n_k} \|\delta^{(k)}_i\|_a^2 \Bigr)^{1/2},
+  \qquad \epsilon_q = 0.
+\end{equation}
 
 \begin{lemma}[Block error]\label{lem:slot_error}
 For $1 \leq k \leq q$, $b_k \leq C_W\, C_B^{1/2}\, H^{k-1}\, \epsilon_k$.
@@ -1436,6 +1441,8 @@ $\epsilon_k \leq \epsilon^\ast_k + \delta_k C_C c_n^{1/2} H^{-dk/2}
 $\delta_k$ bounds the coefficient of $\epsilon_{k+1}$ by~$\alpha$.
 \end{proof}
 
+\subsection{Proof of Theorem~\ref{prop:precond_conditioning}}
+\label{sec:proof:theorem}
 \begin{proof}[Proof of Theorem~\textup{\ref{prop:precond_conditioning}}]
 Positive definiteness of $\widetilde{K}_\rho^{-1}$ follows from the
 invertibility of $\Phi_\rho$ (Subsection~\ref{subsec:loc}) and of
@@ -1525,6 +1532,8 @@ is~\eqref{eq:kappa_bound} once the geometric sum is written in closed
 form.
 \end{proof}
 
+\subsection{Proofs of the corollaries}
+\label{sec:proof:corollaries}
 \begin{proof}[Proof of Corollary~\textup{\ref{cor:iteration_count}}]
 The contraction factor $2((\sqrt{\kappa}-1)/(\sqrt{\kappa}+1))^m$ is at
 most $2 e^{-2m/\sqrt{\kappa}}$, which is below $\varepsilon$ once
