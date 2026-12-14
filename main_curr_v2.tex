@@ -1766,13 +1766,12 @@ $3,2,\dots,2$.  The circle marks the default tolerance.}
 
 \subsection{Contrast}
 \label{sec:exp:robustness}
-Figure~\ref{fig:exp_contrast} shows the
-outer iteration count against the contrast at fixed~$N$,  For diffusion
-the count stays nearly constant between $10$ and $10^8$, with either
-treatment of the detail blocks.  For elasticity with CG on the detail
-blocks it grows slowly with the contrast.  With block-Jacobi on the
-detail blocks (Section~\ref{sec:exp:storage}) it rises sharply above a
-contrast of $10^5$.
+Figure~\ref{fig:exp_contrast} shows the outer iteration count against
+the contrast at fixed~$N$ and radii $4,3,3$.  For diffusion the count is
+constant between $10$ and $10^8$ with either treatment of the detail
+blocks.  For elasticity it rises slowly up to a contrast of $10^5$ and
+faster above it; with block-Jacobi on the detail blocks
+(Section~\ref{sec:exp:storage}) the rise above $10^5$ is steep.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
