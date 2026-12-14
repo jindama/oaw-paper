@@ -652,6 +652,23 @@ $(2\alpha\omega)^q$ and $(2\alpha H^{-1-d/2})^q$ in~\eqref{eq:beta_unrolled}
 powers of~$N$, so in general the bound on the condition number grows like a power
 of~$N$ 
 
+Figure~\ref{fig:bound_regimes} shows the three regimes in the plane of
+the number of levels and the radius.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/s3_regimes.pdf}
+\caption{Regimes of the bound~\eqref{eq:kappa_bound} in the plane of
+the number of levels $q$ and the radius $\rho$, with exact patch solves
+($\tau_k = 0$).  Above the curve $\beta = 1$ the bound is independent
+of~$N$; between $\beta = 1$ and $\beta = H^{-1}$ it grows polynomially
+in~$N$, more slowly than the condition number $N^{2/d}$ of the
+unpreconditioned system; below $\beta = H^{-1}$ it grows at least as
+fast.  By~\eqref{eq:beta_unrolled} the boundaries are the lines
+$\rho = \alpha\bigl[q\ln(2\alpha\omega) + 2\ln q + \ln(2C_1\alpha)\bigr]
+- \alpha\ln\beta$; the constants are illustrative.}
+\label{fig:bound_regimes}
+\end{figure}
+
 The following corollary bounds the condition number penalty due to solving block-diagonal system inexactly when applying the preconditioner:
 
 \begin{corollary}[Approximate application]\label{cor:apply_factor}
