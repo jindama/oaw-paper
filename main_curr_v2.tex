@@ -479,9 +479,11 @@ satisfies the level-$k$ measurement constraints.}
 \end{figure}
 \fi
 
-\section{Conditioning of the preconditioned system}
+\section{Main results}
 \label{sec:results}
 \label{sec:main_bounds}
+\subsection{Conditioning of the preconditioned system}
+\label{sec:results:conditioning}
 
 % CLAIMS:
 % 1. For the hierarchy as built, at any radii, patch tolerances and depth,
@@ -584,23 +586,6 @@ factor~$\varepsilon$.  Then
   \,\ln\!\left(\frac{2}{\varepsilon}\right).
 \end{equation}
 \end{corollary}
-One CG iteration requires inversion of the diagonal blocks of $\mathcal{B}_{\rho}$, the cost of which is controlled by a $\beta$-dependent multiplicative perturbation on the cost of inverting the diagonal blocks of $\mathcal{B}$.
-\begin{corollary}[Localized block conditioning]\label{thm:localized_block_conditioning}
-Under the hypotheses of Theorem~\ref{prop:precond_conditioning}, for
-every block $1 \leq k \leq q$,
-\begin{equation}\label{eq:localized_block_conditioning}
-  B^{(k)} \;\preceq\; B^{(k)}_\rho \;\preceq\; (1 + b_k^2)\, B^{(k)},
-  \qquad\text{hence}\qquad
-  \kappa\bigl(B^{(k)}_\rho\bigr)
-  \;\leq\; (1+\beta^2)\, C_B^2\, H^{-2}.
-\end{equation}
-The level-$k$ patch systems are principal submatrices of
-$B^{(k+1)}_\rho$ and satisfy the same bound.
-\end{corollary}
-
-\noindent A CG solve of a block or a patch system to relative energy
-error~$\tau$ therefore takes at most
-$\tfrac12 (1+\beta^2)^{1/2} C_B H^{-1} \ln(2/\tau)$ iterations. This implies a sufficient condition for mesh-independent convergence.
 
 \begin{corollary}[Radii and patch iterations for fixed $\kappa$]\label{cor:asymptotic}
 Assume the hypotheses of Theorem~\ref{prop:precond_conditioning}, with
@@ -654,6 +639,52 @@ $\rho = \alpha\bigl[q\ln(2\alpha\omega) + 2\ln q + \ln(2C_1\alpha)\bigr]
 \label{fig:bound_regimes}
 \end{figure}
 
+\begin{remark}[Perturbed Operators]
+We further observe that if $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
+$\mathcal{V}^{(q)}$ and $M_0$ is a SPD
+preconditioner built from the hierarchy of~$a_0$, then
+$\kappa(M_0 K_1) \leq (c_2/c_1)\, \kappa(M_0 K_0)$, since $M_0 K_1$ is
+similar to $M_0^{1/2} K_1 M_0^{1/2}$, whose Rayleigh quotients lie
+between $c_1$ and $c_2$ times those of $M_0^{1/2} K_0 M_0^{1/2}$.  For
+the systems $A(\Delta t) = M + \Delta t\, K$ of an implicit time
+integrator, with $M$ SPD and $K$ symmetric
+positive semidefinite, a hierarchy built for $A(\Delta t_0)$ gives
+\begin{equation}\label{eq:timestep_bound}
+  \kappa\bigl(M_0 A(\Delta t)\bigr)
+  \;\leq\; \max\Bigl\{ \frac{\Delta t}{\Delta t_0},\, \frac{\Delta t_0}{\Delta t} \Bigr\}\,
+    \kappa\bigl(M_0 A(\Delta t_0)\bigr),
+  \qquad \Delta t > 0 ,
+\end{equation}
+because $A(\Delta t)$ lies between $A(\Delta t_0)$ and
+$(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order. This is addresses a limitation discussed in the time-integration work of Owhadi and Zhang \cite{owhadi_tpde}, namely that applying the approximate inverse to a time-marching scheme with variable time-steps $\{\Delta t_j\}_{j=1}^{m}$ requires a separate factorization for each $j$. The preconditioner, by contrast, need only be re-constructed when the time-step refinement exceeds an acceptable cost threshold.
+\end{remark}
+
+\subsection{Cost of the preconditioner}
+\label{sec:results:cost}
+Section~\ref{sec:results:conditioning} bounds the number of outer
+iterations.  We now bound the cost of each iteration, in arithmetic
+operations and in stored matrix entries, and the increase in the
+condition number when the inner solves are replaced by cheaper
+approximations.
+One CG iteration requires inversion of the diagonal blocks of $\mathcal{B}_{\rho}$, the cost of which is controlled by a $\beta$-dependent multiplicative perturbation on the cost of inverting the diagonal blocks of $\mathcal{B}$.
+\begin{corollary}[Localized block conditioning]\label{thm:localized_block_conditioning}
+Under the hypotheses of Theorem~\ref{prop:precond_conditioning}, for
+every block $1 \leq k \leq q$,
+\begin{equation}\label{eq:localized_block_conditioning}
+  B^{(k)} \;\preceq\; B^{(k)}_\rho \;\preceq\; (1 + b_k^2)\, B^{(k)},
+  \qquad\text{hence}\qquad
+  \kappa\bigl(B^{(k)}_\rho\bigr)
+  \;\leq\; (1+\beta^2)\, C_B^2\, H^{-2}.
+\end{equation}
+The level-$k$ patch systems are principal submatrices of
+$B^{(k+1)}_\rho$ and satisfy the same bound.
+\end{corollary}
+
+\noindent A CG solve of a block or a patch system to relative energy
+error~$\tau$ therefore takes at most
+$\tfrac12 (1+\beta^2)^{1/2} C_B H^{-1} \ln(2/\tau)$ iterations.
+
+
 The following corollary bounds the condition number penalty due to solving block-diagonal system inexactly when applying the preconditioner:
 
 \begin{corollary}[Approximate application]\label{cor:apply_factor}
@@ -691,25 +722,6 @@ We emphasize that this is the additional error incurred from approximating the \
 second on the coefficient through $C_B$; the bound is uniform in~$N$ in
 either case.
 
-\begin{remark}[Perturbed Operators]
-We further observe that if $c_1\, a_0(v,v) \leq a_1(v,v) \leq c_2\, a_0(v,v)$ on
-$\mathcal{V}^{(q)}$ and $M_0$ is a SPD
-preconditioner built from the hierarchy of~$a_0$, then
-$\kappa(M_0 K_1) \leq (c_2/c_1)\, \kappa(M_0 K_0)$, since $M_0 K_1$ is
-similar to $M_0^{1/2} K_1 M_0^{1/2}$, whose Rayleigh quotients lie
-between $c_1$ and $c_2$ times those of $M_0^{1/2} K_0 M_0^{1/2}$.  For
-the systems $A(\Delta t) = M + \Delta t\, K$ of an implicit time
-integrator, with $M$ SPD and $K$ symmetric
-positive semidefinite, a hierarchy built for $A(\Delta t_0)$ gives
-\begin{equation}\label{eq:timestep_bound}
-  \kappa\bigl(M_0 A(\Delta t)\bigr)
-  \;\leq\; \max\Bigl\{ \frac{\Delta t}{\Delta t_0},\, \frac{\Delta t_0}{\Delta t} \Bigr\}\,
-    \kappa\bigl(M_0 A(\Delta t_0)\bigr),
-  \qquad \Delta t > 0 ,
-\end{equation}
-because $A(\Delta t)$ lies between $A(\Delta t_0)$ and
-$(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order. This is addresses a limitation discussed in the time-integration work of Owhadi and Zhang \cite{owhadi_tpde}, namely that applying the approximate inverse to a time-marching scheme with variable time-steps $\{\Delta t_j\}_{j=1}^{m}$ requires a separate factorization for each $j$. The preconditioner, by contrast, need only be re-constructed when the time-step refinement exceeds an acceptable cost threshold.
-\end{remark}
 
 \begin{remark}[Thresholding]\label{rem:inexact}
 In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
@@ -741,6 +753,29 @@ gives $\beta_{\mathrm{os}} \leq \tfrac12$, and
 hence~\eqref{eq:kappa_bound} at $\beta = \tfrac12$. The algorithm we use does
 not compute this basis, opting for the recursive construction given by \eqref{eq:recursive_patch}.
 \end{remark}
+
+\begin{proposition}[Cost]\label{prop:cost_main}
+Let the patch systems of the build and the detail blocks of the
+application be solved by CG to relative residuals $\tau_{\mathrm{build}}$
+and~$\tau$, and let $\kappa_B := (1+\beta^2)\,C_B^2 H^{-2}$ be the
+bound~\eqref{eq:localized_block_conditioning} on their condition
+numbers.  The build performs
+\[
+  \lesssim\; N \rho^{2d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau_{\mathrm{build}})\bigr)
+\]
+operations and stores $\lesssim N\rho^d$ values, and one application
+performs
+\[
+  \lesssim\; N \rho^{d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau)\bigr)
+\]
+operations.  Reaching a relative energy-norm error $\varepsilon$ thus
+costs one build and the $k(\varepsilon)$ applications of
+Corollary~\ref{cor:iteration_count}.  Under block-Jacobi scaling the
+detail blocks are stored by their node-block diagonals and an
+application performs $\lesssim N\rho^d$ operations, with
+$k(\varepsilon)$ from Corollary~\ref{cor:apply_factor}.
+\end{proposition}
+
 \section{Proofs of the conditioning bounds}
 \label{sec:preconditioner}
 \label{sec:proof_conditioning}
