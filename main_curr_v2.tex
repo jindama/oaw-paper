@@ -103,57 +103,102 @@ positive definite (SPD) linear system
   Ku = g .
 \end{equation}
 
-Large systems of this kind are typically solved by the preconditioned conjugate
-gradient method (CG).  With nodal bases on a quasi-uniform mesh, the condition number $\kappa(K)$ grows as
-$N^{2/d}$~\cite{ErnGuermond2004}, making preconditioners essential for convergence at scale.  Multigrid preconditioners achieve
-near-linear cost with an optimal choice of coarse spaces, but
-computing those coarse spaces is itself often superlinear, since the required restriction and prolongation matrices are in general dense ~\cite{brannick2019role}.
-Practical implementations therefore use heuristic coarse spaces, such as smoothed
+Large systems of this kind are solved by the preconditioned conjugate
+gradient method (CG).  With nodal bases on a quasi-uniform mesh the
+condition number $\kappa(K)$ grows as $N^{2/d}$~\cite{ErnGuermond2004},
+and whether the iteration count stays bounded as $N$ grows is decided
+by the preconditioner.  Multigrid preconditioners with optimal coarse
+spaces have this property, but the optimal spaces are
+intractable~\cite{brannick2019role}, and in practice they are replaced
+by heuristic coarse spaces, such as smoothed
 aggregation~\cite{saad2003iterative} or energy minimization under an
-imposed sparsity pattern~\cite{Wan1998EnergyMinimizing}.  Choosing these
-spaces often requires problem-specific parameter tuning, particularly for
-coefficients that vary over many length scales and orders of
-magnitude.
+imposed sparsity pattern~\cite{Wan1998EnergyMinimizing}.  The
+convergence of these heuristics is not guaranteed for $L^\infty$
+coefficients, and on coefficients that vary over many length scales and
+orders of magnitude they require tuning and can fail.
 
 The operator-adapted wavelet (OAW) factorization of Owhadi and
-Scovel~\cite{owhadi2017,Owhadi_Scovel_2019} applies the aforementioned energy minimization recursively to construct a basis $\{\varphi_i\}_{i=1}^{N}$ inducing an $a$-orthogonal decomposition $\mathcal{V}^{(q)} = \mathcal{V}^{(1)} \oplus_a \mathcal{W}^{(1)}\oplus_a \cdots \oplus_a \mathcal{W}^{(q-1)}$, with the integers $k$ corresponding to coarse meshes with mesh widths $h_k$. In this basis, $K$ is block diagonal
-with one block per scale, and every block is well conditioned uniformly
-in~$N$, so applying $K^{-1}$ amounts to a change of basis and one well-conditioned solve per scale. Dense matrices can be avoided because the basis functions decay
-exponentially in space, so each is well approximated by a function supported on a patch,
-a neighborhood of radius $\rho h_k$ for some $\rho \geq 1$.  This approximation yields an approximate
-factorization of $K^{-1}$ whose factors are sparse, with an accuracy
-bound that holds for $L^\infty$ coefficients: the energy-norm error of
-the resulting solution is at most $\varepsilon$ once
-$\rho \propto \ln(N/\varepsilon)$.
-Improving the solution accuracy or perturbing the operator $a$ thus requires recomputing the factorization.
+Scovel~\cite{owhadi2017,Owhadi_Scovel_2019} applies energy minimization
+recursively and constructs a basis $\{\varphi_i\}_{i=1}^{N}$ inducing an
+$a$-orthogonal decomposition
+$\mathcal{V}^{(q)} = \mathcal{V}^{(1)} \oplus_a \mathcal{W}^{(1)}\oplus_a
+\cdots \oplus_a \mathcal{W}^{(q-1)}$, where the integer $k$ indexes
+coarse meshes of width $h_k$.  In this basis $K$ is block diagonal with
+one block per scale~$k$, and every block is well conditioned uniformly
+in~$N$.  The coarse spaces $\mathcal{V}^{(k)}$ are the optimal ones in
+the $a$-orthogonal sense that multigrid convergence requires, and
+applying $K^{-1}$ amounts to a change of basis and one well-conditioned
+solve per scale.  The basis functions are dense, but they decay
+exponentially in space, so each is well approximated by a function
+supported on a patch, a neighborhood of radius $\rho h_k$ for some
+$\rho \geq 1$.  The localized basis gives a sparse approximate inverse
+whose energy-norm error and block conditioning are those of the exact
+decomposition up to perturbations that decay exponentially in~$\rho$.
+Namely, the error of the resulting solution is at most $\varepsilon$
+provided $\rho \propto \ln(N/\varepsilon)$, a result that does not
+depend on the regularity of the PDE coefficients.
 
-Owhadi~\cite{owhadi2017} notes that the factorization may serve instead
-as a preconditioner, though that work does not pursue the idea further.
-% [PLACEHOLDER: one sentence here on the memory of existing OAW
-% implementations, and the sizes they reach; the claim waits for a
-% measurement.]
+Despite these properties, scaling the factorization to large problems
+has remained difficult.  As a direct approximate inverse it requires
+$\rho$ to grow with $N$ and with $1/\varepsilon$, and high-accuracy
+solves of large problems become prohibitive.  Further, a change of
+accuracy or a perturbation of the operator requires repeating the
+factorization step.  This is particularly limiting in
+time-stepping~\cite{owhadi_tpde,chen2021}, where the factorization must
+be rebuilt whenever the step size changes or the accumulated error
+exceeds the tolerance.  While the asymptotic cost of the factorization
+is nominally quasi-linear, when it is carried out in general sparse
+formats the intermediate workspaces rapidly dominate the memory
+footprint at even moderate problem sizes in three dimensions.
+
+Owhadi~\cite[p.~47]{owhadi2017} writes that it is natural to expect the
+cost of the factorization to be smaller when it is used as a
+preconditioner, but restricts the analysis to the direct solver.  We
+perform the analysis that confirms and quantifies this expectation.  In
+Theorem~\ref{prop:precond_conditioning} we bound the condition number of
+the preconditioned system in terms of the patch radii, the accuracy to
+which the local problems on the patches are solved, and the number of
+levels, so the radii and the local accuracy needed for a given
+iteration count are known.  In particular, with radii and local
+iteration counts proportional to $\ln N$, the condition number is
+bounded by any prescribed $\kappa^\ast$ independently of~$N$
+(Corollary~\ref{cor:asymptotic}).  The factorization does not depend on
+the target accuracy, so the iteration count for an accuracy
+$\varepsilon$ is given by the standard bound for CG in terms of
+$\kappa^\ast$.  The same factorization may be used to precondition any
+spectrally equivalent operator, with the condition number increased by
+at most the ratio of the equivalence constants
+(Section~\ref{sec:main_bounds}).  We also bound the growth of the
+condition number when the block systems are solved approximately
+(Corollary~\ref{cor:apply_factor}), with block-Jacobi scaling as a
+special case.
+
+The second part of the paper is a construction of the factorization
+whose peak memory is a small multiple of the stored preconditioner.
+The nesting of the meshes determines in advance the sparsity pattern of
+each matrix in the hierarchy, so these matrices are assembled directly,
+without index arrays or intermediate products.  In many problems of
+practical interest the local problems at different locations on the
+mesh have the same solution up to a symmetry of the mesh and the
+coefficient, and solving each of them separately repeats the same work
+many times.  We partition the local problems into equivalence classes
+under these symmetries and solve one problem per class.  With this
+construction we reach problem sizes that are out of reach in general
+sparse formats (Section~\ref{sec:implementation}).
+
+We measure the preconditioner on three-dimensional diffusion and linear
+elasticity problems on one GPU (Section~\ref{sec:experiments}).  The
+iteration count depends on the problem size, the radii, the local
+accuracy and the contrast as the bound describes.  Problems with more
+than $10^7$ unknowns are solved on one device, five to fifteen times
+the largest size that can be built in general sparse formats.  On a
+porous medium from micro-CT imaging, a physical coefficient of high
+contrast, the heuristic multigrid solvers stagnate and the OAW
+preconditioner converges; on easier problems the heuristic solvers are
+faster.
 % BP: related work beyond the OAW line (robust multigrid and domain
 %     decomposition for heterogeneous coefficients; hierarchical
 %     factorizations) -- content TODO.
-We prove a bound on the condition number of the system preconditioned by
-an approximate OAW factorization as a function of the approximation
-parameters (Theorem~\ref{prop:precond_conditioning}).  Patch radii
-proportional to $\ln N$ suffice to bound the condition number
-independently of~$N$ (Corollary~\ref{cor:asymptotic}), though we also
-quantify the~$N$-dependence of the bound's degradation for constant patch radii.
-We also quantify the degradation incurred by replacing the diagonal
-block solves in the preconditioner by block-Jacobi scaling
-(Corollary~\ref{cor:apply_factor}).  Because the factorization functions
-as a preconditioner rather than a direct inverse, a hierarchy built for
-one operator also accelerates inversion of a perturbed system
-(Section~\ref{sec:main_bounds}).  We give a
-construction of the factorization that takes advantage of fixed sparsity
-patterns and symmetries in the problem to avoid index storage and
-control memory growth in 3D problems with scalar and vector degrees of
-freedom (Section~\ref{sec:implementation}), and we measure it on
-three-dimensional diffusion and linear elasticity problems on one GPU,
-against a direct implementation of the same algorithm with library
-sparse kernels (Section~\ref{sec:experiments}).
 
 The key technical observation underlying our estimates is that both the
 exact and approximate basis functions satisfy the same set of linear
