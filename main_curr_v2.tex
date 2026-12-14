@@ -660,12 +660,8 @@ $(\Delta t/\Delta t_0) A(\Delta t_0)$ in the Loewner order. This is addresses a 
 \end{remark}
 
 \subsection{Cost of the preconditioner}
-\label{sec:results:cost}
-Section~\ref{sec:results:conditioning} bounds the number of outer
-iterations.  We now bound the cost of each iteration, in arithmetic
-operations and in stored matrix entries, and the increase in the
-condition number when the inner solves are replaced by cheaper
-approximations.
+\label{sec:results:cost} We now bound the cost of each iteration arithmetic operations and in stored matrix entries, as well as the increase in the condition number when the inner block solves are replaced by cheaper approximations.
+
 One CG iteration requires inversion of the diagonal blocks of $\mathcal{B}_{\rho}$, the cost of which is controlled by a $\beta$-dependent multiplicative perturbation on the cost of inverting the diagonal blocks of $\mathcal{B}$.
 \begin{corollary}[Localized block conditioning]\label{thm:localized_block_conditioning}
 Under the hypotheses of Theorem~\ref{prop:precond_conditioning}, for
@@ -718,10 +714,7 @@ In particular:
     the constant $c_\star$ of Proposition~\ref{prop:stencil_width}.
 \end{enumerate}
 \end{corollary}
-We emphasize that this is the additional error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy when memory is a limiting factor, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.  The block solves by CG used in Section~\ref{sec:experiments} are not a fixed operator and are not covered by the corollary; they approximate case (i). The first term of the minimum depends on the radius alone and the
-second on the coefficient through $C_B$; the bound is uniform in~$N$ in
-either case.
-
+We emphasize that this is the additional error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy when memory is a limiting factor, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.
 
 \begin{remark}[Thresholding]\label{rem:inexact}
 In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
@@ -734,9 +727,9 @@ with $\Gamma \leq (1+\theta')/(1-\theta')$.
 
 \begin{remark}[The non-recursive basis]\label{rem:oneshot}
 If each level's local problem is posed over the full trial space
-$\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$, instead of
+$\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$ (Appendix~\ref{app:oneshot}), instead of
 over the computed functions of level $k+1$, the localization errors
-of the levels no longer compound.  The argument of
+of distinct levels no longer interact.  The argument of
 Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
 \begin{equation}\label{eq:beta}
   \beta_{\mathrm{os}} \;:=\; C_\beta\, H^{-1} \rho^{d/2} \sqrt{q}\;
@@ -744,8 +737,7 @@ Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
 \end{equation}
 where $\ell$ is the decay length of the basis functions in level-$k$
 mesh units depends
-only on $C_B$, $d$, $\ell$ and the mesh regularity
-(Appendix~\ref{app:oneshot}), so that
+only on $C_B$, $d$, $\ell$ and the mesh regularity, so that
 \begin{equation}\label{eq:rho_iter}
   \rho \;\geq\; 2\ell\ln\ln N + C\ell
 \end{equation}
@@ -757,7 +749,7 @@ not compute this basis, opting for the recursive construction given by \eqref{eq
 \begin{proposition}[Cost]\label{prop:cost_main}
 Let the patch systems of the build and the detail blocks of the
 application be solved by CG to relative residuals $\tau_{\mathrm{build}}$
-and~$\tau$, and let $\kappa_B := (1+\beta^2)\,C_B^2 H^{-2}$ be the
+and~$\tau$, respectively, and let $\kappa_B := (1+\beta^2)\,C_B^2 H^{-2}$ be the
 bound~\eqref{eq:localized_block_conditioning} on their condition
 numbers.  The build performs
 \[
@@ -770,10 +762,7 @@ performs
 \]
 operations.  Reaching a relative energy-norm error $\varepsilon$ thus
 costs one build and the $k(\varepsilon)$ applications of
-Corollary~\ref{cor:iteration_count}.  Under block-Jacobi scaling the
-detail blocks are stored by their node-block diagonals and an
-application performs $\lesssim N\rho^d$ operations, with
-$k(\varepsilon)$ from Corollary~\ref{cor:apply_factor}.
+Corollary~\ref{cor:iteration_count}.
 \end{proposition}
 
 \section{The construction}
@@ -785,8 +774,7 @@ recursion of Budninskiy et al.~\cite{budni2019}, and
 Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
 The cost of the two algorithms depends on the sparsity of the matrices
 that the build produces and on the equivalence of patch problems under
-symmetries of the mesh and the coefficient.  We treat these in turn and
-then count the operations.
+symmetries of the mesh and the coefficient.
 
 \begin{algorithm}[t]
 \caption{Build}
