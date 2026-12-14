@@ -768,13 +768,14 @@ Corollary~\ref{cor:iteration_count}.
 \section{The construction}
 \label{sec:implementation}
 
-Algorithm~\ref{alg:impl_build} computes the factors $R^{(k)}$
-of~\eqref{eq:R_structure} recursively from fine to coarse grids, in the
-recursion of Budninskiy et al.~\cite{budni2019}, and
-Algorithm~\ref{alg:impl_apply} applies~\eqref{eq:preconditioner}.
-The cost of the two algorithms depends on the sparsity of the matrices
-that the build produces and on the equivalence of patch problems under
-symmetries of the mesh and the coefficient.
+The factors $R^{(k)}$  of~\eqref{eq:R_structure} may be computed recursively 
+via Algorithm~\ref{alg:impl_build}. This is similar
+to the recursion of Budninskiy et al.~\cite{budni2019}, though only the $R^{(k)}$
+diagonal blocks of $\mathcal{B}_{\rho}$ are retained here. Application of the
+resulting preconditioner~\eqref{eq:preconditioner} is carried out via Algorithm~\ref{alg:impl_apply}.
+We modify the manner in which the steps of Algorithm~\ref{alg:impl_build} are carried out to better match
+the recursive structure of the algorithm and control peak and accumulated memory.
+
 
 \begin{algorithm}[t]
 \caption{Build}
@@ -785,7 +786,7 @@ Set $A^{(q)}_\rho := K$.\\[2pt]
 \textbf{for} $k = q-1, \ldots, 1$:
 \begin{enumerate}
   \item[1.] $B^{(k+1)}_\rho \gets D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$
-    (its nodal diagonal blocks only, under the block-Jacobi policy).
+    (its block diagonal only, under the block-Jacobi policy).
   \item[2.] \textbf{for} each $i$, one per equivalence class
     (Subsection~\ref{sec:symmetry}):
     $[B^{(k+1)}_\rho]_{J^{(k)}_i}\, z_i =
@@ -818,7 +819,12 @@ tolerance $\tau_{\mathrm{apply}}$.
 \end{enumerate}
 \textbf{Output:} $\hat{u}_\rho = t^{(q)}$.
 \end{algorithm}
-\subsection{Index-free Storage and Memory-tight Coarsening}\label{sec:indices}
+
+\subsection{Sparsity and positions}\label{sec:indices}
+The sparsity patterns of the matrices of Algorithm~\ref{alg:impl_build}
+are fixed by the index sets, the radii and~$H$, so they need no
+symbolic pass. Further, if the grid is such that node positions follow from the index labels
+no column indices need be stored.
 
 \begin{proposition}[Sparsity and locality]\label{prop:stencil_width}
 Let $1 \leq k < q$.  Row~$i$ of $R^{(k)}$ is supported in
@@ -866,24 +872,10 @@ Summing the reaches over the levels gives a geometric series with
 ratio~$H$ and total $C_H\, \rho\, h_k + c_\star h_k$.
 \end{proof}
 
-Every matrix in Algorithm~\ref{alg:impl_build} therefore has a sparsity
-pattern fixed by the index sets, the radii and~$H$, with
-$\lesssim \rho^d$ entries per row.  A general sparse-matrix product finds
-the pattern of its result in a symbolic pass, or allocates storage for
-the product of its factors' row lengths, which at the coarse levels is
-many times the number of nonzero entries.  Here each entry is written
-directly to its final position in a pattern allocated in advance, and no
-intermediate matrix is formed (Figure~\ref{fig:coarsen}).
-
-On a uniform grid, positions are differences of grid indices.  An
-unstructured quasi-uniform mesh reduces to this case; the level-$k$
-nodes are at least $c_0 h_k$ apart, so a Cartesian lattice of spacing
-below $c_0 h_k/\sqrt{d}$ holds at most one node per cell, and the same
-arithmetic runs on the lattice cells, while one bit per cell may mark the cells
-that hold a node.  With the nodes numbered according to an enumeration of the cells, the index of a
-node is the number of marked bits before its cell, and no column indices
-are stored.  On a strongly graded mesh, the required cartesian embedding mesh may be arbitrarily fine, and this is no longer efficient; such meshes violate the quasi-uniformity assumed in
-Section~\ref{sec:background} and lie outside the scope of this work.
+Every matrix in Algorithm~\ref{alg:impl_build} therefore has
+$\lesssim \rho^d$ entries per row, and each entry is written to its
+slot in a pattern allocated in advance (Figure~\ref{fig:coarsen}).
+Section~\ref{sec:structured} gives the positions on structured meshes.
 
 Unlike~\cite{budni2019,chen2021}, we do not form $\Phi_\rho$: a column of
 $\Phi_\rho$ at level~$k$ has $\lesssim \rho^d H^{-d(q-k)}$ entries and is
@@ -894,17 +886,84 @@ applied as a sequence of multiplications by them.
 \centering
 \includegraphics[width=\textwidth]{figures/s5_coarsen.pdf}
 \caption{Computing the coarse operator $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$.
-(a) With library sparse products: the transpose, the product
-$R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding,
-$\widetilde{A}^{(k)}_\rho$, are stored.  The transpose is stored because a
-row-by-row product reads rows of its second factor, here the columns
-of~$R^{(k)}$.  (b) In our construction each entry is the dot
-product of the window $w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$, held on chip
-for one coarse row at a time, with a row of $R^{(k)}$ over their overlap.
-The neighbors $j$ come from the grid, so neither the transpose nor
-$R^{(k)} A^{(k+1)}_\rho$ is stored.  Values are written to slots fixed in
-advance; only $j \leq i$ is computed, with thresholding of small entries.}
+(a) With general sparse products: the transpose, the product
+$R^{(k)} A^{(k+1)}_\rho$ and the product before thresholding are stored.
+(b). Each of this product is the dot product of the window
+$w = R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$ with a row of $R^{(k)}$ over their overlap.  
+Values may be written directly to slots fixed in advance. Posthoc thresholding of
+small entries may still be carried out, and only $j \leq i$ need be computed, since the 
+$A^{(k)}$, $B^{(k)}$ are symmetric.}
 \label{fig:coarsen}
+\end{figure}
+
+\subsection{Working memory of the build}\label{sec:working_memory}
+One level of Algorithm~\ref{alg:impl_build} produces $R^{(k)}$,
+$A^{(k)}_\rho$ and $B^{(k+1)}_\rho$ from $A^{(k+1)}_\rho$. %"working memory is what is stored beyond" is FALSE, working memory is the total
+By cellularity~\eqref{eq:cellularity}, inn step~1 each entry of 
+$B^{(k+1)}_\rho$ is a linear combination of entries of
+$A^{(k+1)}_\rho$ over the children of one parent node, and may be
+written directly to this slot.  In step~2 the patch system of index~$i$ 
+is the principal submatrix of $B^{(k+1)}_\rho$ on $J^{(k)}_i$, with $\lesssim \rho^{2d}$ entries by
+Proposition~\ref{prop:stencil_width}. It is read from $B^{(k+1)}_\rho$,
+solved, and released once $z_i$ is written; this can be performed in parallel 
+over a batch of size $b$.  In step~3 row~$i$ of $R^{(k)}$ is $z_i$ spread over the
+children of the parents in the patch, written to its slot.  In step~4
+the product $R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$ is formed one row at a
+time: row~$i$ is the product of the vector $R^{(k)}_{i,\cdot} A^{(k+1)}_\rho$,
+of $\lesssim \rho^d$ entries, with the rows of $R^{(k)}$ that overlap it
+(Figure~\ref{fig:coarsen}), and each row in progress holds one such
+vector.
+
+Carried out this way, working memory of one level is therefore at most $b\,\rho^{2d}$, at
+the patch solves.  With general sparse-matrix products it is at least
+$3\,n_k\rho^d$, at the coarsening product (Table~\ref{tab:working_memory}).
+The work is the same for every~$b$: the patch solves run in $n_k/b$
+rounds, so $b$ trades working memory for parallelism.
+
+\begin{table}[!htb]
+\centering
+\caption{One level of Algorithm~\ref{alg:impl_build}: entries written
+and working memory, up to constants, for batches of $b$ patch problems;
+in the last column the same step with general sparse-matrix products,
+$\widetilde{A}^{(k)}_\rho$ the product before thresholding.}
+\label{tab:working_memory}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Step & Output & Working memory & General sparse products \\
+\midrule
+1. $B^{(k+1)}_\rho = D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$ & $n_{k+1}\rho^d$ & none & $D^{(k)} A^{(k+1)}_\rho$: $n_{k+1}\rho^d$ \\
+2. patch solves & $n_k\rho^d$ & $b\,\rho^{2d}$ & $b\,\rho^{2d}$ \\
+3. $R^{(k)} = C^{(k)\dagger} + Z^{(k)} D^{(k)}$ & $n_k\rho^d$ & none & $Z^{(k)} D^{(k)}$: $n_k\rho^d$ \\
+4. $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$ & $n_k\rho^d$ & $b\,\rho^{d}$ & $R^{(k)} A^{(k+1)}_\rho$, $R^{(k)\top}$, $\widetilde{A}^{(k)}_\rho$: $3\,n_k\rho^d$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Algorithm~\ref{alg:impl_build} also does not need a whole level in
+memory at once.  Suppose we divide the domain into slabs; by
+Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
+$A^{(k)}_\rho$ for the indices in one slab depend only on the rows of
+$A^{(k+1)}_\rho$ in that slab and in a halo of width of order $w_k$
+around it, so the build runs steps~1--4 one slab at a time
+(Figure~\ref{fig:slabs}), releasing a row of $A^{(k+1)}_\rho$ as soon as
+no remaining slab's halo contains it.  The same idea underlies segmental
+refinement~\cite{brandt1994segmental,adams2016segmental}.  Slabs of
+successive levels can also be built concurrently: a slab of
+$A^{(k-1)}_\rho$ is built as soon as the rows of $A^{(k)}_\rho$ in it and
+its halo exist, so the build sweeps through the levels the way time
+skewing~\cite{wonnacott2002timeskewing} sweeps through the iterations of
+a stencil computation.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.36\textwidth]{figures/s5_slabs.pdf}
+\caption{One slab of the build.  Steps~1--4 of
+Algorithm~\ref{alg:impl_build} for the rows of $R^{(k)}$ and $A^{(k)}_\rho$
+over a slab (bottom) read only the rows of $A^{(k+1)}_\rho$ in the slab and
+its halo (top); rows behind the halo are no longer needed and are
+released.}
+\label{fig:slabs}
 \end{figure}
 
 \subsection{Symmetry and orbits}
@@ -1036,7 +1095,7 @@ $\rho\, n_k^{(d-1)/d}$ further orbits.  Periodic and piecewise-constant
 coefficients therefore give few orbits.  For a coefficient without such
 structure, the number of orbits can be as large as~$n_k$.
 
-\subsection{Cost}
+\subsection{Cost}\label{sec:cost}
 The level-$k$ patch systems are principal submatrices of
 $B^{(k+1)}_\rho$, so by Corollary~\ref{thm:localized_block_conditioning}
 CG from a zero initial guess reaches a relative residual
@@ -1091,52 +1150,38 @@ $\lesssim n_k \rho^d$ operations at level~$k$ and $\lesssim N \rho^d$ in
 all by the same series.
 \end{proof}
 
-\begin{remark}[Realization]\label{rem:realization}
-By Proposition~\ref{prop:stencil_width} the matrices of
-Algorithm~\ref{alg:impl_build} can be stored as in the stencil format of
-structured multigrid~\cite{hypre2006,dendy1982blackbox}: the values of
-row~$i$ in a fixed order of the neighborhood
+\subsection{Point measurements on structured meshes}
+\label{sec:structured}
+For point measurements on uniformly refined meshes, $C^{(k)}$ and
+$D^{(k)}$ are selections, so $B^{(k+1)}_\rho$ is a principal submatrix
+of $A^{(k+1)}_\rho$ and step~1 of Algorithm~\ref{alg:impl_build} copies
+entries.  Positions follow from the index labels: a level-$k$ index is
+an element of the initial mesh together with a local multi-index,
+inside an element positions are differences of multi-indices, and
+across element faces they come from a table of the faces of the initial
+mesh.  On a uniform grid they are differences of grid indices.  By
+Proposition~\ref{prop:stencil_width} the matrices of
+Algorithm~\ref{alg:impl_build} can then be stored as in the stencil
+format of structured multigrid~\cite{hypre2006,dendy1982blackbox}: the
+values of row~$i$ in a fixed order of the neighborhood
 $N^{(k)}_r(i) := \{ j \in I^{(k)} : d^{(k)}(i,j) \leq r \}$ with
 $r = w_k$, one bit per position marking the entries that survive
-thresholding, no column indices, and one stored row per orbit.  The
-format is available whenever the neighborhood and the positions within it
-can be computed from the index labels or the node coordinates.  Uniform
-refinement provides such a labelling.  A level-$k$ index is an element of
-the initial mesh together with a local multi-index.  Inside an element,
-positions are differences of multi-indices.  Across element faces, they
-come from a table of the faces of the initial mesh.  On an unstructured
-quasi-uniform mesh, the lattice cells described after
-Proposition~\ref{prop:stencil_width} give positions of the same kind,
-with one further bit per cell marking the cells that hold a node.
+thresholding, no column indices, and one stored row per orbit.  On a
+uniform grid the admissible transformations include the lattice
+translations and the $2^d d!$ rotations and reflections of the cube,
+which act on a stored row by signed permutations.
 
-We also note Algorithm~\ref{alg:impl_build} does not need a whole level in memory at
-once.  Divide the domain into slabs.  By
-Proposition~\ref{prop:stencil_width}, the rows of $R^{(k)}$ and
-$A^{(k)}_\rho$ for the indices in one slab depend only on the rows of
-$A^{(k+1)}_\rho$ in that slab and in a halo of width of order $w_k$ around it.
-The build therefore runs steps~1--4 one slab at a time
-(Figure~\ref{fig:slabs}).  A row of $A^{(k+1)}_\rho$ is released as soon as
-no remaining slab's halo contains it.  At any moment the build holds one
-slab of $A^{(k+1)}_\rho$, its halo and one batch of patch systems.  The same
-idea underlies segmental
-refinement~\cite{brandt1994segmental,adams2016segmental}.  Slabs of
-successive levels can also be built concurrently: a slab of
-$A^{(k-1)}_\rho$ is built as soon as the rows of $A^{(k)}_\rho$ in it and
-its halo exist, so the build sweeps through the levels the way time
-skewing~\cite{wonnacott2002timeskewing} sweeps through the iterations of
-a stencil computation.
-\end{remark}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.36\textwidth]{figures/s5_slabs.pdf}
-\caption{One slab of the build.  Steps~1--4 of
-Algorithm~\ref{alg:impl_build} for the rows of $R^{(k)}$ and $A^{(k)}_\rho$
-over a slab (bottom) read only the rows of $A^{(k+1)}_\rho$ in the slab and
-its halo (top); rows behind the halo are no longer needed and are
-released.}
-\label{fig:slabs}
-\end{figure}
+An unstructured quasi-uniform mesh reduces to this case.  The level-$k$
+nodes are at least $c_0 h_k$ apart, so a Cartesian lattice of spacing
+below $c_0 h_k/\sqrt{d}$ holds at most one node per cell, and the same
+arithmetic runs on the lattice cells, with one bit per cell marking the
+cells that hold a node.  With the nodes numbered according to an
+enumeration of the cells, the index of a node is the number of marked
+bits before its cell, and no column indices are stored.  On a strongly
+graded mesh the required Cartesian embedding mesh may be arbitrarily
+fine, and this is no longer efficient; such meshes violate the
+quasi-uniformity assumed in Section~\ref{sec:background} and lie outside
+the scope of this work.
 
 \section{Proofs of the conditioning bounds}
 \label{sec:preconditioner}
