@@ -1708,10 +1708,7 @@ $C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$ in units of $h_k$. What remains unverified
 the localization error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}, i.e. that
 the aggregate energy error of the localized basis functions at level~$k$
 is at most a fixed multiple of the error at level~$k+1$ plus a term
-exponentially small in the patch radius.  These lemmas supply the
-constants $\alpha$ and $\omega$ of Theorem~\ref{prop:precond_conditioning},
-and their proofs assume the conditions of Appendix~\ref{app:stability},
-which point values in three dimensions do not satisfy.
+exponentially small in the patch radius. 
 \end{remark}
 
 \subsection{Problem size}
@@ -1754,12 +1751,7 @@ Proposition~\ref{prop:cost}.}
 
 The patch tolerance enters Theorem~\ref{prop:precond_conditioning}
 through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, so the
-iteration count should stay constant up to large tolerances.
-Figure~\ref{fig:exp_tau} shows it constant from $10^{-7}$ to $10^{-3}$
-for both problems, with a rise of about ten percent at $10^{-2}$.  Over
-the same range the build time falls by about thirty percent for
-elasticity and fifteen percent for diffusion, whose patch solves take a
-smaller share of the build.
+iteration count should be relatively insensitive to $\tau_k$. This is confirmed by Figure~\ref{fig:exp_tau}, where varying $\tau_k$ between $10^{-7}$ to $10^{-2}$ has little impact on iteration counts, while build time falls by about thirty and fifteen percent for elasticity diffusion, respectively.
 % Data: results/paper_figs/s6_build_tol (oaw-precond feat/build-tol-port
 % 01bea91 = dev bee6b2b + the build_tol option), dev/s6_build_tol_fig.py.
 \begin{figure}[!htb]
@@ -1774,14 +1766,13 @@ $3,2,\dots,2$.  The circle marks the default tolerance.}
 
 \subsection{Contrast}
 \label{sec:exp:robustness}
-The constants of Theorem~\ref{prop:precond_conditioning} depend on the
-contrast of the coefficient.  Figure~\ref{fig:exp_contrast} shows the
-outer iteration count against the contrast at fixed~$N$.  For diffusion
+Figure~\ref{fig:exp_contrast} shows the
+outer iteration count against the contrast at fixed~$N$,  For diffusion
 the count stays nearly constant between $10$ and $10^8$, with either
 treatment of the detail blocks.  For elasticity with CG on the detail
 blocks it grows slowly with the contrast.  With block-Jacobi on the
 detail blocks (Section~\ref{sec:exp:storage}) it rises sharply above a
-contrast of $10^5$, which we cannot presently explain. It is worth noting that, although the block-jacobi iteration counts are roughly doubled, each iteration costs roughly a third of the wall time due to avoiding inner CG iterations.
+contrast of $10^5$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
