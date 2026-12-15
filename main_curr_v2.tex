@@ -1663,16 +1663,14 @@ diffusion with a checkerboard coefficient of values $1$ and $10^5$ and
 homogeneous Dirichlet conditions, and linear elasticity on a soft
 layer between two stiff ones, with a contrast of $10^5$ in the Young's
 modulus, clamped at the bottom face and loaded by a tangential traction
-on the top face.  Radii are listed from the finest level.  The fixed
-schedule is $3,2,\dots,2$ at every size.  The growing schedule is
-$q, q-1, \dots, 2$: the finest radius equals the number $q$ of levels,
-and the radius decreases by one per level.  Unless stated otherwise, the
-patch solves stop at a reduction of $10^{-6}$ in their preconditioned
-residual, the coarse matrices are thresholded at $10^{-5}$, and the
-detail blocks are solved by CG to a relative residual of $10^{-6}$.
+on the top face.  Radii are listed from the finest level.  
+%The fixed schedule is $3,2,\dots,2$ at every size.  The growing schedule is $q, q-1, \dots, 2$: the finest radius equals the number $q$ of levels, and the radius decreases by one per level.  
+Unless stated otherwise, the
+patch solves stop at a relative reduction of $10^{-6}$ in their preconditioned residual, coarse matrices are thresholded with $\theta = 10^{-5}$, and the
+detail blocks are solved by CG to a relative residual of $\tau = 10^{-6}$.
 
 \begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
-The measurements are the point values at the nodes of the level-$k$
+The measurements here are the point values at the nodes of the level-$k$
 grid, as in Section~\ref{sec:structured}; for vector-valued problems
 $C^{(k)}$ and $D^{(k)}$ are Kronecker products of selections with $I_p$
 ($p = d$ for elasticity).  The patch is the max-norm box of radius
@@ -1702,8 +1700,7 @@ grows with the number of levels; with radii proportional to the number
 of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).
 Figure~\ref{fig:exp_scaling} shows the outer iteration count against
 $N$ for both schedules.  With fixed radii it grows roughly like
-$N^{0.3}$; with the growing schedule it changes by a factor of about two
-over more than two orders of magnitude in~$N$.
+$N^{0.3}$; with the growing schedule it is essentially constant for $N$ up to $10^6$ or so, after which there is modest growth. We suspect this growth is due to the fact that the radii required for true mesh-independence at larger sizes are substantially larger than those which can be stored in practice.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
@@ -1770,12 +1767,11 @@ the sandwich (right), for both detail policies at radii $4,3,3$.}
 \label{sec:exp:rock}
 The rock sample of Figure~\ref{fig:exp_rock_medium} is a segmented
 micro-CT image of $96^3$ voxels from the Digital Porous Media
-Portal~\cite{DPMP2025}.  For simplicity we merge its phases into two,
+Portal~\cite{DPMP2025}. For simplicity we merge its phases into two,
 pore space and rock; a quarter of the volume is pore space.
-We solve linear elasticity on it with Young's modulus $1$ in the pores
-and the contrast in the rock.  For comparison we apply BoomerAMG and
-GAMG on the GPU and the smoothed aggregation solver of pyAMG on CPU to the same
-matrices, with the rigid-body modes supplied to each as near-null space.
+We model linear elasticity on it with Young's modulus $1$ in the pores
+and a fixed contrast in the rock. For comparison we apply BoomerAMG and
+GAMG on the GPU and the smoothed aggregation solver of pyAMG on CPU to the same matrices, with rigid-body modes supplied to each as near-null space.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_rock_medium.pdf}
@@ -1785,11 +1781,8 @@ orthogonal mid-plane sections, pores in black.}
 \end{figure}
 
 On the sample down-sampled to $3.5\times10^5$ unknowns
-(Figure~\ref{fig:exp_rock}), the multigrid solvers converge more slowly
-than the OAW preconditioner at contrast $10^4$ and stagnate at $10^6$;
-the OAW preconditioner converges at both contrasts, faster at larger
-radii.  At the full resolution of the sample, $2.7\times10^6$ unknowns
-(Figure~\ref{fig:exp_rock96}), GAMG runs out of memory during setup and
+(Figure~\ref{fig:exp_rock}), the multigrid solvers converge slowly
+(in iterations) at contrast $10^4$ and stagnate at $10^6$; the OAW preconditioner converges at both contrasts, with fewer iterations at larger radii.  At the full sample resolution, $2.7\times10^6$ unknowns (Figure~\ref{fig:exp_rock96}), GAMG runs out of memory during setup and
 the other two multigrid solvers reach the cap of $500$ iterations, while
 the OAW preconditioner converges at both contrasts.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
@@ -1870,22 +1863,8 @@ shows that it grows roughly linearly in $N$ for both problems and both
 schedules.
 
 Compressed storage keeps one row per class of equivalent patches
-(Section~\ref{sec:symmetry}).  With block-Jacobi on the detail blocks
-it reduces the stored hierarchy by a factor of nine for diffusion at
-$2.1\times10^6$ unknowns and thirty for elasticity at
-$2.7\times10^6$.
-
-Block-Jacobi on the detail blocks replaces the CG solve of each detail
-block by one multiplication with the inverse of its node-block diagonal,
-and stores the $n_{k+1}p^2$ values of that diagonal in place of the
-block.  The preconditioner is weaker, and at the contrast $10^5$ of the
-model problems the outer iteration count rises.  For diffusion it
-triples to quadruples at the smaller sizes and doubles at the largest,
-and with the growing schedule it stays below fifty at every size
-(Figure~\ref{fig:exp_memory_iterations}).  For elasticity it roughly
-doubles at fixed radii, and the run with $1.25\times10^7$ unknowns stops
-at the cap of $500$ iterations; with the growing schedule it triples at
-the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
+(Section~\ref{sec:symmetry}).  Combined with block-Jacobi, which stores only the $n_{k}p^2$ values of the diagonal of $B^{(k)}_{\rho}$,this reduces the stored hierarchy by a factor of nine for diffusion at $2.1\times10^6$ unknowns and thirty for elasticity at
+$2.7\times10^6$. The resulting preconditioner is weaker, with a noticeably degradation at contrast $10^5$. For diffusion it triples to quadruples at the smaller sizes and doubles at the largest, and with the growing schedule it stays below fifty at every size (Figure~\ref{fig:exp_memory_iterations}).  For elasticity it roughly doubles at fixed radii, and the run with $1.25\times10^7$ unknowns stops at the cap of $500$ iterations; with the growing schedule it triples at the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
 factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
