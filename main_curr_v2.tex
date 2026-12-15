@@ -1699,19 +1699,25 @@ unverified for point values.
 \label{sec:exp:scaling}
 With fixed radii the bound of Theorem~\ref{prop:precond_conditioning}
 grows with the number of levels; with radii proportional to the number
-of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).
-Figure~\ref{fig:exp_scaling} shows the outer iteration count against
-$N$ for both schedules.  With fixed radii it grows roughly like
-$N^{0.3}$; with the growing schedule it changes by a factor of about two
-over more than two orders of magnitude in~$N$.
+of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).  At
+fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
+bounds the build and one application by a multiple of~$N$.
+Figure~\ref{fig:exp_memory} shows the outer iteration count, the build
+time and the peak memory of the build against $N$ for both schedules.
+With fixed radii the iteration count grows roughly like $N^{0.3}$; with
+the growing schedule it changes by a factor of about two over more than
+two orders of magnitude in~$N$.  The build time and the peak memory
+grow roughly linearly at the larger sizes, and problems with more than
+$10^7$ unknowns fit on one device with either schedule.  At the largest
+sizes the growing schedule raises the build time by about an order of
+magnitude and the peak memory by a factor of two to three.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/s6_iterations_diffusion.pdf}\hfill
-\includegraphics[width=0.49\textwidth]{figures/s6_iterations_elasticity.pdf}
-\caption{Outer PCG iterations against the number of unknowns for
-diffusion (left) and elasticity (right), with fixed radii and with radii
-growing with the number of levels.}
-\label{fig:exp_scaling}
+\includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
+\caption{Outer PCG iterations, build time, stored hierarchy and peak
+memory against the number of unknowns, for both problems and both
+radius schedules.}
+\label{fig:exp_memory}
 \end{figure}
 
 \subsection{Radius and patch tolerance}
@@ -1862,10 +1868,11 @@ $10^6$ & OAW & $167$ & $661$ & $478$ & $30.5$ \\
 
 \subsection{Storage}
 \label{sec:exp:storage}
+\label{sec:exp:memory}
 The stored hierarchy consists of the factors $R^{(k)}$ and the detail
 blocks.  By Proposition~\ref{prop:cost} it holds $\lesssim N\rho^d$
 values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
-for a detail block.  The middle panel of Figure~\ref{fig:exp_memory}
+for a detail block.  The third panel of Figure~\ref{fig:exp_memory}
 shows that it grows roughly linearly in $N$ for both problems and both
 schedules.
 
@@ -1898,24 +1905,6 @@ equal~$N$.}
 \label{fig:exp_memory_iterations}
 \end{figure}
 
-\subsection{Cost and capacity}
-\label{sec:exp:memory}
-At fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
-bounds the build and one application by a multiple of~$N$.
-Figure~\ref{fig:exp_memory} shows the build time and the peak memory of
-the build against $N$.  Both grow roughly linearly at the larger sizes,
-and problems with more than $10^7$ unknowns fit on one device with
-either schedule.  At the largest sizes the growing schedule raises the
-build time by about an order of magnitude and the peak memory by a
-factor of two to three.
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
-\caption{Build time, stored hierarchy and peak memory against the number
-of unknowns, for both problems and both radius schedules.}
-\label{fig:exp_memory}
-\end{figure}
-
 The construction of Section~\ref{sec:implementation} derives positions
 from the structure of the hierarchy and stores one row per class of
 equivalent patches.  A generic construction of the same algorithm
@@ -1942,6 +1931,7 @@ of its sparse format for elasticity at $2.7\times10^6$; at larger sizes
 the construction of Section~\ref{sec:implementation} is shown alone.}
 \label{fig:exp_baseline}
 \end{figure}
+
 
 \iffalse
 \subsection{Reuse across time steps}
