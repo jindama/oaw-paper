@@ -1879,22 +1879,22 @@ Block-Jacobi on the detail blocks replaces the CG solve of each detail
 block by one multiplication with the inverse of its node-block diagonal,
 and stores the $n_{k+1}p^2$ values of that diagonal in place of the
 block.  The preconditioner is weaker, and at the contrast $10^5$ of the
-model problems the outer iteration count rises.  For diffusion it
-triples to quadruples at the smaller sizes and doubles at the largest,
-and with the growing schedule it stays below fifty at every size
-(Figure~\ref{fig:exp_memory_iterations}).  For elasticity it roughly
-doubles at fixed radii, and the run with $1.25\times10^7$ unknowns stops
-at the cap of $500$ iterations; with the growing schedule it triples at
-the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
+model problems the outer iteration count rises.
+Figure~\ref{fig:exp_memory_iterations} shows the trade for diffusion
+with the growing schedule: the stored hierarchy falls by about half,
+and the iteration count rises by a factor between three and four at
+the smaller sizes and three at the largest, staying below fifty at
+every size.  For elasticity with the growing schedule it triples at the
+larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
 factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
-\caption{Outer PCG iterations against the stored hierarchy for radii
-$3,2,\dots,2$ and for radii growing with the number of levels, on the
-checkerboard coefficient, with Jacobi on the detail blocks (left) and
-with CG block solves (right).  Each point is one run, labelled by~$N$;
-grey segments join the two schedules at equal~$N$.}
+\caption{Outer PCG iterations against the stored hierarchy for the
+checkerboard coefficient with radii growing with the number of levels,
+with CG block solves and with Jacobi on the detail blocks.  Each point
+is one run, labelled by~$N$; grey segments join the two policies at
+equal~$N$.}
 \label{fig:exp_memory_iterations}
 \end{figure}
 
