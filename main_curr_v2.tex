@@ -1653,14 +1653,6 @@ in~\eqref{eq:cg_iter_bound}.
 
 We compare measurements with the statements of
 Sections~\ref{sec:main_bounds} and~\ref{sec:implementation}.
-Sections~\ref{sec:exp:scaling}--\ref{sec:exp:robustness} follow the
-outer iteration count as the problem size, the radii, the patch
-tolerance and the contrast vary.  Section~\ref{sec:exp:rock} treats a
-porous medium on which algebraic multigrid stagnates.
-Sections~\ref{sec:exp:storage} and~\ref{sec:exp:memory} concern the
-stored hierarchy and the build: their growth with $N$, the effect of the
-structure of Section~\ref{sec:implementation}, and the problem sizes it
-reaches.
 
 The problems are posed on the unit cube, discretized by trilinear
 hexahedra on uniformly refined meshes, and solved by PCG with the OAW
@@ -1680,35 +1672,27 @@ residual, the coarse matrices are thresholded at $10^{-5}$, and the
 detail blocks are solved by CG to a relative residual of $10^{-6}$.
 
 \begin{remark}[Point measurements in three dimensions]\label{rem:point_meas}
-For simplicity, the measurement functionals $\mu^{(k)}_j$ of
-Section~\ref{sec:background} are the point values
-$v \mapsto v(x^{(k)}_j)$ at the nodes $x^{(k)}_j$ of the level-$k$ grid,
-so $C^{(k)}$ and $D^{(k)}$ are selections, and Kronecker products of
-selections with $I_p$ for vector-valued problems ($p = d$ for
-elasticity).  The patch is the max-norm box of radius $\rho_k h_k$ about
-$x^{(k)}_i$; it contains the Euclidean ball of radius $\rho_k$ and lies in
-that of radius $\sqrt{d}\,\rho_k$, so the statements of
-Section~\ref{sec:implementation} hold with $\rho_k$ in lower bounds and
-$\sqrt{d}\,\rho_k$ in upper bounds.  The admissible transformations are
-the lattice translations and the $2^d d! = 48$ rotations and reflections
-of the cube, which act on a stored row by signed permutations.
+The measurements are the point values at the nodes of the level-$k$
+grid, as in Section~\ref{sec:structured}; for vector-valued problems
+$C^{(k)}$ and $D^{(k)}$ are Kronecker products of selections with $I_p$
+($p = d$ for elasticity).  The patch is the max-norm box of radius
+$\rho_k h_k$ about $x^{(k)}_i$; it contains the Euclidean ball of radius
+$\rho_k$ and lies in that of radius $\sqrt{d}\,\rho_k$, so the statements
+of Section~\ref{sec:implementation} hold with $\rho_k$ in lower bounds
+and $\sqrt{d}\,\rho_k$ in upper bounds.
 
-The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point evaluation
-measurements only when the energy space $H^s$ embeds in the continuous
-functions, that is for $s > d/2$. Even though the experiments have $s = 1$ and
-$d = 3$, we can show (Appendix~\ref{app:point_measurements}) that the block conditioning bound persists in the discrete setting: with
-$a_{\min} \leq a \leq a_{\max}$ the bounds of the coefficient and $h$ the
-mesh width, $\kappa(B^{(k)}) \leq C\, a_{\max}/a_{\min}$ with $C$
-independent of $h$, $h_k$ and $k$.  The two eigenvalue bounds
-of~\eqref{eq:block_conditioning} do not hold separately, as both extreme eigenvalues of
-$B^{(k)}$ are of order $h\,h_k^{-3}$, but this factor cancels in the
-condition number.  The basis functions still decay exponentially,
-with the decay length at most
-$C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$ in units of $h_k$. What remains unverified for point values is the recursion for
-the localization error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019}, i.e. that
-the aggregate energy error of the localized basis functions at level~$k$
-is at most a fixed multiple of the error at level~$k+1$ plus a term
-exponentially small in the patch radius. 
+The stability theory of~\cite[\S14.8]{Owhadi_Scovel_2019} covers point
+values only when the energy space $H^s$ embeds in the continuous
+functions, that is for $s > d/2$, while the experiments have $s = 1$ and
+$d = 3$.  Appendix~\ref{app:point_measurements} shows that the block
+conditioning bound persists in the discrete setting, with
+$a_{\min} \leq a \leq a_{\max}$ the bounds of the coefficient:
+$\kappa(B^{(k)}) \leq C\, a_{\max}/a_{\min}$ with $C$ independent of
+$h$, $h_k$ and $k$, and the basis functions decay exponentially with
+decay length at most $C\,(a_{\max}/a_{\min})(h_k/h)^{1/2}$ in units
+of~$h_k$.  The recursion for the localization
+error~\cite[Lemmas~16.30 and~16.33]{Owhadi_Scovel_2019} remains
+unverified for point values.
 \end{remark}
 
 \subsection{Problem size}
@@ -1748,7 +1732,11 @@ Proposition~\ref{prop:cost}.}
 
 The patch tolerance enters Theorem~\ref{prop:precond_conditioning}
 through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, so the
-iteration count should be relatively insensitive to $\tau_k$. This is confirmed by Figure~\ref{fig:exp_tau}, where varying $\tau_k$ between $10^{-7}$ to $10^{-2}$ has little impact on iteration counts, while build time falls by about thirty and fifteen percent for elasticity diffusion, respectively.
+iteration count should be insensitive to $\tau_k$ up to large
+tolerances.  Figure~\ref{fig:exp_tau} confirms this: between $10^{-7}$
+and $10^{-2}$ the iteration count changes little, while the build time
+falls by about thirty percent for elasticity and fifteen percent for
+diffusion.
 % Data: results/paper_figs/s6_build_tol (oaw-precond feat/build-tol-port
 % 01bea91 = dev bee6b2b + the build_tol option), dev/s6_build_tol_fig.py.
 \begin{figure}[!htb]
@@ -1797,13 +1785,13 @@ orthogonal mid-plane sections, pores in black.}
 \end{figure}
 
 On the sample down-sampled to $3.5\times10^5$ unknowns
-(Figure~\ref{fig:exp_rock}), the multigrid solvers converge substantially slower than the OAW preconditioner and stagnate at contrast $10^6$, while the OAW preconditioner
-converges in both cases, with larger localization radii accelerating convergence.  At the full resolution of
-the sample, $2.7\times10^6$ unknowns (Figure~\ref{fig:exp_rock96}), one of the multigrid solvers (GAMG) runs out of memory during a coarsening step, and the two remaining
-multigrid solvers reach the  $500$ iteration cap with residuals still
-above the target tolerance of $10^{-8}$. At contrast $10^4$ their residuals are clearly
-decreasing and would likely converge with at most few hundred more iterations, but at contrast $10^6$ there is essentially no reduction of the residual. The
-OAW preconditioner converges at both contrasts.
+(Figure~\ref{fig:exp_rock}), the multigrid solvers converge more slowly
+than the OAW preconditioner at contrast $10^4$ and stagnate at $10^6$;
+the OAW preconditioner converges at both contrasts, faster at larger
+radii.  At the full resolution of the sample, $2.7\times10^6$ unknowns
+(Figure~\ref{fig:exp_rock96}), GAMG runs out of memory during setup and
+the other two multigrid solvers reach the cap of $500$ iterations, while
+the OAW preconditioner converges at both contrasts.
 % Rock_100_147 cut to 96^3, mesh 48^3 cells (352,947 unknowns), CG block
 % solves; histories: results/paper_figs/s6_rock_hist and
 % s6_fill/amg_rock_hist.json (500-iteration cap), dev/s6_rock_residual_fig.py.
@@ -1834,10 +1822,10 @@ neither decreases.}
 
 Table~\ref{tab:rock96} lists the costs.  One iteration of the OAW
 preconditioner costs more than one BoomerAMG cycle on the GPU, and its
-setup is the build of Algorithm~\ref{alg:impl_build}, whose operation
-count is~\eqref{eq:build_cost}.  At contrast $10^4$, where extrapolation
-puts BoomerAMG at convergence after about $900$ iterations, its total
-time is a small fraction of that of the OAW preconditioner.
+setup is the build of Algorithm~\ref{alg:impl_build}.  At contrast
+$10^4$, where extrapolation puts BoomerAMG at convergence after about
+$900$ iterations, its total time is a small fraction of that of the OAW
+preconditioner; at $10^6$ it does not converge.
 
 % Times and memory: builds results/paper_figs/s6_rock96_overlap (oaw-precond
 % dev a045113); solves and histories results/masked_scatter/rock_resolve
@@ -1862,12 +1850,12 @@ Contrast & Solver & Iterations & Setup (s) & Solve (s) & Memory (GB) \\
 $10^4$ & OAW & $89$ & $686$ & $221$ & $30.8$ \\
        & BoomerAMG (GPU) & $>500$ ($\approx 900$) & $3.8$ & $6.2$ ($\approx 11$) & $11.4$ \\
        & pyAMG SA (CPU) & $>500$ ($\approx 530$) & $60$ & $1130$ ($\approx 1200$) & $11.1$ \\
-       & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
+       & GAMG (GPU) & \multicolumn{4}{l}{out of memory in setup} \\
 \midrule
 $10^6$ & OAW & $167$ & $661$ & $478$ & $30.5$ \\
        & BoomerAMG (GPU) & $>500$ & $3.8$ & $6.2$ & $11.5$ \\
        & pyAMG SA (CPU) & $>500$ & $60$ & $1140$ & $11.1$ \\
-       & GAMG (GPU) & \multicolumn{4}{l}{setup failed} \\
+       & GAMG (GPU) & \multicolumn{4}{l}{out of memory in setup} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1882,22 +1870,23 @@ shows that it grows roughly linearly in $N$ for both problems and both
 schedules.
 
 Compressed storage keeps one row per class of equivalent patches
-(Remark~\ref{rem:realization}).  With block-Jacobi on the detail blocks
+(Section~\ref{sec:symmetry}).  With block-Jacobi on the detail blocks
 it reduces the stored hierarchy by a factor of nine for diffusion at
 $2.1\times10^6$ unknowns and thirty for elasticity at
 $2.7\times10^6$.
 
-Block-Jacobi on the detail blocks stores their node-block diagonals in
-place of the blocks, $n_{k+1}p^2$ values per level.  The reduction in
-storage grows with $N$ at fixed radii, and for elasticity at fixed radii
-it exceeds an order of magnitude at the larger sizes.  The outer
-iteration count rises by a factor between one and a half and four and a
-half over both problems and both schedules.
-Corollary~\ref{cor:apply_factor} bounds the corresponding factor in the
-condition number independently of~$N$.  One elasticity run at fixed
-radii, with $1.25\times10^7$ unknowns, stops at the cap of $500$
-iterations.  Figure~\ref{fig:exp_memory_iterations} shows the trade for
-diffusion with both schedules.
+Block-Jacobi on the detail blocks replaces the CG solve of each detail
+block by one multiplication with the inverse of its node-block diagonal,
+and stores the $n_{k+1}p^2$ values of that diagonal in place of the
+block.  The preconditioner is weaker, and at the contrast $10^5$ of the
+model problems the outer iteration count rises.  For diffusion it
+triples to quadruples at the smaller sizes and doubles at the largest,
+and with the growing schedule it stays below fifty at every size
+(Figure~\ref{fig:exp_memory_iterations}).  For elasticity it roughly
+doubles at fixed radii, and the run with $1.25\times10^7$ unknowns stops
+at the cap of $500$ iterations; with the growing schedule it triples at
+the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
+factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_memory_for_iterations.pdf}
@@ -1929,14 +1918,15 @@ of unknowns, for both problems and both radius schedules.}
 
 The construction of Section~\ref{sec:implementation} derives positions
 from the structure of the hierarchy and stores one row per class of
-equivalent patches.  A generic construction of the same algorithm stores
-every matrix in a general sparse format with explicit indices.  We have confirmed that this construction
-produces the same hierarchy to within machine precision and converges in the same number
-of iterations, but its stored hierarchy is about eight times larger at
-the larger sizes, and its build phase needs eleven to forty-two times as much
-memory (Figure~\ref{fig:exp_baseline}).  The largest problem thus attainable on
-one device is five times smaller for diffusion and fifteen times smaller
-for elasticity.
+equivalent patches.  A generic construction of the same algorithm
+stores every matrix in a general sparse format with explicit indices.
+It produces the same hierarchy to within machine precision and
+converges in the same number of iterations, but its stored hierarchy is
+about eight times larger at the larger sizes and its build needs an
+order of magnitude more memory (Figure~\ref{fig:exp_baseline}, with the
+ratio over each pair).  The largest problem attainable on one device is
+five times smaller for diffusion and fifteen times smaller for
+elasticity.
 % Generic construction: oaw-precond feat/naive-baseline,
 % results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
 % TODO: rerun the generic elasticity build at 2.7M with 64-bit indices
@@ -1994,7 +1984,6 @@ GMRES or BiCG iterations rather than PCG.  We also note that, although the symme
 % TODO: carried from main_abridged.tex at harvest.
 
 \section*{Code and data availability}
-\\
 % [PLACEHOLDER: repository URL, archive DOI, and the code version of each
 % experiment of Section 5.]
 
