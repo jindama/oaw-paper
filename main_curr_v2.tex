@@ -1697,25 +1697,21 @@ unverified for point values.
 \label{sec:exp:scaling}
 With fixed radii the bound of Theorem~\ref{prop:precond_conditioning}
 grows with the number of levels; with radii proportional to the number
-<<<<<<< HEAD
 of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).  At
 fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
 bounds the build and one application by a multiple of~$N$.
 Figure~\ref{fig:exp_memory} shows the outer iteration count, the build
 time and the peak memory of the build against $N$ for both schedules.
 With fixed radii the iteration count grows roughly like $N^{0.3}$; with
-the growing schedule it changes by a factor of about two over more than
-two orders of magnitude in~$N$.  The build time and the peak memory
-grow roughly linearly at the larger sizes, and problems with more than
-$10^7$ unknowns fit on one device with either schedule.  At the largest
-sizes the growing schedule raises the build time by about an order of
-magnitude and the peak memory by a factor of two to three.
-=======
-of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).
-Figure~\ref{fig:exp_scaling} shows the outer iteration count against
-$N$ for both schedules.  With fixed radii it grows roughly like
-$N^{0.3}$; with the growing schedule it is essentially constant for $N$ up to $10^6$ or so, after which there is modest growth. We suspect this growth is due to the fact that the radii required for true mesh-independence at larger sizes are substantially larger than those which can be stored in practice.
->>>>>>> origin/overleaf-2026-12-15-0027
+the growing schedule it is essentially constant for $N$ up to $10^6$ or
+so, after which there is modest growth.  We suspect this growth is due
+to the fact that the radii required for true mesh-independence at
+larger sizes are substantially larger than those which can be stored in
+practice.  The build time and the peak memory grow roughly linearly at
+the larger sizes, and problems with more than $10^7$ unknowns fit on one
+device with either schedule.  At the largest sizes the growing schedule
+raises the build time by about an order of magnitude and the peak
+memory by a factor of two to three.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
@@ -1878,27 +1874,17 @@ shows that it grows roughly linearly in $N$ for both problems and both
 schedules.
 
 Compressed storage keeps one row per class of equivalent patches
-<<<<<<< HEAD
-(Section~\ref{sec:symmetry}).  With block-Jacobi on the detail blocks
-it reduces the stored hierarchy by a factor of nine for diffusion at
-$2.1\times10^6$ unknowns and thirty for elasticity at
-$2.7\times10^6$.
-
-Block-Jacobi on the detail blocks replaces the CG solve of each detail
-block by one multiplication with the inverse of its node-block diagonal,
-and stores the $n_{k+1}p^2$ values of that diagonal in place of the
-block.  The preconditioner is weaker, and at the contrast $10^5$ of the
-model problems the outer iteration count rises.
-Figure~\ref{fig:exp_memory_iterations} shows the trade for diffusion
-with the growing schedule: the stored hierarchy falls by about half,
-and the iteration count rises by a factor between three and four at
-the smaller sizes and three at the largest, staying below fifty at
-every size.  For elasticity with the growing schedule it triples at the
-larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
-=======
-(Section~\ref{sec:symmetry}).  Combined with block-Jacobi, which stores only the $n_{k}p^2$ values of the diagonal of $B^{(k)}_{\rho}$,this reduces the stored hierarchy by a factor of nine for diffusion at $2.1\times10^6$ unknowns and thirty for elasticity at
-$2.7\times10^6$. The resulting preconditioner is weaker, with a noticeably degradation at contrast $10^5$. For diffusion it triples to quadruples at the smaller sizes and doubles at the largest, and with the growing schedule it stays below fifty at every size (Figure~\ref{fig:exp_memory_iterations}).  For elasticity it roughly doubles at fixed radii, and the run with $1.25\times10^7$ unknowns stops at the cap of $500$ iterations; with the growing schedule it triples at the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
->>>>>>> origin/overleaf-2026-12-15-0027
+(Section~\ref{sec:symmetry}).  Combined with block-Jacobi, which stores
+only the $n_{k}p^2$ values of the diagonal of $B^{(k)}_{\rho}$, this
+reduces the stored hierarchy by a factor of nine for diffusion at
+$2.1\times10^6$ unknowns and thirty for elasticity at $2.7\times10^6$.
+The resulting preconditioner is weaker, with a noticeable degradation at
+contrast $10^5$.  Figure~\ref{fig:exp_memory_iterations} shows the trade
+for diffusion with the growing schedule: the stored hierarchy falls by
+about half, and the iteration count rises by a factor between three and
+four at the smaller sizes and three at the largest, staying below fifty
+at every size.  For elasticity with the growing schedule it triples at
+the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
 factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
