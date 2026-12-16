@@ -454,7 +454,6 @@ index~$i$.
 % submatrix, so the stationary point exists, is unique, and minimizes.
 %Replacing $z_{J^{(k)}_i}$ by any other vector with the same support perturbs the energy but leaves \eqref{eq:measurement_matching} intact.
 In this basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially in $\rho$, and the diagonal
-blocks $B^{(k)}_{\rho,ij} = a(\varphi_{\rho,n_{k-1}+j}, \varphi_{\rho,n_{k-1}+i})$
 give the \emph{localized approximate inverse}
 \begin{equation}\label{eq:preconditioner}
   \widetilde{K}_{\rho}^{-1}
@@ -462,9 +461,8 @@ give the \emph{localized approximate inverse}
   \qquad
   \mathcal{B}_\rho := \operatorname{diag}\{B^{(k)}_\rho\}_{k=1}^{q} ,
 \end{equation}
-the approximation to \eqref{eq:exact_inverse_formula} of
-\cite[\S16.2]{Owhadi_Scovel_2019} and, in related forms,
-\cite{budni2019,HauckPeterseim2021}.  Used directly,
+the approximation to \eqref{eq:exact_inverse_formula} used by
+\cite[\S16.2]{Owhadi_Scovel_2019udni2019,HauckPeterseim2021}. Used directly,
 \eqref{eq:preconditioner} attains relative energy-norm error
 $\varepsilon$ provided $\rho_k \simeq \ell(\ln N + \ln(1/\varepsilon))$
 and the patch systems are solved to accuracy
@@ -909,7 +907,7 @@ of $\lesssim \rho^d$ entries, with the rows of $R^{(k)}$ that overlap it
 vector.
 
 Carried out this way, working memory associated with the patch solves at a given
-level is at most $b\,\rho^{2d}$, while that required for the coarsenings is at most $b\rho^d$, compared to at least $3\,n_k\rho^d$ with general sparse-matrix products (Table~\ref{tab:workingmemory}). 
+level is at most $b\,\rho^{2d}$, while that required for the coarsenings is at most $b\rho^d$, compared to at least $3\,n_k\rho^d$ with general sparse-matrix products (Table~\ref{tab:working_memory}). 
 
 \begin{table}[!htb]
 \centering
