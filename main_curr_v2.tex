@@ -51,12 +51,20 @@
 \maketitle
 
 \begin{abstract}
-Operator-adapted wavelets (OAWs) give an approximate inverse factorization for elliptic problems with accuracy
-guarantees for $L^\infty$ coefficients in quasi-linear time. We bound the convergence rate of a
-preconditioner for the conjugate gradient method based on this factorization, decoupling the setup cost from the
-target accuracy and allowing arbitrary tolerances to be met via iteration. We also propose
-a construction that takes advantage of problem symmetries and nested meshes to substantially reduce the memory footprint of the OAW factorization, allowing us to apply the preconditioner at previously infeasible scales in three dimensions. We demonstrate the preconditioner on three-dimensional diffusion
-and elasticity problems with over ten million unknowns on one GPU.
+Operator-adapted wavelets (OAWs) give an approximate inverse
+factorization for elliptic problems with accuracy guarantees for
+$L^\infty$ coefficients in quasi-linear time.  We bound the convergence
+rate of a preconditioner for the conjugate gradient method based on this
+factorization, decoupling the setup cost from the target accuracy and
+allowing arbitrary tolerances to be met via iteration. We also propose a
+construction that takes advantage of problem symmetries and nested
+meshes to substantially reduce the memory footprint of the OAW
+factorization, allowing us to apply the preconditioner at previously
+infeasible scales in three dimensions.  We demonstrate the
+preconditioner on three-dimensional diffusion and elasticity problems
+with over ten million unknowns on one GPU, and on a high-contrast
+elasticity problem in a porous rock on which algebraic multigrid
+stagnates.
 \end{abstract}
 
 \begin{keywords}
@@ -245,13 +253,12 @@ $d_k := n_{k+1} - n_k$, whose rows span the kernel of~$C^{(k)}$:
 Write $I^{(k)}$ for the index set of level~$k$,
 of cardinality~$n_k$.  For each level $k$ let $\mathcal{T}_k$ be a
 conforming mesh of $\Omega$ with maximal cell diameter $h_k$.  The
-meshes are quasi-uniform, every cell of $\mathcal{T}_k$ having diameter
+meshes are assumed to be quasi-uniform, every cell of $\mathcal{T}_k$ having diameter
 $\simeq h_k$, and shape-regular, every cell $K$ containing a ball of
 radius $\simeq \operatorname{diam} K$.  The functional $\mu^{(k)}_j$ is
 attached to a node $x^{(k)}_j$ of $\mathcal{T}_k$ and is supported on at
 most $c_\star$ of its cells about $x^{(k)}_j$, in the sense that $\mu^{(k)}_j(f) = 0$ for all functions $f$ vanishing on that neighborhood.  When the
-unknown has $p$ components ($p = d$ for elasticity, $p = 1$ for a scalar
-problem) each node carries $p$ functionals and $p$ basis functions, and
+unknown has $p$ components, each node carries $p$ functionals and $p$ basis functions, and
 the matrices below consist of $p \times p$ blocks.  We define the
 level-$k$ pseudometric
 \begin{equation}\label{eq:level_metric}
@@ -324,8 +331,8 @@ matrix in this basis is block diagonal by~\eqref{eq:scale_decomposition},
   \Phi^\top K \Phi = \operatorname{diag}\bigl(B^{(1)}, \ldots, B^{(q)}\bigr) =: \mathcal{B},
 \end{equation}
 with $B^{(k)}_{ij} = a(\varphi_{n_{k-1}+j}, \varphi_{n_{k-1}+i})$ for
-$1 \leq i, j \leq n_k - n_{k-1}$, where $n_0 := 0$.  Under the
-conditions of \cite[Thm.~14.17]{Owhadi_Scovel_2019} on the measurements,
+$1 \leq i, j \leq n_k - n_{k-1}$, where $n_0 := 0$.  Under mild
+conditions on the measurements \cite[Thm.~14.17]{Owhadi_Scovel_2019},
 the blocks are uniformly well conditioned,
 \begin{equation}\label{eq:block_conditioning}
   C_B^{-1}\, H^{-2(k-1)}
@@ -364,7 +371,7 @@ It can be shown \cite[Thm.~15.41]{Owhadi_Scovel_2019} that
 \end{equation} where $\ell$ depends only on the
 continuity and coercivity constants of $a(\cdot,\cdot)$. While this reduces the number of coefficients required to (approximately) represent $\psi^{(k)}$, the optimization in \eqref{eq:psi_loc_def}, posed over the finest space $\mathcal{V}^{(q)}$,
 has $\simeq \rho_k^d H^{-d(q-k)}$ unknowns on a quasi-uniform mesh. At level~$1$ this is
-$\simeq \rho_1^d N / n_1$, and the problem is of comparable difficulty to solve and store as \eqref{eq:linear_system}. However, since
+$\simeq \rho_1^d N / n_1$, of comparable complexity to \eqref{eq:linear_system}. However, since
 $\mathcal{V}^{(k)} \subseteq \mathcal{V}^{(k+1)}$, there exist matrices
 $R^{(k)}_{\mathrm{ex}} \in \mathbb{R}^{n_k \times n_{k+1}}$ with
 \begin{equation}\label{eq:nesting_R}
@@ -400,14 +407,8 @@ Analogously, the approximate detail functions are
     \psi^{(k+1)}_{\rho,m}, \qquad 1 \leq j \leq d_k .
 \end{equation}  
 Note that the recursive approximate basis functions are in general distinct from the localized basis functions \eqref{eq:psi_loc_def}. 
-
-Cellularity~\eqref{eq:cellularity} makes the feasible set
-of~\eqref{eq:recursive_patch} easy to parametrize. Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy
-$C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices
-with parent~$i$.  We assume $\|C^{(k)\dagger}\|_2 \leq C_C \lesssim 1$ for every $k$.  Row~$i$ of $C^{(k)\dagger}$
-satisfies the constraint $C^{(k)} x = e_i$, the rows of $D^{(k)}$ are a
-basis of the kernel of $C^{(k)}$ by~\eqref{eq:kernel_D}, and rows of
-$D^{(k)}$ with distinct parents have disjoint supports.  A vector $x$ is therefore feasible for
+%Cellularity~\eqref{eq:cellularity} makes the feasible set of~\eqref{eq:recursive_patch} easy to parametrize. Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy $C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices with parent~$i$. Row~$i$ of $C^{(k)\dagger}$ satisfies the constraint $C^{(k)} x = e_i$, the rows of $D^{(k)}$ are a basis of the kernel of $C^{(k)}$ by~\eqref{eq:kernel_D}, and rows of $D^{(k)}$ with distinct parents have disjoint supports. 
+It is easy to see, using the cellularity condition~\eqref{eq:cellularity}, that a cell vector $x$ is therefore feasible for
 index~$i$ in~\eqref{eq:recursive_patch} if and only if
 $x^\top = C^{(k)\dagger}_{i,\cdot} + z D^{(k)}$ with $z$ supported in
 \begin{equation}\label{eq:patch_detail_set}
@@ -425,17 +426,17 @@ Collecting these rows into $Z^{(k)}$,
   R^{(k)} = C^{(k)\dagger} + Z^{(k)} D^{(k)} .
 \end{equation}
 
-\eqref{eq:R_structure} implies
-$R^{(k)} C^{(k)\top} = I$ for every $Z^{(k)}$, and induction from the
-finest level gives
-\begin{equation}\label{eq:measurement_matching}
-  \mu^{(k)}_l\bigl(\psi^{(k)}_{\rho,i}\bigr) = \delta_{il},
-  \qquad 1 \leq i, l \leq n_k .
-\end{equation}
-i.e. every function built with coefficients from a feasible $Z^{(k)}$ satisfies the same linear constraints as $\psi^{(k)}_i$.  The approximate functions of level~$k$ and
-the approximate details span the approximate level-$(k{+}1)$ space, so
-ordered as in~\eqref{eq:combined_basis} they form a basis, with
-invertible coefficient matrix~$\Phi_\rho$. Substituting the parametrization into the objective
+and in particular
+$R^{(k)} C^{(k)\top} = I$ for every $Z^{(k)}$.
+%and induction from the
+%finest level gives
+%\begin{equation}\label{eq:measurement_matching}
+%  \mu^{(k)}_l\bigl(\psi^{(k)}_{\rho,i}\bigr) = \delta_{il},
+%  \qquad 1 \leq i, l \leq n_k .
+%\end{equation}
+%i.e. every function built with coefficients from a feasible $Z^{(k)}$ satisfies the same linear constraints as $\psi^{(k)}_i$. 
+The approximate functions
+ordered as in~\eqref{eq:combined_basis} form a basis, so~$\Phi_\rho$ is invertible. Substituting the parametrization into the objective
 of~\eqref{eq:recursive_patch} yields a convex quadratic in~$z$ with
 matrix $B^{(k+1)}_\rho := D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$, where $A^{(k+1)}_\rho$ is
 the Gram matrix of the approximate functions of level $k{+}1$.
@@ -451,8 +452,8 @@ index~$i$.
 %          + e_i^T C^dag A C^{dag,T} e_i, with B = D A D^T.
 % B is SPD (A SPD, D full row rank), hence so is any principal
 % submatrix, so the stationary point exists, is unique, and minimizes.
-Replacing $z_{J^{(k)}_i}$ by any other vector with the same support
-perturbs the energy but leaves \eqref{eq:measurement_matching} intact. In this basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially in $\rho$, and the diagonal
+%Replacing $z_{J^{(k)}_i}$ by any other vector with the same support perturbs the energy but leaves \eqref{eq:measurement_matching} intact.
+In this basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially in $\rho$, and the diagonal
 blocks $B^{(k)}_{\rho,ij} = a(\varphi_{\rho,n_{k-1}+j}, \varphi_{\rho,n_{k-1}+i})$
 give the \emph{localized approximate inverse}
 \begin{equation}\label{eq:preconditioner}
@@ -589,10 +590,10 @@ factor~$\varepsilon$.  Then
 \end{equation}
 \end{corollary}
 
-\begin{corollary}[Radii and patch iterations for fixed $\kappa$]\label{cor:asymptotic}
+\begin{corollary}[Sufficient condition for mesh-independent convergence]\label{cor:asymptotic}
 Assume the hypotheses of Theorem~\ref{prop:precond_conditioning}, with
 each level-$k$ patch system solved by $m_k$ iterations of CG from a zero
-initial guess, and let $\kappa^\ast > 1$.  There are constants $c_r$
+initial guess. For any choice of $\kappa^\ast > 1$, there are constants $c_r$
 and $c_m$, depending only on $\kappa^\ast$, $H$, $d$, $C_C$ and the
 constants of Theorem~\ref{prop:precond_conditioning}, such that if
 $\rho_k \geq c_r\, q$ and $m_k \geq c_m\, q$ for $1 \leq k < q$, then
@@ -744,7 +745,7 @@ gives $\beta_{\mathrm{os}} \leq \tfrac12$, and
 hence~\eqref{eq:kappa_bound} at $\beta = \tfrac12$. The algorithm we use does
 not compute this basis, opting for the recursive construction given by \eqref{eq:recursive_patch}.
 \end{remark}
-
+We close with the cumulative cost of constructing and applying the preconditioner in terms of elementary operations
 \begin{proposition}[Cost]\label{prop:cost_main}
 Let the patch systems of the build and the detail blocks of the
 application be solved by CG to relative residuals $\tau_{\mathrm{build}}$
@@ -757,7 +758,7 @@ numbers.  The build performs
 operations and stores $\lesssim N\rho^d$ values, and one application
 performs
 \[
-  \lesssim\; N \rho^{d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau)\bigr)
+  M(N, \rho) \lesssim\; N \rho^{d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau)\bigr)
 \]
 operations.  Reaching a relative energy-norm error $\varepsilon$ thus
 costs one build and the $k(\varepsilon)$ applications of
