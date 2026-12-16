@@ -1245,11 +1245,29 @@ $\hat{w}_k$ gives
 
 \subsection{Consequences of the measurement constraints}
 \label{sec:proof:constraints}
-By~\eqref{eq:measurement_matching}, for all radii and every $Z^{(k)}$,
+The computed functions satisfy the measurement constraints of the exact
+ones for any $Z^{(k)}$.  Lemmas~\ref{lem:domination}
+and~\ref{lem:nilpotent} follow from this.
+
+\begin{lemma}[Measurement matching]\label{lem:matching}
+For every $Z^{(k)}$,
 \begin{equation}\label{eq:own_level_data}
   \tilde\psi^{(k)}_{\rho,i} \in \mathcal{A}^{(k)}_{i},
   \qquad 1 \leq i \leq n_k,\ 1 \leq k \leq q .
 \end{equation}
+\end{lemma}
+
+\begin{proof}
+At $k = q$ this is the definition of $\psi^{(q)}_i$.  If it holds at
+$k+1$, then by~\eqref{eq:computed_basis}
+and~\eqref{eq:measurement_nesting},
+$\mu^{(k)}_l(\tilde\psi^{(k)}_{\rho,i})
+ = \sum_j \tilde R^{(k)}_{ij} \sum_m C^{(k)}_{lm}\,
+   \mu^{(k+1)}_m(\tilde\psi^{(k+1)}_{\rho,j})
+ = \sum_j \tilde R^{(k)}_{ij} C^{(k)}_{lj}
+ = \delta_{il}$,
+since $\tilde R^{(k)} C^{(k)\top} = I$ by~\eqref{eq:R_structure}.
+\end{proof}
 
 \begin{lemma}[Block domination]\label{lem:domination}
 For every level $k$ and every coefficient vector~$c$,
