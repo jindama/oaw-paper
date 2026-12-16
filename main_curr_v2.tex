@@ -243,10 +243,13 @@ $d_k := n_{k+1} - n_k$, whose rows span the kernel of~$C^{(k)}$:
   \qquad \operatorname{rank} D^{(k)} = d_k.
 \end{equation}
 Write $I^{(k)}$ for the index set of level~$k$,
-of cardinality~$n_k$. For each level $k$, assume a shape-regular quasi-uniform mesh of
-width (at most)~$h_k$; the functional $\mu^{(k)}_j$ is attached to a node
-$x^{(k)}_j$ of that mesh and is supported on at most $c_\star$ of its
-cells about $x^{(k)}_j$, in the sense that $\mu^{(k)}_j(f) = 0$ for all functions $f$ vanishing on that neighborhood.  When the
+of cardinality~$n_k$.  For each level $k$ let $\mathcal{T}_k$ be a
+conforming mesh of $\Omega$ with maximal cell diameter $h_k$.  The
+meshes are quasi-uniform, every cell of $\mathcal{T}_k$ having diameter
+$\simeq h_k$, and shape-regular, every cell $K$ containing a ball of
+radius $\simeq \operatorname{diam} K$.  The functional $\mu^{(k)}_j$ is
+attached to a node $x^{(k)}_j$ of $\mathcal{T}_k$ and is supported on at
+most $c_\star$ of its cells about $x^{(k)}_j$, in the sense that $\mu^{(k)}_j(f) = 0$ for all functions $f$ vanishing on that neighborhood.  When the
 unknown has $p$ components ($p = d$ for elasticity, $p = 1$ for a scalar
 problem) each node carries $p$ functionals and $p$ basis functions, and
 the matrices below consist of $p \times p$ blocks.  We define the
@@ -321,10 +324,9 @@ matrix in this basis is block diagonal by~\eqref{eq:scale_decomposition},
   \Phi^\top K \Phi = \operatorname{diag}\bigl(B^{(1)}, \ldots, B^{(q)}\bigr) =: \mathcal{B},
 \end{equation}
 with $B^{(k)}_{ij} = a(\varphi_{n_{k-1}+j}, \varphi_{n_{k-1}+i})$ for
-$1 \leq i, j \leq n_k - n_{k-1}$, where $n_0 := 0$.  Under mild
-assumptions on the measurements $\mu^{(k)}_j$ (see
-Appendix~\ref{app:stability}), the blocks are uniformly well conditioned
-\cite[Thm.~14.17]{Owhadi_Scovel_2019},
+$1 \leq i, j \leq n_k - n_{k-1}$, where $n_0 := 0$.  Under the
+conditions of \cite[Thm.~14.17]{Owhadi_Scovel_2019} on the measurements,
+the blocks are uniformly well conditioned,
 \begin{equation}\label{eq:block_conditioning}
   C_B^{-1}\, H^{-2(k-1)}
   \;\leq\; \lambda_{\min}\bigl(B^{(k)}\bigr)
@@ -1202,13 +1204,14 @@ multiresolution basis~\eqref{eq:combined_basis}, $\tilde\varphi_{\rho,i}$ its
 computed counterpart, and $\delta_i := \tilde\varphi_{\rho,i} - \varphi_i$ the
 error; for the level-$k$ functions we write
 $\delta^{(k)}_i := \tilde\psi^{(k)}_{\rho,i} - \psi^{(k)}_i$.
-We use the constants of Appendix~\ref{app:stability} in the following
-form: $\|D^{(k)}\|_2 \leq C_W$ and $\|A^{(k)}_{\mathrm{ex}}\|_2 \leq C_A H^{-2k}$ for
-every~$k$ \cite[Lemma~16.25, items 2 and 6]{Owhadi_Scovel_2019}, where
-$A^{(k)}_{\mathrm{ex},ij} := a(\psi^{(k)}_i, \psi^{(k)}_j)$ is the exact level-$k$
-stiffness matrix, with $C_W \geq 1$; $n_k \leq c_n H^{-dk}$
-(Section~\ref{sec:background}); and $C_B$ is the constant
-of~\eqref{eq:block_conditioning}; and $G_\rho := \Phi_\rho^\top K \Phi_\rho$.
+We use the following bounds from~\cite{Owhadi_Scovel_2019}:
+$\|D^{(k)}\|_2 \leq C_W$ with $C_W \geq 1$, and
+$\|A^{(k)}_{\mathrm{ex}}\|_2 \leq C_A H^{-2k}$ for every~$k$
+\cite[Lemma~16.25, items 2 and 6]{Owhadi_Scovel_2019}, where
+$A^{(k)}_{\mathrm{ex},ij} := a(\psi^{(k)}_i, \psi^{(k)}_j)$ is the exact
+level-$k$ stiffness matrix; $n_k \leq c_n H^{-dk}$
+(Section~\ref{sec:background}); and $C_B$ from~\eqref{eq:block_conditioning}.
+We write $G_\rho := \Phi_\rho^\top K \Phi_\rho$.
 
 The matrix $\widetilde{K}_\rho^{-1} K$ is similar to
 $\mathcal{B}_\rho^{-1} G_\rho$ through $\Phi_\rho$, and hence to the SPD
@@ -1458,9 +1461,8 @@ first inequality is Lemma~\ref{lem:slot_error}; the second holds at
 $k = q$ since $\epsilon_q = 0$.  The exact patch minimizers over the
 computed finer functions satisfy
 $\epsilon^\ast_k \leq \alpha\, \epsilon_{k+1} + \alpha\, \omega^{k+1} e^{-\rho_k/\alpha}$
-with $\alpha, \omega \geq 1$ depending only on the conditions of
-Appendix~\ref{app:stability} \cite[Lemma~16.33,
-eq.~(16.167)]{Owhadi_Scovel_2019}.
+with $\alpha, \omega \geq 1$ depending only on the measurement
+hierarchy \cite[Lemma~16.33, eq.~(16.167)]{Owhadi_Scovel_2019}.
 % (the book writes beta for our omega)
 If the claim holds at $k+1$, then by this and Lemma~\ref{lem:patch_error}
 \[
