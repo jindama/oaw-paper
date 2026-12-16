@@ -225,7 +225,7 @@ and $c_\star$ denotes a generic constant independent of $N$, $\rho$, and $k$.
 %    children, R = C-dagger + Z D, the preconditioner; every computed
 %    function matches its measurements, for any Z.
 % 4. The direct use needs radii and inner tolerances that track epsilon.
-We begin this section by presenting some relevant properties of the exact (dense) OAW factorization for the stiffness matrix $k$ of ~\eqref{eq:linear_system}, followed by quantification of how these properties are perturbed under a sparse approximation. The recursive algorithm used to construct this sparse approximation efficiently is discussed, along with the additional perturbations due to the recursive accumulation of errors. We refer the interested reader to the comprehensive work of Owhadi and Scovel~\cite{Owhadi_Scovel_2019} for further details.
+We begin this section by presenting some relevant properties of the exact (dense) OAW factorization for the stiffness matrix $K$ of ~\eqref{eq:linear_system}, followed by quantification of how these properties are perturbed under a sparse approximation. The recursion used to construct this sparse approximation efficiently is derived, along with the perturbations due to the accumulation of errors during recursion. We refer the interested reader to the comprehensive work of Owhadi and Scovel~\cite{Owhadi_Scovel_2019} for further details.
 
 \subsection{The exact hierarchy}
 Let $\mathcal{V}^{(q)} \subset \mathcal{V}$, $q > 1$, be the
@@ -384,13 +384,13 @@ in the distance between the nodes they couple
 \cite[Lemma~16.27]{Owhadi_Scovel_2019}.  The construction below poses
 the level-$k$ problem over the level-$(k+1)$ functions whose nodes lie
 within $\rho_k$ of the node, which restricts the coefficient row to that
-set.  By quasi-uniformity, the \emph{patch} of a
+set.  Define \emph{patch} of a
 level-$k$ index~$i$,
 \begin{equation}\label{eq:patch_def}
   \mathcal{P}^{(k)}_i := \bigl\{\, j \in I^{(k+1)} :
-    d^{(k)}\bigl(i, j^{(k)}\bigr) \leq \rho_k \,\bigr\} ,
-\end{equation}
-holds $\lesssim \rho_k^d$ indices.  The \emph{approximate} basis functions are defined recursively as follows. Let $\psi^{(q)}_{\rho,i} := \psi^{(q)}_i$ and, for $k = q-1, \ldots, 1$, let
+    d^{(k)}\bigl(i, j^{(k)}\bigr) \leq \rho_k \,\bigr\} .
+\end{equation} 
+By quasi-uniformity, $|\mathcal{P}^{(k)}_i|\lesssim \rho_k^d$ indices.  The \emph{approximate} basis functions are defined recursively as follows. Let $\psi^{(q)}_{\rho,i} := \psi^{(q)}_i$ and, for $k = q-1, \ldots, 1$, let
 \begin{equation}\label{eq:recursive_patch}
   \begin{aligned}
   \psi^{(k)}_{\rho,i} &:= \sum_{j=1}^{n_{k+1}} R^{(k)}_{ij}\,
@@ -440,20 +440,19 @@ ordered as in~\eqref{eq:combined_basis} form a basis, so~$\Phi_\rho$ is invertib
 of~\eqref{eq:recursive_patch} yields a convex quadratic in~$z$ with
 matrix $B^{(k+1)}_\rho := D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$, where $A^{(k+1)}_\rho$ is
 the Gram matrix of the approximate functions of level $k{+}1$.
-Stationarity in the coordinates $J^{(k)}_i$ is equivalent to the SPD linear system
+Stationarity in the coordinates $J^{(k)}_i$ is equivalent to satisfying the \emph{patch system} of index~$i$.
 \begin{equation}\label{eq:patch_system}
-  \bigl[B^{(k+1)}_\rho\bigr]_{J^{(k)}_i, J^{(k)}_i}\, z_{J^{(k)}_i}
+  \bigl[B^{(k+1)}_\rho\bigr]_{[J^{(k)}_i, J^{(k)}_i]}\, z_{[J^{(k)}_i]}
   \;=\; -\,\bigl[D^{(k)} A^{(k+1)}_\rho C^{(k)\dagger\top} e_i
-  \bigr]_{J^{(k)}_i} ,
+  \bigr]_{[J^{(k)}_i]} ,
 \end{equation}
-with on the order of $|J^{(k)}_i| \lesssim \rho_k^d$ unknowns, the \emph{patch system} of
-index~$i$.
+with on the order of $|J^{(k)}_i| \lesssim \rho_k^d$ unknowns.
 % [author] x^T A x = z B z^T + 2 z D A C^{dag,T} e_i
 %          + e_i^T C^dag A C^{dag,T} e_i, with B = D A D^T.
 % B is SPD (A SPD, D full row rank), hence so is any principal
 % submatrix, so the stationary point exists, is unique, and minimizes.
 %Replacing $z_{J^{(k)}_i}$ by any other vector with the same support perturbs the energy but leaves \eqref{eq:measurement_matching} intact.
-In this basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially in $\rho$, and the diagonal
+In the resulting approximate basis the stiffness matrix is not exactly block diagonal, but the off-diagonal elements decay exponentially in $\rho$, and the diagonal
 give the \emph{localized approximate inverse}
 \begin{equation}\label{eq:preconditioner}
   \widetilde{K}_{\rho}^{-1}
@@ -462,7 +461,7 @@ give the \emph{localized approximate inverse}
   \mathcal{B}_\rho := \operatorname{diag}\{B^{(k)}_\rho\}_{k=1}^{q} ,
 \end{equation}
 the approximation to \eqref{eq:exact_inverse_formula} used by
-\cite[\S16.2]{Owhadi_Scovel_2019udni2019,HauckPeterseim2021}. Used directly,
+\cite[\S16.2]{Owhadi_Scovel_2019, budni2019,HauckPeterseim2021}. Used directly,
 \eqref{eq:preconditioner} attains relative energy-norm error
 $\varepsilon$ provided $\rho_k \simeq \ell(\ln N + \ln(1/\varepsilon))$
 and the patch systems are solved to accuracy
@@ -510,7 +509,7 @@ the matrix assembled from the computed patch solutions, and
     \tilde\psi^{(k+1)}_{\rho,j}, \qquad k = q-1, \ldots, 1,
 \end{equation}
 are the computed basis functions, with the details
-$\tilde\chi^{(k)}_{\rho,j}$ formed as in~\eqref{eq:localized_detail_basis}.
+$\tilde\chi^{(k)}_{\rho,j}$ defined by~\eqref{eq:localized_detail_basis}.
 Let $\psi^{(k),\ast}_{\rho,i}$ be the exact minimizer of the level-$k$
 patch problem in~\eqref{eq:recursive_patch} over the \emph{computed} functions
 of level $k{+}1$. It will also be convenient to define the \emph{patch tolerance} $\tau_k$ of level $k$ to be the smallest number such that
@@ -617,7 +616,7 @@ radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[
 
 Corollary~\ref{cor:asymptotic} gives sufficient conditions on the radii
 and patch tolerances for a condition number independent of~$N$.  In
-practice the radii are held fixed once $N$ outgrows the capacity to
+practice the radii may be held fixed once $N$ outgrows the capacity to
 enlarge the patches, and the bound then degrades gradually with~$N$.
 Since $q \simeq \ln N$, the factors $(2\alpha\omega)^q$ and
 $(2\alpha H^{-1-d/2})^q$ in~\eqref{eq:beta_unrolled} are powers of~$N$,
