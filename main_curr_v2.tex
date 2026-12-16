@@ -608,9 +608,7 @@ to~$k$ only, so the coarser levels can be built with smaller radii and
 fewer iterations.  The constants $c_r$ and $c_m$ grow like
 $\ln\bigl(1/(\kappa^\ast-1)\bigr)$ as $\kappa^\ast \to 1$.  Taking
 $\kappa^\ast - 1$ of the order of the target accuracy~$\varepsilon$ gives
-radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[Thm.~16.32]{Owhadi_Scovel_2019}. Holding the target
-$\kappa^\ast$ fixed requires radii of order $\ln N$, with accuracy $\varepsilon$
-reached in at most $\tfrac12\sqrt{\kappa^\ast}\ln(2/\varepsilon)$ preconditioner applications.
+radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[Thm.~16.32]{Owhadi_Scovel_2019}.
 % [VERIFY: the relation between the constant alpha of Lemma 16.30 and
 % the decay length of the basis functions.  Both are lengths in level-k
 % mesh units set by the decay (Condition 16.22, item 1, and Lemma 16.27 of
@@ -626,8 +624,7 @@ and so is~$\beta$.  For $\beta > 1$ the bound~\eqref{eq:kappa_bound}
 grows like $\beta^{\,2q} \simeq N^{2\ln\beta/(d\ln(1/H))}$, more slowly
 than the condition number $N^{2/d}$ of the unpreconditioned
 system~\cite{ErnGuermond2004} as long as $\beta < H^{-1}$.
-Figure~\ref{fig:bound_regimes} shows the regimes in the plane of the
-number of levels and the radius.
+Figure~\ref{fig:bound_regimes} shows the regimes in the $(\rho, q)$ plane.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.55\textwidth]{figures/s3_regimes.pdf}
@@ -753,7 +750,7 @@ and~$\tau$, respectively, and let $\kappa_B := (1+\beta^2)\,C_B^2 H^{-2}$ be the
 bound~\eqref{eq:localized_block_conditioning} on their condition
 numbers.  The build performs
 \[
-  \lesssim\; N \rho^{2d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau_{\mathrm{build}})\bigr)
+  T(N, \rho) \lesssim\; N \rho^{2d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau_{\mathrm{build}})\bigr)
 \]
 operations and stores $\lesssim N\rho^d$ values, and one application
 performs
