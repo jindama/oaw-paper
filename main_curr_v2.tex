@@ -150,7 +150,7 @@ accuracy or a perturbation of the operator requires repeating the
 factorization step.  This is particularly limiting in
 time-stepping~\cite{owhadi_tpde,chen2021}, where the factorization must
 be rebuilt whenever the step size changes or the accumulated error
-exceeds the tolerance.  This step can be quite costly, orders of magnitude moreso than the storage and application of the preconditioner. As we shall see (Section~\ref{sec:experiments}), while the asymptotic cost of the factorization
+exceeds the tolerance.  This step is costlier than the storage and application of the preconditioner. As we shall see (Section~\ref{sec:experiments}), while the asymptotic cost of the factorization
 is nominally quasi-linear, when it is carried out using general sparse
 formats the intermediate workspaces can rapidly dominate the working memory
 footprint at even moderate problem sizes in three dimensions.
@@ -202,12 +202,12 @@ many times.  We partition the local problems into equivalence classes
 under these symmetries and solve one problem per class.  With this
 construction we are able to use the OAW method on three-dimensional diffusion and linear
 elasticity problems with over $10^7$ degrees of freedom on one GPU (Section~\ref{sec:experiments}), five to fifteen times
-the scale at which a standard construction exhausts available resources. While the OAW preconditioner remains more expensive to construct and use than standard multigrid preconditioners in general, we consider physical problems in porous media where standard multigrid preconditioners fail to reduce the residual while the more robust OAW preconditioner converges relatively rapidly.
+the scale a generic construction reaches on the same device. While the OAW preconditioner remains more expensive to construct and use than standard multigrid preconditioners in general, we consider physical problems in porous media where standard multigrid preconditioners fail to reduce the residual while the more robust OAW preconditioner converges relatively rapidly.
 
 
 The rest of the paper is structured as follows. Section~\ref{sec:background} reviews the OAW factorization and its
 localization.  Section~\ref{sec:results} states the conditioning bounds, with proofs deferred to Section~\ref{sec:preconditioner}.
-Section~\ref{sec:implementation} describes the construction algorithm and bounds the computational cost. We report the results of some numerical experiments  Section~\ref{sec:experiments}, and discuss limitations and avenues for further work in Section~\ref{sec:conclusions}.  The appendices address technical conditions that the main argument omits for the sake of brevity
+Section~\ref{sec:implementation} describes the construction algorithm and bounds the computational cost. We report the results of some numerical experiments  Section~\ref{sec:experiments}, and discuss limitations and avenues for further work in Section~\ref{sec:conclusions}.
 
 \begin{remark}[Notation]
 We write $a \lesssim b$ if $a \leq C\,b$ with a constant $C$ that depends
@@ -412,7 +412,9 @@ Analogously, the approximate detail functions are
 \end{equation}  
 Note that the recursive approximate basis functions are in general distinct from the localized basis functions \eqref{eq:psi_loc_def}. 
 %Cellularity~\eqref{eq:cellularity} makes the feasible set of~\eqref{eq:recursive_patch} easy to parametrize. Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy $C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices with parent~$i$. Row~$i$ of $C^{(k)\dagger}$ satisfies the constraint $C^{(k)} x = e_i$, the rows of $D^{(k)}$ are a basis of the kernel of $C^{(k)}$ by~\eqref{eq:kernel_D}, and rows of $D^{(k)}$ with distinct parents have disjoint supports. 
-It is easy to see, using the cellularity condition~\eqref{eq:cellularity}, that a cell vector $x$ is therefore feasible for
+Let $C^{(k)\dagger} \in \mathbb{R}^{n_k \times n_{k+1}}$ satisfy
+$C^{(k)} C^{(k)\dagger\top} = I$, with row~$i$ supported in the indices
+with parent~$i$.  By the cellularity condition~\eqref{eq:cellularity}, a coefficient vector $x$ is feasible for
 index~$i$ in~\eqref{eq:recursive_patch} if and only if
 $x^\top = C^{(k)\dagger}_{i,\cdot} + z D^{(k)}$ with $z$ supported in
 \begin{equation}\label{eq:patch_detail_set}
@@ -522,7 +524,10 @@ of level $k{+}1$. It will also be convenient to define the \emph{patch tolerance
   \;\leq\; \tau_k\, \bigl\| \psi^{(k),\ast}_{\rho,i} \bigr\|_a ,
   \qquad 1 \leq i \leq n_k .
 \end{equation}
-
+The right inverse $C^{(k)\dagger}$ in~\eqref{eq:R_structure} is fixed
+with $\|C^{(k)\dagger}\|_2 \leq C_C$ for every $k$, with $C_C$
+independent of $N$ and $k$; for point measurements $C^{(k)\dagger}$ is
+the transpose of a selection and $C_C = 1$.
 
 Because $\Phi$ and $\Phi_{\rho}$  are invertible, we may write the latter as a multiplicative perturbation of the former:
 \begin{equation}\label{eq:F_def}
@@ -619,22 +624,20 @@ radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[
 % the book); the displays above keep alpha explicit.]
 
 Corollary~\ref{cor:asymptotic} gives sufficient conditions on the radii
-and patch tolerances for a condition number independent of~$N$.  In
-practice the radii may be held fixed once $N$ outgrows the capacity to
-enlarge the patches, and the bound then degrades gradually with~$N$.
-Since $q \simeq \ln N$, the factors $(2\alpha\omega)^q$ and
-$(2\alpha H^{-1-d/2})^q$ in~\eqref{eq:beta_unrolled} are powers of~$N$,
-and so is~$\beta$.  For $\beta > 1$ the bound~\eqref{eq:kappa_bound}
-grows like $\beta^{\,2q} \simeq N^{2\ln\beta/(d\ln(1/H))}$, more slowly
-than the condition number $N^{2/d}$ of the unpreconditioned
-system~\cite{ErnGuermond2004} as long as $\beta < H^{-1}$.
-Figure~\ref{fig:bound_regimes} shows the regimes in the $(\rho, q)$ plane.
+and patch tolerances for a condition number independent of~$N$.  At
+given $q$ and radii, $\beta$ is a number, and~\eqref{eq:kappa_bound}
+falls into one of three regimes: for $\beta < 1$ the bound is uniform
+in~$q$; for $1 \leq \beta < H^{-1}$ it grows like $\beta^{2q}$, below
+the condition number $H^{-2q} \simeq N^{2/d}$ of the unpreconditioned
+system~\cite{ErnGuermond2004}; for $\beta \geq H^{-1}$ it exceeds that.
+Figure~\ref{fig:bound_regimes} shows the three regimes in the
+$(\rho, q)$ plane.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.55\textwidth]{figures/s3_regimes.pdf}
-\caption{Qualitative egimes of the bound~\eqref{eq:kappa_bound} in the plane of
+\caption{Qualitative regimes of the bound~\eqref{eq:kappa_bound} in the plane of
 the number of levels $q$ and the radius $\rho$ with exact patch solves
-($\tau_k = 0$). Boundaries are the curves
+($\tau_k = 0$): $\beta < 1$, $1 \leq \beta < H^{-1}$ and $\beta \geq H^{-1}$.  Boundaries are the curves
 $\rho = \alpha\bigl[q\ln(2\alpha\omega) + 2\ln q + \ln(2C_1\alpha)\bigr]
 - \alpha\ln\beta$}
 \label{fig:bound_regimes}
@@ -712,7 +715,7 @@ In particular:
       \;\leq\; (1+\beta^2)\, C_B^2 H^{-2},
     \end{equation}
     with $\rho := \max_k \rho_k$ and $c$ depending only on $d$, $H$ and
-    the constant $c_\star$ of Proposition~\ref{prop:stencil_width}.
+    the mesh regularity.
 \end{enumerate}
 \end{corollary}
 We emphasize that this is the additional error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy when memory is a limiting factor, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.
@@ -721,14 +724,16 @@ We emphasize that this is the additional error incurred from approximating the \
 In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
 $|A_{ij}| \leq \theta \sqrt{A_{ii} A_{jj}}$. When $A$ has $s \lesssim \rho^d$ nonzero entries per row, this changes the matrix by
 at most $\theta s$ in the norm scaled by its diagonal.  In the patch problems of the next
-level this is equivalent to an inexact patch solve in the sense of~\eqref{eq:tau_def}, and the stored block is changed
-by at most $\theta' := \theta s\, \kappa(B^{(k)}_\rho)$ in the same norm, so for $\theta' < 1$ Corollary~\ref{cor:apply_factor} applies
-with $\Gamma \leq (1+\theta')/(1-\theta')$.
+level this is an inexact patch solve in the sense of~\eqref{eq:tau_def}
+with $\tau_k \lesssim (\theta s\,\kappa(B^{(k+1)}_\rho))^{1/2}$, and the stored block is changed
+by at most $\theta' := \theta s\, \kappa(B^{(k)}_\rho)$ in the same norm, so for $\theta' < 1$ the
+bound~\eqref{eq:apply_factor} with $S_k$ the inverse of the stored block gives
+$\Gamma \leq (1+\theta')/(1-\theta')$.
 \end{remark}
 
 \begin{remark}[The non-recursive basis]\label{rem:oneshot}
 If each level's local problem is posed over the full trial space
-$\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$ (Appendix~\ref{app:oneshot}), instead of
+$\mathcal{V}^{(q)}$ on a neighborhood of radius $\rho h_k$, instead of
 over the computed functions of level $k+1$, the localization errors
 of distinct levels no longer interact.  The argument of
 Section~\ref{sec:preconditioner} then applies with $\beta$ replaced by
@@ -945,7 +950,8 @@ successive levels can also be built concurrently: a slab of
 $A^{(k-1)}_\rho$ is built as soon as the rows of $A^{(k)}_\rho$ in it and
 its halo exist, so the build sweeps through the levels the way time
 skewing~\cite{wonnacott2002timeskewing} sweeps through the iterations of
-a stencil computation.
+a stencil computation.  The construction measured in
+Section~\ref{sec:experiments} builds each level whole.
 
 \begin{figure}[!htb]
 \centering
@@ -1060,7 +1066,7 @@ proportional to the number of orbits.  The proof of
 Proposition~\ref{prop:orbit_transport} uses only the restriction of the
 transformation to the two patches; the translation symmetry under consideration
 need not be a global symmetry of the mesh. Indeed, Patch problems on different levels can also share a solution.  Consider a patch over which refinement ratio $H$ is uniform; dilation $D$ by the mesh refinement ratio maps a level-$k$ patch problem to a 
-level-$(k{+}1)$ patch problem (Figure~\ref{fig:transport}(b)).  $D$ changes the energy only by a factor of $H^{d-2}$. By Proposition~\ref{prop:orbit_transport}(ii), it suffices to solve a single problem and scale the solution.  This redundancy occurs, for example, for the finite-element stiffness of a coefficient constant on the patch: the stiffness matrices of meshes of widths $h$ and $h/2$ differ by the factor $2^{2-d}$.
+level-$(k{+}1)$ patch problem (Figure~\ref{fig:transport}(b)).  If the coefficient is invariant under $D$ on the patch, $D$ changes the energy only by the factor $H^{d-2}$. By Proposition~\ref{prop:orbit_transport}(ii), it suffices to solve a single problem and scale the solution.  This redundancy occurs, for example, for the finite-element stiffness of a coefficient constant on the patch: the stiffness matrices of meshes of widths $h$ and $h/2$ differ by the factor $2^{2-d}$.
 
 If for example,  the coefficient has
 period~$P$, an integer multiple of~$h_k$ (this includes constants as a
@@ -1080,10 +1086,10 @@ build tolerance controls the patch tolerance $\tau_k$ of
 Theorem~\ref{prop:precond_conditioning}: a relative residual
 $\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
 correction by $\sqrt{\kappa_k}\, \tau_{\mathrm{build}}$ times the
-energy norm of the exact correction.  The exact correction is
-$a$-orthogonal to the initial guess
-$\sum_j C^{(k)\dagger}_{ij} \psi^{(k+1)}_{\rho,j}$, so its energy norm is
-at most that of the initial guess.
+energy norm of the exact correction.  The minimizer is $a$-orthogonal to the exact correction, so the
+energy norm of the correction is at most that of the initial guess
+$\sum_j C^{(k)\dagger}_{ij} \tilde\psi^{(k+1)}_{\rho,j}$; this relative
+error is the $\delta_k$ of Lemma~\ref{lem:patch_cg}.
 
 \begin{proposition}[Cost]\label{prop:cost}
 With $\iota_k$ the CG iteration count of a level-$k$ patch solve,
@@ -1094,8 +1100,9 @@ Algorithm~\ref{alg:impl_build} performs
 operations.  The first term of each summand counts the coarsening
 product and the second the patch solves.  It stores $\lesssim N\rho^d$
 values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
-values for the detail block under the solve policy or $n_{k+1} p^2$
-under the block-Jacobi policy.  One application of
+values for the detail block when it is solved by CG (the solve policy)
+or $n_{k+1} p^2$ when it is replaced by its block diagonal as in
+Corollary~\ref{cor:apply_factor}(ii) (the block-Jacobi policy).  One application of
 Algorithm~\ref{alg:impl_apply} performs $\lesssim N\rho^d$ operations
 for the factor products and, per detail level, a CG solve on the detail
 block or one block-Jacobi scaling.
@@ -1320,7 +1327,8 @@ and
 \end{lemma}
 
 \begin{proof}
-At $l = k$, subtract the biorthogonality~\eqref{eq:dual_basis}
+At $l = k$, subtract the biorthogonality $\mu^{(k)}_l(\psi^{(k)}_i) = \delta_{il}$
+of~\eqref{eq:constraint_set}
 from~\eqref{eq:own_level_data}.  For $l < k$, iterate the
 nesting~\eqref{eq:nesting_maps} to
 $\mu^{(l)} = C^{(l)} \cdots C^{(k-1)} \mu^{(k)}$ and evaluate at the
@@ -1693,7 +1701,8 @@ homogeneous Dirichlet conditions, and linear elasticity on a soft
 layer between two stiff ones, with a contrast of $10^5$ in the Young's
 modulus, clamped at the bottom face and loaded by a tangential traction
 on the top face.  Radii are listed from the finest level.  
-%The fixed schedule is $3,2,\dots,2$ at every size.  The growing schedule is $q, q-1, \dots, 2$: the finest radius equals the number $q$ of levels, and the radius decreases by one per level.  
+The fixed schedule is $3,2,\dots,2$; the growing schedule is
+$q, q-1, \dots, 2$.
 Unless stated otherwise, the
 patch solves stop at a relative reduction of $10^{-6}$ in their preconditioned residual, coarse matrices are thresholded with $\theta = 10^{-5}$, and the
 detail blocks are solved by CG to a relative residual of $\tau = 10^{-6}$.
@@ -1726,7 +1735,8 @@ unverified for point values.
 \label{sec:exp:scaling}
 With fixed radii the bound of Theorem~\ref{prop:precond_conditioning}
 grows with the number of levels; with radii proportional to the number
-of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}).  At
+of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}), which
+the growing schedule satisfies at its finest level.  At
 fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
 bounds the build and one application by a multiple of~$N$.
 Figure~\ref{fig:exp_memory} shows the outer iteration count, the build
@@ -1767,10 +1777,11 @@ Proposition~\ref{prop:cost}.}
 \end{figure}
 
 The patch tolerance enters Theorem~\ref{prop:precond_conditioning}
-through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, so the
-iteration count should be insensitive to $\tau_k$ up to large
-tolerances.  Figure~\ref{fig:exp_tau} confirms this: between $10^{-7}$
-and $10^{-2}$ the iteration count changes little, while the build time
+through the term in $\tau_{\max}$ of~\eqref{eq:beta_unrolled}, whose
+coefficient grows with~$q$, so the bound asks for $\tau_k \lesssim N^{-c}$.
+Figure~\ref{fig:exp_tau} shows the iteration count insensitive to
+$\tau_k$ between $10^{-7}$ and $10^{-2}$, far looser than the bound
+requires, while the build time
 falls by about thirty percent for elasticity and fifteen percent for
 diffusion.
 % Data: results/paper_figs/s6_build_tol (oaw-precond feat/build-tol-port
@@ -1903,17 +1914,18 @@ shows that it grows roughly linearly in $N$ for both problems and both
 schedules.
 
 Compressed storage keeps one row per class of equivalent patches
-(Section~\ref{sec:symmetry}).  Combined with block-Jacobi, which stores
-only the $n_{k}p^2$ values of the diagonal of $B^{(k)}_{\rho}$, this
+(Section~\ref{sec:symmetry}).  With block-Jacobi on the detail blocks, which stores only the
+$n_{k}p^2$ values of the block diagonal of $B^{(k)}_{\rho}$, compression
 reduces the stored hierarchy by a factor of nine for diffusion at
-$2.1\times10^6$ unknowns and thirty for elasticity at $2.7\times10^6$.
+$2.1\times10^6$ unknowns and thirty for elasticity at $2.7\times10^6$,
+relative to the same policy without compression.
 The resulting preconditioner is weaker, with a noticeable degradation at
 contrast $10^5$.  Figure~\ref{fig:exp_memory_iterations} shows the trade
 for diffusion with the growing schedule: the stored hierarchy falls by
 about half, and the iteration count rises by a factor between three and
 four at the smaller sizes and three at the largest, staying below fifty
-at every size.  For elasticity with the growing schedule it triples at
-the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
+at every size.  For elasticity with the growing schedule the iteration count
+triples at the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
 factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
@@ -1934,9 +1946,9 @@ It produces the same hierarchy to within machine precision and
 converges in the same number of iterations, but its stored hierarchy is
 about eight times larger at the larger sizes and its build needs an
 order of magnitude more memory (Figure~\ref{fig:exp_baseline}, with the
-ratio over each pair).  The largest problem attainable on one device is
-five times smaller for diffusion and fifteen times smaller for
-elasticity.
+ratio over each pair).  It runs out of memory for diffusion and out of
+index range for elasticity at problems five and fifteen times smaller
+than the largest built here.
 % Generic construction: oaw-precond feat/naive-baseline,
 % results/naive/capacity.json (job 71019); radii 3,2,...,2, CG block solves.
 % TODO: rerun the generic elasticity build at 2.7M with 64-bit indices
@@ -1984,7 +1996,7 @@ bound~\eqref{eq:timestep_bound}.}
 We have used the localized approximate inverse~\eqref{eq:preconditioner}
 as a preconditioner for the conjugate gradient method and bounded the
 condition number in terms of the localization radii, CG tolerances for local problems, and
-the number of levels.  The argument relies on a series of spectral equivalences and the fact that the approximate basis functions are feasible for the optimization problem defining the exact basis. In particular, in order to guarantee convergence in an $N$-independent number of PCG iterations, it is sufficient to take radii and patch-problem iterations on the order of $\ln N$. Our modifications of the algorithm described in Section~\ref{sec:implementation} provide a memory-efficient implementation of the OAW factorization, allowing us to scale the number of degrees of freedom in the factorization by orders of magnitude beyond previous use cases. We hope this will help bring the robust theoretical properties and asymptotic scaling of the method closer to large scale implementations in modern memory-constrained computational settings.
+the number of levels.  The argument relies on a series of spectral equivalences and the fact that the approximate basis functions are feasible for the optimization problem defining the exact basis. In particular, in order to guarantee convergence in an $N$-independent number of PCG iterations, it is sufficient to take radii and patch-problem iterations on the order of $\ln N$. Our modifications of the algorithm described in Section~\ref{sec:implementation} provide a memory-efficient implementation of the OAW factorization, allowing us to scale the number of degrees of freedom in the factorization to more than $10^7$ unknowns on one GPU. We hope this will help bring the robust theoretical properties and asymptotic scaling of the method closer to large scale implementations in modern memory-constrained computational settings.
 
 We close by reviewing some of the limitations of this work and some directions for
 future investigation. Our construction requires quasi-uniform nested meshes with a structured
