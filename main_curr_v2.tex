@@ -761,8 +761,11 @@ numbers.  The build performs
 \[
   T(N, \rho) \lesssim\; N \rho^{2d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau_{\mathrm{build}})\bigr)
 \]
-operations and stores $\lesssim N\rho^d$ values, and one application
-performs
+operations and stores $\lesssim N\rho^d$ values for the factors and,
+per detail level, $\lesssim n_{k+1}\rho_k^d$ values for the detail block
+when it is solved by CG (the solve policy) or $n_{k+1}p^2$ when it is
+replaced by its block diagonal as in Corollary~\ref{cor:apply_factor}(ii)
+(the block-Jacobi policy), and one application performs
 \[
   M(N, \rho) \lesssim\; N \rho^{d}\,\bigl(1 + \sqrt{\kappa_B}\,\ln(\kappa_B/\tau)\bigr)
 \]
@@ -1076,13 +1079,11 @@ but in many problems of practical interest there is sufficient repetition for th
 
 \subsection{Cost}\label{sec:cost}
 The level-$k$ patch systems are principal submatrices of
-$B^{(k+1)}_\rho$, so by Corollary~\ref{thm:localized_block_conditioning}
-CG from a zero initial guess reaches a relative residual
-$\tau_{\mathrm{build}}$ within
-$\tfrac12 \sqrt{\kappa_k} \ln(2\sqrt{\kappa_k}/\tau_{\mathrm{build}})$
-iterations, $\kappa_k := (1 + \beta^2)\, C_B^2 H^{-2}$. The iteration count's
-dependence on the radii, the tolerances and~$N$ lies in the error term $\beta$ inflating the condition number of the system. The
-build tolerance controls the patch tolerance $\tau_k$ of
+$B^{(k+1)}_\rho$, so Corollary~\ref{thm:localized_block_conditioning}
+bounds their condition numbers by $\kappa_B$ and the CG iterations of a
+patch solve to a relative residual $\tau_{\mathrm{build}}$ by
+$\iota_k \lesssim \sqrt{\kappa_B}\ln(\kappa_B/\tau_{\mathrm{build}})$.
+The build tolerance controls the patch tolerance $\tau_k$ of
 Theorem~\ref{prop:precond_conditioning}: a relative residual
 $\tau_{\mathrm{build}}$ bounds the energy-norm error of the computed
 correction by $\sqrt{\kappa_k}\, \tau_{\mathrm{build}}$ times the
@@ -1091,24 +1092,7 @@ energy norm of the correction is at most that of the initial guess
 $\sum_j C^{(k)\dagger}_{ij} \tilde\psi^{(k+1)}_{\rho,j}$; this relative
 error is the $\delta_k$ of Lemma~\ref{lem:patch_cg}.
 
-\begin{proposition}[Cost]\label{prop:cost}
-With $\iota_k$ the CG iteration count of a level-$k$ patch solve,
-Algorithm~\ref{alg:impl_build} performs
-\begin{equation}\label{eq:build_cost}
-  \lesssim\; \sum_{k=1}^{q-1} n_k\, \rho^{2d}\, (1 + \iota_k)
-\end{equation}
-operations.  The first term of each summand counts the coarsening
-product and the second the patch solves.  It stores $\lesssim N\rho^d$
-values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
-values for the detail block when it is solved by CG (the solve policy)
-or $n_{k+1} p^2$ when it is replaced by its block diagonal as in
-Corollary~\ref{cor:apply_factor}(ii) (the block-Jacobi policy).  One application of
-Algorithm~\ref{alg:impl_apply} performs $\lesssim N\rho^d$ operations
-for the factor products and, per detail level, a CG solve on the detail
-block or one block-Jacobi scaling.
-\end{proposition}
-
-\begin{proof}
+\begin{proof}[Proof of Proposition~\textup{\ref{prop:cost_main}}]
 By Proposition~\ref{prop:stencil_width} a row of $A^{(k)}_\rho$, of
 $B^{(k+1)}_\rho$ and of $R^{(k)}$ carries $\lesssim \rho_k^d$ entries.
 Row~$i$ of $A^{(k)}_\rho = R^{(k)} A^{(k+1)}_\rho R^{(k)\top}$ is formed in two
@@ -1122,12 +1106,22 @@ $B^{(k+1)}_\rho$ on $\lesssim \rho_k^d$ indices, so it holds
 $\lesssim \rho_k^{2d}$ nonzeros and one CG iteration on it costs that
 many operations; at the finest level the stencil of $K$ has width
 $\lesssim 1$ and an iteration costs $\lesssim \rho^d$.  Summing over the
-levels gives~\eqref{eq:build_cost}.  For the storage, $R^{(k)}$ holds
-$\lesssim n_k \rho^d$ values and $n_k \leq c_n H^{-dk}$, so the sum over
-levels is geometric with ratio $H^{-d}$ and total $\lesssim N \rho^d$.
-One application multiplies by the factors in sequence,
-$\lesssim n_k \rho^d$ operations at level~$k$ and $\lesssim N \rho^d$ in
-all by the same series.
+levels, the build performs
+\begin{equation}\label{eq:build_cost}
+  \lesssim\; \sum_{k=1}^{q-1} n_k\, \rho^{2d}\, (1 + \iota_k)
+\end{equation}
+operations, the first term of each summand for the coarsening product
+and the second for the patch solves.  Since $n_k \leq c_n H^{-dk}$, the
+sum over levels is geometric with ratio $H^{-d}$ and total
+$\lesssim N\rho^{2d}(1 + \max_k \iota_k)$, which is the stated bound by
+the iteration count above.  For the storage, $R^{(k)}$ holds
+$\lesssim n_k \rho^d$ values, $\lesssim N\rho^d$ in all by the same
+series; the detail block $B^{(k+1)}_\rho$ has $d_k \lesssim n_{k+1}$
+rows of $\lesssim \rho_k^d$ entries, and its block diagonal
+$n_{k+1}p^2$ values.  One application multiplies by the factors in
+sequence, $\lesssim n_k \rho^d$ operations at level~$k$ and
+$\lesssim N \rho^d$ in all, and solves or scales one detail block per
+level, with the CG count bounded as for the patch systems.
 \end{proof}
 
 \subsection{Point measurements on structured meshes}
@@ -1737,7 +1731,7 @@ With fixed radii the bound of Theorem~\ref{prop:precond_conditioning}
 grows with the number of levels; with radii proportional to the number
 of levels it is uniform in~$N$ (Corollary~\ref{cor:asymptotic}), which
 the growing schedule satisfies at its finest level.  At
-fixed radii and patch iteration counts, Proposition~\ref{prop:cost}
+fixed radii and patch iteration counts, Proposition~\ref{prop:cost_main}
 bounds the build and one application by a multiple of~$N$.
 Figure~\ref{fig:exp_memory} shows the outer iteration count, the build
 time and the peak memory of the build against $N$ for both schedules.
@@ -1766,13 +1760,13 @@ At fixed $N$ each unit of radius lowers the iteration count, by less at
 larger radii (Figure~\ref{fig:exp_cost_rho}).  The build time and the
 stored hierarchy grow with the radius; over the range shown the build
 time grows more slowly than the $\rho^{2d}$ of
-Proposition~\ref{prop:cost}.
+Proposition~\ref{prop:cost_main}.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_radius.pdf}
 \caption{Outer PCG iterations, build time and stored hierarchy against a
 uniform radius at fixed~$N$, with the reference slope $\rho^{6}$ of
-Proposition~\ref{prop:cost}.}
+Proposition~\ref{prop:cost_main}.}
 \label{fig:exp_cost_rho}
 \end{figure}
 
@@ -1907,7 +1901,7 @@ $10^6$ & OAW & $167$ & $661$ & $478$ & $30.5$ \\
 \label{sec:exp:storage}
 \label{sec:exp:memory}
 The stored hierarchy consists of the factors $R^{(k)}$ and the detail
-blocks.  By Proposition~\ref{prop:cost} it holds $\lesssim N\rho^d$
+blocks.  By Proposition~\ref{prop:cost_main} it holds $\lesssim N\rho^d$
 values for the factors and, per detail level, $\lesssim n_{k+1}\rho_k^d$
 for a detail block.  The third panel of Figure~\ref{fig:exp_memory}
 shows that it grows roughly linearly in $N$ for both problems and both
