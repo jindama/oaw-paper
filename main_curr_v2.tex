@@ -581,8 +581,7 @@ The first term in the bracket of~\eqref{eq:beta_unrolled} is the
 localization error: it decays exponentially in the smallest radius and
 grows geometrically with recursion depth. The second is the error of the inexact
 patch solves: it is linear in the largest tolerance and grows
-geometrically with depth. Holding $\beta$ fixed as $N$ grows therefore
-requires $\rho_{\min}$ and $\ln(1/\tau_{\max})$ to grow linearly in $q \lesssim \ln N$; the precise condition is stated in Corollary~\ref{cor:asymptotic}. This immediately implies the following bound for PCG iterations:
+geometrically with depth (Corollary~\ref{cor:asymptotic}).  This immediately implies the following bound for PCG iterations:
 
 \begin{corollary}[Outer iteration count]\label{cor:iteration_count}
 Let $\varepsilon \in (0,1)$ and let $k(\varepsilon)$ be the number of
@@ -623,23 +622,26 @@ radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[
 % mesh units set by the decay (Condition 16.22, item 1, and Lemma 16.27 of
 % the book); the displays above keep alpha explicit.]
 
-Corollary~\ref{cor:asymptotic} gives sufficient conditions on the radii
-and patch tolerances for a condition number independent of~$N$.  At
-given $q$ and radii, $\beta$ is a number, and~\eqref{eq:kappa_bound}
-falls into one of three regimes: for $\beta < 1$ the bound is uniform
-in~$q$; for $1 \leq \beta < H^{-1}$ it grows like $\beta^{2q}$, below
-the condition number $H^{-2q} \simeq N^{2/d}$ of the unpreconditioned
-system~\cite{ErnGuermond2004}; for $\beta \geq H^{-1}$ it exceeds that.
-Figure~\ref{fig:bound_regimes} shows the three regimes in the
-$(\rho, q)$ plane.
+With exact patch solves ($\tau_k = 0$), \eqref{eq:beta_unrolled} gives
+$\beta < 1$ whenever
+\begin{equation}\label{eq:rho_one}
+  \rho_{\min} \;>\; \rho_1(q)
+  \;:=\; \alpha\bigl[\,q\ln(2\alpha\omega) + 2\ln q + \ln(2C_1\alpha)\,\bigr],
+\end{equation}
+and $\beta < H^{-1}$ whenever $\rho_{\min} > \rho_1(q) - \alpha\ln(1/H)$.
+For $\rho_{\min} > \rho_1(q)$ the bound~\eqref{eq:kappa_bound} is
+uniform in~$q$.  For $\rho_1(q) - \alpha\ln(1/H) < \rho_{\min} \leq \rho_1(q)$
+it grows like $\beta^{2q}$, slower than the condition number
+$H^{-2q} \simeq N^{2/d}$ of the unpreconditioned
+system~\cite{ErnGuermond2004}.  For smaller radii it grows at least as
+fast.  Figure~\ref{fig:bound_regimes} shows the three regions.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.55\textwidth]{figures/s3_regimes.pdf}
-\caption{Qualitative regimes of the bound~\eqref{eq:kappa_bound} in the plane of
-the number of levels $q$ and the radius $\rho$ with exact patch solves
-($\tau_k = 0$): $\beta < 1$, $1 \leq \beta < H^{-1}$ and $\beta \geq H^{-1}$.  Boundaries are the curves
-$\rho = \alpha\bigl[q\ln(2\alpha\omega) + 2\ln q + \ln(2C_1\alpha)\bigr]
-- \alpha\ln\beta$}
+\caption{Regimes of the bound~\eqref{eq:kappa_bound} with exact patch
+solves, in the coordinates $\rho/\alpha$ and $\rho_1(q)/\alpha$
+of~\eqref{eq:rho_one}.  The boundaries are $\beta = 1$ and
+$\beta = H^{-1}$, $H = 1/2$.}
 \label{fig:bound_regimes}
 \end{figure}
 
