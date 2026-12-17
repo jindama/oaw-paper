@@ -564,7 +564,7 @@ Then $\widetilde{K}_\rho^{-1}$ is SPD and
 \begin{equation}\label{eq:kappa_bound}
   \kappa\bigl(\widetilde{K}_\rho^{-1} K\bigr)
   \;\leq\; (1+\beta)^4\,
-  \Bigl( \frac{1 - \beta^{\,q}}{1 - \beta} \Bigr)^{\!2} ,
+  \Bigl( \sum_{j=0}^{q-1} \beta^{\,j} \Bigr)^{\!2} ,
 \end{equation}
 With
 $\rho_{\min} := \min_{k<q} \rho_k$ and $\tau_{\max} := \max_{k<q} \tau_k$,
@@ -591,7 +591,7 @@ factor~$\varepsilon$.  Then
 \begin{equation}\label{eq:cg_iter_bound}
   k(\varepsilon) \;\leq\;
   \tfrac{1}{2}\,(1+\beta)^2\,
-  \frac{1 - \beta^{\,q}}{1 - \beta}
+  \sum_{j=0}^{q-1} \beta^{\,j}
   \,\ln\!\left(\frac{2}{\varepsilon}\right).
 \end{equation}
 \end{corollary}
@@ -1549,8 +1549,7 @@ $\kappa(\widetilde{K}_\rho^{-1} K) \leq \sigma_+^4 / \sigma_-^2$, and the two bo
 $\sigma_\pm$ give
 $\kappa(\widetilde{K}_\rho^{-1} K) \leq (1+\beta)^4
  \bigl(\sum_{j=0}^{q-1}\beta^{\,j}\bigr)^2$, which
-is~\eqref{eq:kappa_bound} once the geometric sum is written in closed
-form.
+is~\eqref{eq:kappa_bound}.
 \end{proof}
 
 \subsection{Proofs of the corollaries}
@@ -1669,7 +1668,7 @@ $\sqrt{\kappa_k} \leq \sqrt{2}\, C_B H^{-1}$.  Every requirement on
 $\rho_k$ and on $\ln(1/\delta_k)$ above is at most a constant times~$q$,
 using $\ln q \leq q$ and $k < q$, which gives $c_r$ and~$c_m$.  Since
 $(1+\beta)^4/(1-\beta)^2$ increases with $\beta$ and
-$(1-\beta^{\,q})/(1-\beta) \leq (1-\beta)^{-1}$, $\beta \leq \beta_0$
+$\sum_{j<q}\beta^{\,j} \leq (1-\beta)^{-1}$, $\beta \leq \beta_0$
 gives $\kappa\bigl(\widetilde{K}_\rho^{-1}K\bigr) \leq \kappa^\ast$
 in~\eqref{eq:kappa_bound} and
 $k(\varepsilon) \leq \tfrac12 \sqrt{\kappa^\ast} \ln(2/\varepsilon)$
