@@ -118,12 +118,11 @@ and thus a good choice of preconditioner is essential to control the convergence
 spaces can be shown to produce an $N$-independent iteration count, but computing the optimal spaces is generally of superlinear complexity~\cite{brannick2019role}, and in practice they are replaced
 by heuristic coarse spaces, such as smoothed
 aggregation~\cite{saad2003iterative} or energy minimization under an
-imposed sparsity pattern~\cite{Wan1998EnergyMinimizing}.  Fast convergence of these preconditioners depends strongly on the particular problem class and is not guaranteed in general. For problems with material properties that vary over many length scales and
-orders of magnitude, choosing a good preconditioner may require extensive problem-specific tuning.
+imposed sparsity pattern~\cite{Wan1998EnergyMinimizing}.  Fast convergence of these preconditioners depends strongly on the particular problem class, and for problems with material properties that vary over many length scales and
+orders of magnitude, choosing a good preconditioner often requires extensive problem-specific tuning.
 
 The operator-adapted wavelet (OAW) factorization of Owhadi and
-Scovel~\cite{owhadi2017,Owhadi_Scovel_2019} applies energy minimization
-recursively and constructs a basis $\{\varphi_i\}_{i=1}^{N}$ inducing an
+Scovel~\cite{owhadi2017,Owhadi_Scovel_2019} proposes a principled method for approximately solving \eqref{eq:linear_system} whose guarantees hold for $L^{\infty}$ coefficients. This is achieved via recursively constructing energy minimizing bases on coarse grids, yielding a basis $\{\varphi_i\}_{i=1}^{N}$. This basis induces an
 $a$-orthogonal decomposition
 $\mathcal{V}^{(q)} = \mathcal{V}^{(1)} \oplus_a \mathcal{W}^{(1)}\oplus_a
 \cdots \oplus_a \mathcal{W}^{(q-1)}$, where the integer $k$ indexes
@@ -779,8 +778,7 @@ Corollary~\ref{cor:iteration_count}.
 \section{The construction}
 \label{sec:implementation}
 
-The factors $R^{(k)}$  of~\eqref{eq:R_structure} may be computed recursively 
-via Algorithm~\ref{alg:impl_build}. This is similar
+The factors $R^{(k)}$  of~\eqref{eq:R_structure} may be computed via Algorithm~\ref{alg:impl_build}. This is similar
 to the recursion of Budninskiy et al.~\cite{budni2019}, though only the $R^{(k)}$
 diagonal blocks of $\mathcal{B}_{\rho}$ are retained here. Application of the
 resulting preconditioner~\eqref{eq:preconditioner} is carried out via Algorithm~\ref{alg:impl_apply}.
@@ -932,7 +930,7 @@ $\widetilde{A}^{(k)}_\rho$ the product before thresholding.}
 \footnotesize
 \begin{tabular}{@{}llll@{}}
 \toprule
-Step & Output & Working memory & General sparse products \\
+Step & Output & Auxiliary memory & General sparse products \\
 \midrule
 1. $B^{(k+1)}_\rho = D^{(k)} A^{(k+1)}_\rho D^{(k)\top}$ & $n_{k+1}\rho^d$ & none & $D^{(k)} A^{(k+1)}_\rho$: $n_{k+1}\rho^d$ \\
 2. patch solves & $n_k\rho^d$ & $b\,\rho^{2d}$ & $b\,\rho^{2d}$ \\
