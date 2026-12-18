@@ -1955,6 +1955,68 @@ the construction of Section~\ref{sec:implementation} is shown alone.}
 \end{figure}
 
 
+\subsection{Near-null modes}
+\label{sec:exp:nearnull}
+Operators with free boundaries, floating components or weakly coupled
+regions have near-null modes: directions of small energy that are not
+excluded by the boundary conditions.  They enter the constants of
+Theorem~\ref{prop:precond_conditioning} through the coercivity
+constant, and in practice they slow convergence.  Multigrid methods
+handle them by a supplied near-null space, which the coarse spaces are
+built to reproduce.  The OAW hierarchy can handle them by its
+measurements: the hierarchy of Section~\ref{sec:background} admits any
+nested set of functionals, so the moments of the near-null modes can be
+added to it, after which the basis reproduces the modes at every
+level.  When the modes are global this adds a small number of dense
+columns to the factors and a term of the same rank to each
+application.
+
+Linear elasticity with a free boundary is a physically relevant
+example.  The near-null modes are near-rigid motions, and the
+coercivity constant is the Korn constant of the clamped configuration,
+which grows as the clamped part of the boundary shrinks.  The sandwich
+of Section~\ref{sec:exp:scaling} clamped on the bottom face alone is
+such a configuration: the stiff top layer moves almost rigidly,
+strained only through the soft layer.
+
+We simulate the enrichment through the following identity.  Adding
+functionals $\mu_r$ to the coarsest level enlarges $\mathcal{V}^{(1)}$,
+the $a$-orthogonal complement of the common kernel of the measurements,
+by their representers $\psi_r$, defined by $a(\psi_r, v) = \mu_r(v)$
+for all $v$; for the moments $\mu_r(v) = \int_\Omega g_r \cdot v$ this
+reads $K\psi_r = M g_r$ with the mass matrix~$M$.  With $\Psi$ the
+matrix of the $\psi_r$, the coarsest block
+of~\eqref{eq:exact_inverse_formula} for the enriched hierarchy
+contains the term $\Psi(\Psi^\top K \Psi)^{-1}\Psi^\top$, and the
+remaining blocks act on the $K$-orthogonal complement of the range
+of~$\Psi$.  Applying the original preconditioner on that complement
+and adding the term is deflated PCG with deflation space the range
+of~$\Psi$~\cite{Nicolaides1987,SaadYeungErhelGuyomarch2000}.  The
+enriched build would in addition constrain every patch problem by the
+moments; the deflated solve leaves the patch problems unchanged.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/s6_nearnull.pdf}
+\caption{Relative residual against iteration for the sandwich with the
+bottom face clamped and the shear traction on the top face, radii
+$3,2,\dots,2$: PCG as in Figure~\ref{fig:exp_memory}, PCG deflated by
+the representers of the six rigid-body moments, and the five-face
+problem of Section~\ref{sec:exp:scaling} for comparison.}
+\label{fig:nearnull}
+\end{figure}
+
+Figure~\ref{fig:nearnull} shows the effect.  Without the enrichment
+the residual of the bottom-clamped problem rises two orders of
+magnitude before it decreases, and it oscillates below $10^{-5}$ for
+half of the iterations; the count is five times that of the five-face
+problem.  With the six representers deflated the residual decreases
+from the first iteration, at nearly the rate of the five-face problem,
+and the count is within a factor of two of it at both sizes.  The modes
+must be the admissible ones: the rigid motions of the whole body, set
+to zero on the clamped face, are strained in the stiff bottom layer and
+their deflation changes nothing.
+
 \iffalse
 \subsection{Reuse across time steps}
 \label{sec:exp:timestep}
