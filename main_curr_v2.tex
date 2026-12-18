@@ -1982,41 +1982,37 @@ the construction of Section~\ref{sec:implementation} is shown alone.}
 \label{sec:exp:nearnull}
 Operators with free boundaries, floating components or weakly coupled
 regions have near-null modes: directions of small energy that are not
-excluded by the boundary conditions.  They enter the constants of
-Theorem~\ref{prop:precond_conditioning} through the coercivity
-constant, and in practice they slow convergence.  Multigrid methods
-handle them by a supplied near-null space, which the coarse spaces are
-built to reproduce.  The OAW hierarchy can handle them by its
-measurements: the hierarchy of Section~\ref{sec:background} admits any
+excluded by the boundary conditions.  They inflate the coercivity constant of $a$, and consequently the the constants of
+Theorem~\ref{prop:precond_conditioning}, slowing convergence.  Multigrid methods
+handle often them by supplying a near-null space which the coarse spaces.  In the OAW decomposition, these can be viewed as prescribed coarse measurements; the hierarchy of Section~\ref{sec:background} admits any
 nested set of functionals, so the moments of the near-null modes can be
 added to it, after which the basis reproduces the modes at every
 level.  When the modes are global this adds a small number of dense
 columns to the factors and a term of the same rank to each
 application.
 
-Linear elasticity with a free boundary is a physically relevant
-example.  The near-null modes are near-rigid motions, and the
+A physically relevant
+example is linear elasticity with a free boundary is. The near-null modes are near-rigid motions, and the
 coercivity constant is the Korn constant of the clamped configuration,
-which grows as the clamped part of the boundary shrinks.  The sandwich
+which grows as the clamped part of the boundary shrinks. The sandwich
 of Section~\ref{sec:exp:scaling} clamped on the bottom face alone is
 such a configuration: the stiff top layer moves almost rigidly,
-strained only through the soft layer.
-
-We simulate the enrichment through the following identity.  Adding
+strained only through the soft layer. We simulate the enrichment through the following identity.  Adding
 functionals $\mu_r$ to the coarsest level enlarges $\mathcal{V}^{(1)}$,
 the $a$-orthogonal complement of the common kernel of the measurements,
 by their representers $\psi_r$, defined by $a(\psi_r, v) = \mu_r(v)$
 for all $v$; for the moments $\mu_r(v) = \int_\Omega g_r \cdot v$ this
-reads $K\psi_r = M g_r$ with the mass matrix~$M$.  With $\Psi$ the
-matrix of the $\psi_r$, the coarsest block
-of~\eqref{eq:exact_inverse_formula} for the enriched hierarchy
-contains the term $\Psi(\Psi^\top K \Psi)^{-1}\Psi^\top$, and the
-remaining blocks act on the $K$-orthogonal complement of the range
-of~$\Psi$.  Applying the original preconditioner on that complement
-and adding the term is deflated PCG with deflation space the range
+reads $K\psi_r = M g_r$ with~$M$ the mass matrix. With $\Psi$ the matrix of the $\psi_r$, $Q := \Psi(\Psi^\top K \Psi)^{-1}\Psi^\top$
+and $P := I - KQ$, the exact inverse splits as $K^{-1} = Q + P^\top K^{-1} P$.
+In the enriched hierarchy every level contains the range of~$\Psi$, so
+every other basis function is $a$-orthogonal to it and the
+factorization~\eqref{eq:exact_inverse_formula} is $Q$ plus the
+factorization of $P^\top K^{-1} P$ by the remaining spaces.  Replacing
+$K^{-1}$ in the second term by the original preconditioner is deflated
+PCG with deflation space the range
 of~$\Psi$~\cite{Nicolaides1987,SaadYeungErhelGuyomarch2000}.  The
 enriched build would in addition constrain every patch problem by the
-moments; the deflated solve leaves the patch problems unchanged.
+moments, which we do not presently implement.
 
 \begin{figure}[!htb]
 \centering
