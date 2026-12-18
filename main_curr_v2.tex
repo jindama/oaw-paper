@@ -593,7 +593,8 @@ factor~$\varepsilon$.  Then
   \,\ln\!\left(\frac{2}{\varepsilon}\right).
 \end{equation}
 \end{corollary}
-
+In general, $
+\beta$ depends on $N$, the $\rho_k$, and the $\tau_k$. However, if the $\rho_k$ are chosen to scale with $k$, so that the basis functions remain supported on a ball of radius $r_k \eqsim \rho_k h_k$ as the mesh is refined, and the local patch accuracy is controlled in proportion to the increase of degrees of freedom inside the patch, the condition number can be bounded independently of $N$:
 \begin{corollary}[Sufficient condition for mesh-independent convergence]\label{cor:asymptotic}
 Assume the hypotheses of Theorem~\ref{prop:precond_conditioning}, with
 each level-$k$ patch system solved by $m_k$ iterations of CG from a zero
@@ -612,7 +613,7 @@ Since $q \lesssim \ln N$, radii and patch CG iterations
 proportional to $\ln N$ bound the condition number independently of~$N$.
 The proof shows that level~$k$ needs radius and iterations of order
 $k + \ln q$, so the coarser levels can be built with smaller radii and
-fewer iterations.  The constants $c_r$ and $c_m$ grow like
+fewer iterations.  The constants $c_r$ and $c_m$ scale like
 $\ln\bigl(1/(\kappa^\ast-1)\bigr)$ as $\kappa^\ast \to 1$.  Taking
 $\kappa^\ast - 1$ of the order of the target accuracy~$\varepsilon$ gives
 radii of order $\ln N + \ln(1/\varepsilon)$, recovering the condition of  \cite[Thm.~16.32]{Owhadi_Scovel_2019}.
@@ -1157,7 +1158,7 @@ fine, and this is no longer efficient; such meshes violate the
 quasi-uniformity assumed in Section~\ref{sec:background} and lie outside
 the scope of this work.
 
-\section{Proofs of the conditioning bounds}
+\section{Proofs of main result}
 \label{sec:preconditioner}
 \label{sec:proof_conditioning}
 
