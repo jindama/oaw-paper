@@ -721,6 +721,28 @@ In particular:
 \end{corollary}
 We emphasize that this is the additional error incurred from approximating the \emph{application} of a preconditioner, whose approximate \emph{construction} is accounted for by the bound on $\kappa(\widetilde{K}_\rho^{-1} K)$ from \ref{prop:precond_conditioning}. The scaling (ii) is particularly noteworthy when memory is a limiting factor, since that approximation requires storing only the diagonal blocks of $B^{(k)}_\rho$.
 
+% [thresholding as an inexact solve: the inequality behind the remark,
+%  verified 2026-12-18; to decide whether it goes in as a full statement]
+% Let E := A_thr - A be the thresholding perturbation of the level-(k+1)
+% energy matrix, |E_ij| <= theta sqrt(A_ii A_jj) on at most s entries per
+% row, so by Cauchy-Schwarz over rows |x^T E x| <= theta s x^T diag(A) x.
+% On the detail coordinates of a patch, x^T diag(B) x <= lambda_max(B)|x|^2
+% <= kappa(B) x^T B x.  The computed patch function minimizes the
+% perturbed energy g(x) = x^T A_thr x over the SAME feasible set as the
+% exact minimizer x* of f(x) = x^T A x.  Since f is quadratic on an affine
+% set, f(x') - f(x*) = ||x' - x*||_a^2 for the perturbed minimizer x', and
+%   f(x') - f(x*) = [g(x') - x'^T E x'] - [g(x*) - x*^T E x*]
+%                <= x*^T E x* - x'^T E x'              (g(x') <= g(x*))
+%                <= theta s kappa(B) (||x*||_a^2 + ||x'||_a^2).
+% With theta' := theta s kappa(B) < 1 and ||x'||_a <= ||x*||_a + ||x'-x*||_a
+% this gives ||x' - x*||_a <= (2 theta'/(1 - theta'))^{1/2} ||x*||_a, i.e.
+% an inexact patch solve in the sense of (tau_def) with
+%   tau_k <= (2 theta' / (1 - theta'))^{1/2},   theta' = theta s kappa(B^{(k+1)}_rho).
+% The STORED block is the thresholded Gram matrix B_rho + E' with
+% |x^T E' x| <= theta' x^T B_rho x, so S_k := (B_rho + E')^{-1} has
+% eig(S_k B_rho) in [1/(1+theta'), 1/(1-theta')] and (apply_factor) gives
+% Gamma <= (1+theta')/(1-theta') directly.  Both parts have explicit
+% constants; the remark currently states them with \lesssim.
 \begin{remark}[Thresholding]\label{rem:inexact}
 In practice, during construction of $\widetilde{K}_\rho^{-1}$, an entry $A_{ij}$ of a coarsened matrix is dropped when
 $|A_{ij}| \leq \theta \sqrt{A_{ii} A_{jj}}$. When $A$ has $s \lesssim \rho^d$ nonzero entries per row, this changes the matrix by
