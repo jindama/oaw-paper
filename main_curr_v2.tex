@@ -1692,8 +1692,8 @@ NVIDIA A100 GPU with 80\,GB of memory.  The two model problems are
 diffusion with a checkerboard coefficient of values $1$ and $10^5$ and
 homogeneous Dirichlet conditions, and linear elasticity on a soft
 layer between two stiff ones, with a contrast of $10^5$ in the Young's
-modulus, clamped at the bottom face and loaded by a tangential traction
-on the top face.  Radii are listed from the finest level.  
+modulus, clamped on five faces and loaded by a tangential traction on
+the free top face.  Radii are listed from the finest level.  
 The fixed schedule is $3,2,\dots,2$; the growing schedule is
 $q, q-1, \dots, 2$.
 Unless stated otherwise, the
@@ -1742,8 +1742,8 @@ larger sizes are substantially larger than those which can be stored in
 practice.  The build time and the peak memory grow roughly linearly at
 the larger sizes, and problems with more than $10^7$ unknowns fit on one
 device with either schedule.  At the largest sizes the growing schedule
-raises the build time by about an order of magnitude and the peak
-memory by a factor of two to three.
+raises the build time by a factor of seven (diffusion) to twenty
+(elasticity) and the peak memory by a factor of two to three.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_feasibility.pdf}
@@ -1775,8 +1775,7 @@ coefficient grows with~$q$, so the bound asks for $\tau_k \lesssim N^{-c}$.
 Figure~\ref{fig:exp_tau} shows the iteration count insensitive to
 $\tau_k$ between $10^{-7}$ and $10^{-2}$, far looser than the bound
 requires, while the build time
-falls by about thirty percent for elasticity and fifteen percent for
-diffusion.
+falls by about a quarter for elasticity and an eighth for diffusion.
 % Data: results/paper_figs/s6_build_tol (oaw-precond feat/build-tol-port
 % 01bea91 = dev bee6b2b + the build_tol option), dev/s6_build_tol_fig.py.
 \begin{figure}[!htb]
@@ -1792,11 +1791,9 @@ $3,2,\dots,2$.  The circle marks the default tolerance.}
 \subsection{Contrast}
 \label{sec:exp:robustness}
 Figure~\ref{fig:exp_contrast} shows the outer iteration count against
-the contrast at fixed~$N$ and radii $4,3,3$.  For diffusion the count is
-constant between $10$ and $10^8$ with either treatment of the detail
-blocks.  For elasticity it rises slowly up to a contrast of $10^5$ and
-faster above it; with block-Jacobi on the detail blocks
-(Section~\ref{sec:exp:storage}) the rise above $10^5$ is steep.
+the contrast at fixed~$N$ and radii $4,3,3$.  For both problems and
+either treatment of the detail blocks the count is constant between
+$10$ and $10^8$.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/s6_contrast.pdf}
@@ -1912,13 +1909,12 @@ $n_{k}p^2$ values of the block diagonal of $B^{(k)}_{\rho}$, compression
 reduces the stored hierarchy by a factor of nine for diffusion at
 $2.1\times10^6$ unknowns and thirty for elasticity at $2.7\times10^6$,
 relative to the same policy without compression.
-The resulting preconditioner is weaker, with a noticeable degradation at
-contrast $10^5$.  Figure~\ref{fig:exp_memory_iterations} shows the trade
+The resulting preconditioner is weaker.  Figure~\ref{fig:exp_memory_iterations} shows the trade
 for diffusion with the growing schedule: the stored hierarchy falls by
 about half, and the iteration count rises by a factor between three and
 four at the smaller sizes and three at the largest, staying below fifty
 at every size.  For elasticity with the growing schedule the iteration count
-triples at the larger sizes.  Corollary~\ref{cor:apply_factor} bounds the rise by a
+quadruples.  Corollary~\ref{cor:apply_factor} bounds the rise by a
 factor independent of~$N$.
 \begin{figure}[!htb]
 \centering
